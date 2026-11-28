@@ -618,6 +618,9 @@ impl EntryRepo {
             )?;
 
             ObjectVersionRepo::record_entry_current(conn, &commit_id, entry_id)?;
+            crate::repo::AttachmentRepo::move_with_entry(
+                conn, ctx, entry_id, &entry.project_id, target_project_id,
+            )?;
 
             EntryRepo::get_by_id(conn, entry_id)?
                 .ok_or_else(|| StorageError::NotFound(entry_id.to_string()))

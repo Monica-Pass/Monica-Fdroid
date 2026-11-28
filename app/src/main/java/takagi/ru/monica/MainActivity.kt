@@ -167,6 +167,9 @@ import takagi.ru.monica.utils.ScreenshotProtection
 import takagi.ru.monica.ui.base.BaseMonicaActivity
 import takagi.ru.monica.security.SessionManager
 import androidx.compose.runtime.collectAsState
+import takagi.ru.monica.security.lock.DocumentPickerActivity
+import takagi.ru.monica.security.lock.DocumentPickerReturn
+import takagi.ru.monica.security.lock.hasVerifiedPickerReturn
 import takagi.ru.monica.util.FileOperationHelper
 import takagi.ru.monica.util.PhotoPickerHelper
 import takagi.ru.monica.utils.SettingsManager
@@ -373,6 +376,42 @@ private fun AnimatedContentScope.AddEditRouteContent(
 }
 
 class MainActivity : BaseMonicaActivity() {
+    private var pickerReturn: DocumentPickerReturn? = null
+    internal fun hasVerifiedPickerReturn() = pickerReturn?.verified(this) == true
+
+    override fun shouldEnforceSharedSessionLock() = !hasVerifiedPickerReturn()
+
+    @Deprecated("Also intercept legacy import and ActivityResultRegistry document requests")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        if (requestCode < 0 || cachedSettings?.autoLockMinutes != 0 ||
+            cachedSettings?.disablePasswordVerification != false || !SessionManager.isUnlocked.value ||
+            !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || !DocumentPickerReturn.isDocumentPicker(intent)) {
+            super.startActivityForResult(intent, requestCode, options)
+            return
+        }
+        val ticket = DocumentPickerReturn.begin(this, requestCode, intent)
+        pickerReturn = ticket
+        val launcher = activityResultRegistry.register(ticket.id, androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+            if (pickerReturn === ticket && ticket.current(this)) ticket.result = it
+        }
+        ticket.unregister = launcher::unregister
+        try {
+            launcher.launch(Intent(this, DocumentPickerActivity::class.java).putExtra(DocumentPickerReturn.TOKEN, ticket.id))
+        } catch (error: RuntimeException) {
+            ticket.close()
+            throw error
+        }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        val ticket = pickerReturn ?: return
+        val result = ticket.result.takeIf { ticket.verified(this) }
+        pickerReturn = null
+        ticket.close()
+        if (result != null) onActivityResult(ticket.requestCode, result.resultCode, result.data)
+    }
+
     private var secureStartupReady = false
     private var nfcCardEntry: takagi.ru.monica.nfc.card.NfcCardEntryController? = null
     private lateinit var permissionLauncher: ActivityResultLauncher<String>
@@ -396,6 +435,7 @@ class MainActivity : BaseMonicaActivity() {
     }
 
     override fun onDestroy() {
+        pickerReturn?.close()
         takagi.ru.monica.security.MainTaskSessionGuard.onMainTaskDestroyed(this)
         super.onDestroy()
     }
@@ -534,6 +574,7 @@ class MainActivity : BaseMonicaActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        pickerReturn?.close()
         super.onNewIntent(intent)
         nfcCardEntry?.receive(intent)
         handleExternalTotpIntent(intent)
@@ -1063,6 +1104,11 @@ fun MonicaContent(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> {
+                    // This return has already passed the main password/biometric verifier.
+                    if (currentIsAuthenticated && context.hasVerifiedPickerReturn()) {
+                        viewModel.refreshKeePassFromSourceForCurrentContext()
+                        return@LifecycleEventObserver
+                    }
                     val accessState = MainAppLockPolicy.resolveAccessState(
                         securityManager,
                         context.applicationContext,
@@ -1962,6 +2008,7 @@ fun MonicaContent(
             var initialBitwardenVaultId by remember { mutableStateOf<Long?>(null) }
             var initialBitwardenFolderId by remember { mutableStateOf<String?>(null) }
             var initialReplicaGroupId by remember { mutableStateOf<String?>(null) }
+            var initialMdbxRef by remember { mutableStateOf<String?>(null) }
             var initialIsFavorite by remember { mutableStateOf(false) }
             var isLoading by remember { mutableStateOf(true) }
 
@@ -1987,6 +2034,7 @@ fun MonicaContent(
                     initialBitwardenVaultId = item.bitwardenVaultId
                     initialBitwardenFolderId = item.bitwardenFolderId
                     initialReplicaGroupId = item.replicaGroupId
+                    initialMdbxRef = item.mdbxNativeRef
                     initialIsFavorite = item.isFavorite
                     initialData = totpViewModel.parseTotpDataForDisplay(item)
                 }
@@ -2106,6 +2154,7 @@ fun MonicaContent(
                     },
                     onSave = { title, notes, totpData, isFavorite, targets, onComplete ->
                         totpViewModel.saveTotpAcrossTargets(
+                            expectedMdbxRef = initialMdbxRef,
                             id = if (totpId > 0) totpId else null,
                             title = title,
                             notes = notes,
@@ -2899,12 +2948,7 @@ fun MonicaContent(
             val importDestination = takagi.ru.monica.credentialexchange.ImportDestination.fromKey(importDestinationKey)
             val importSummary by dataExportImportViewModel.lastImportSummary.collectAsState()
             val importProgress by dataExportImportViewModel.importProgress.collectAsState()
-            val folderRestoreUri = remember(backStackEntry) {
-                navController.previousBackStackEntry?.takeIf { it.destination.route == Screen.FolderBackup.route }
-                    ?.savedStateHandle?.remove<String>("folder_backup_restore_uri")?.let(android.net.Uri::parse)
-            }
             takagi.ru.monica.ui.screens.ImportDataScreen(
-                initialBackupUri = folderRestoreUri,
                 destination = importDestination,
                 onDestinationChange = { importDestinationKey = it.key; dataExportImportViewModel.clearImportSummary() },
                 importSummary = importSummary,
@@ -3288,10 +3332,8 @@ fun MonicaContent(
         ) {
             takagi.ru.monica.ui.screens.FolderBackupScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onRestore = { uri ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("folder_backup_restore_uri", uri.toString())
-                    navController.navigate(Screen.ImportData.route)
-                }
+                passwordRepository = repository,
+                secureItemRepository = secureItemRepository,
             )
         }
 

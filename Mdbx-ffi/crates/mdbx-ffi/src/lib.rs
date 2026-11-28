@@ -9,12 +9,13 @@ mod capability_facade;
 mod collection_facade;
 mod conflict_facade;
 mod extension_facade;
+mod guarded_write_facade;
 mod history_action_facade;
 mod history_facade;
-mod guarded_write_facade;
 mod integrity_root_facade;
 mod lifecycle_facade;
 mod object_facade;
+mod operation_outcome;
 mod runtime_facade;
 mod security_facade;
 mod session_facade;
@@ -31,11 +32,13 @@ pub use capability_facade::*;
 pub use collection_facade::*;
 pub use conflict_facade::*;
 pub use extension_facade::*;
+pub use guarded_write_facade::*;
 pub use history_action_facade::*;
 pub use history_facade::*;
 pub use integrity_root_facade::*;
 pub use lifecycle_facade::*;
 pub use object_facade::*;
+pub use operation_outcome::*;
 pub(crate) use object_facade::{parse_object_type_id, parse_payload_json, parse_relation_kind};
 pub use runtime_facade::*;
 #[cfg(test)]
@@ -93,12 +96,17 @@ pub enum MdbxFfiError {
     InvalidExtensionId { extension_id: String },
     #[error("invalid extension feature ID: {feature_id}")]
     InvalidExtensionFeatureId { feature_id: String },
+    #[error("vault revision changed; reload before saving")]
+    RevisionConflict,
 }
 
 impl From<StorageError> for MdbxFfiError {
     fn from(value: StorageError) -> Self {
-        MdbxFfiError::Storage {
-            message: value.to_string(),
+        match value {
+            StorageError::RevisionConflict => MdbxFfiError::RevisionConflict,
+            value => MdbxFfiError::Storage {
+                message: value.to_string(),
+            },
         }
     }
 }

@@ -27,7 +27,9 @@ pub struct VaultBackupInfo {
 pub struct BackupService;
 
 impl BackupService {
-    /// Create a transactionally consistent, self-contained copy of a live vault.
+    /// Create a transactionally consistent database file (including committed WAL pages).
+    /// External ciphertext is intentionally separate for transport/bootstrap callers.
+    /// Use `complete_backup::create_complete_copy` for an independent user backup.
     ///
     /// The destination and its SQLite sidecars must not already exist. The copy
     /// is verified before it is published and is never allowed to replace an

@@ -117,6 +117,15 @@ pub enum MdbxWriteCommand {
     RemoveObjectLabelAssignment {
         assignment_id: String,
     },
+    /// Create a native object without downgrading its payload schema.
+    CreateObject {
+        object_id: String,
+        collection_id: String,
+        object_type_id: String,
+        title: String,
+        payload_json: String,
+        payload_schema_version: u32,
+    },
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -217,7 +226,7 @@ use uuid::Uuid;
 
 use super::attachment_facade::{
     attachment_batch_changes, attachment_batch_ids, attachment_record_from_core,
-    execute_attachment_batch_commands, hash_attachment_batch_intent, update_attachment_intent_part,
+    hash_attachment_batch_intent, update_attachment_intent_part,
     validate_attachment_batch_operation_inputs,
 };
 use super::{
@@ -257,6 +266,11 @@ impl From<MdbxWriteCommand> for StorageWriteCommand {
             } => Self::RestoreProject {
                 project_id,
                 parent_project_id,
+            },
+            MdbxWriteCommand::CreateObject {
+                object_id, collection_id, object_type_id, title, payload_json, payload_schema_version,
+            } => Self::CreateObject {
+                object_id, collection_id, object_type_id, title, payload_json, payload_schema_version,
             },
             MdbxWriteCommand::CreateEntry {
                 entry_id,
@@ -455,6 +469,59 @@ pub(crate) fn execute_composite_write_operation(
     vault: &MdbxVault,
     request: CompositeWriteOperation,
 ) -> Result<MdbxCompositeWriteOperationResult, MdbxFfiError> {
+    if request.commands.is_empty() || request.attachment_commands.is_empty() {
+        return Err(StorageError::Validation(
+            "composite write operation requires generic and attachment commands".into(),
+        )
+        .into());
+    }
+    let result = execute_native_write_operation(vault, request, None)?;
+    let conn = vault.conn.lock().map_err(MdbxFfiError::from)?;
+    let attachments = result
+        .attachment_ids
+        .iter()
+        .map(|id| {
+            AttachmentRepo::get_by_id(&conn, id)?.ok_or_else(|| StorageError::NotFound(id.clone()))
+        })
+        .collect::<StorageResult<Vec<_>>>()?
+        .iter()
+        .map(attachment_record_from_core)
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(MdbxCompositeWriteOperationResult {
+        operation: result.operation,
+        attachments,
+    })
+}
+
+/// Receipt-only result: no fallible object disclosure after the commit boundary.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MdbxNativeWriteResult {
+    pub operation: MdbxWriteOperationResult,
+    pub attachment_ids: Vec<String>,
+}
+
+pub(crate) fn execute_native_write_operation(
+    vault: &MdbxVault,
+    request: CompositeWriteOperation,
+    guard: Option<super::guarded_write_facade::PreparedRevision>,
+) -> Result<MdbxNativeWriteResult, MdbxFfiError> {
+    execute_native_write_operation_reported(vault, request, guard).map_err(|failure| failure.error)
+}
+
+pub(crate) fn execute_native_write_operation_reported(
+    vault: &MdbxVault,
+    request: CompositeWriteOperation,
+    guard: Option<super::guarded_write_facade::PreparedRevision>,
+) -> Result<MdbxNativeWriteResult, super::operation_outcome::NativeWriteFailure> {
+    execute_native_write_operation_reported_with_storage(vault, request, guard, false)
+}
+
+pub(crate) fn execute_native_write_operation_reported_with_storage(
+    vault: &MdbxVault,
+    request: CompositeWriteOperation,
+    guard: Option<super::guarded_write_facade::PreparedRevision>,
+    external_content: bool,
+) -> Result<MdbxNativeWriteResult, super::operation_outcome::NativeWriteFailure> {
     let CompositeWriteOperation {
         branch_id,
         operation_id,
@@ -464,90 +531,113 @@ pub(crate) fn execute_composite_write_operation(
         write_limits,
         attachment_limits,
     } = request;
-    if commands.is_empty() || attachment_commands.is_empty() {
-        return Err(StorageError::Validation(
-            "composite write operation requires generic and attachment commands".to_string(),
+    if commands.is_empty() && attachment_commands.is_empty() {
+        return Err(StorageError::Validation("native operation requires commands".into()).into());
+    }
+    let prepared = if commands.is_empty() {
+        None
+    } else {
+        let mut request = WriteOperationRequest::new(
+            operation_id.clone(),
+            operation_kind.clone(),
+            commands.into_iter().map(Into::into).collect(),
         )
-        .into());
-    }
-    let storage_commands = commands.into_iter().map(Into::into).collect();
-    let mut generic_request = WriteOperationRequest::new(
-        operation_id.clone(),
-        operation_kind.clone(),
-        storage_commands,
-    )
-    .with_limits(write_limits);
-    if let Some(branch_id) = &branch_id {
-        generic_request = generic_request.with_branch_id(branch_id.clone());
-    }
-    let prepared = OperationCoordinator::prepare(generic_request)?;
-    let chunk_size = validate_attachment_batch_operation_inputs(
-        &operation_id,
-        &attachment_commands,
-        attachment_limits,
-    )?;
-    let attachment_intent_hash =
+        .with_limits(write_limits);
+        if let Some(branch) = &branch_id {
+            request = request.with_branch_id(branch.clone());
+        }
+        Some(OperationCoordinator::prepare(request)?)
+    };
+    let chunk_size = if attachment_commands.is_empty() {
+        0
+    } else {
+        validate_attachment_batch_operation_inputs(
+            &operation_id,
+            &attachment_commands,
+            attachment_limits,
+        )?
+    };
+    let attachment_intent =
         hash_attachment_batch_intent(&operation_id, &attachment_commands, attachment_limits);
-    let intent_hash = hash_composite_write_intent(
+    let generic_intent = prepared.as_ref().map(|p| p.intent_hash()).unwrap_or(&[]);
+    let mut intent = hash_composite_write_intent(
         &operation_id,
         &operation_kind,
-        prepared.intent_hash(),
-        &attachment_intent_hash,
+        generic_intent,
+        &attachment_intent,
     );
+    if external_content {
+        let mut hasher = Sha256::new();
+        hasher.update(b"mdbx-external-native-operation-v1");
+        hasher.update(&intent);
+        intent = hasher.finalize().to_vec();
+    }
+    if let Some(guard) = &guard {
+        intent = guard.guard_intent(&intent);
+    }
     let attachment_ids = attachment_batch_ids(&attachment_commands);
-    let mut changed_objects = prepared.changed_objects().to_vec();
-    changed_objects.extend(attachment_batch_changes(&attachment_commands));
-    // Attachment mutations have the `change` kind. Combining them with a
-    // generic move/restore needs the aggregate kind, exactly as mixed generic
-    // commands do. The operation still owns one transaction and one commit.
-    let commit_kind = if prepared.commit_kind() == "change" {
-        "change"
+    let mut changes = prepared
+        .as_ref()
+        .map(|p| p.changed_objects().to_vec())
+        .unwrap_or_default();
+    changes.extend(attachment_batch_changes(&attachment_commands));
+    let generic_kind = prepared
+        .as_ref()
+        .map(|p| p.commit_kind())
+        .unwrap_or_else(|| "change".into());
+    let commit_kind = if attachment_commands.is_empty() || generic_kind == "change" {
+        generic_kind.as_str()
     } else {
         "multi"
     };
     let mut operation = CommitOperation::new(
-        prepared.operation_id(),
-        prepared.operation_kind(),
-        prepared.branch_id().map(|_| "").unwrap_or("main"),
+        &operation_id,
+        &operation_kind,
+        if branch_id.is_some() { "" } else { "main" },
         commit_kind,
-        storage_write_operation_scope(&changed_objects),
-        changed_objects,
+        storage_write_operation_scope(&changes),
+        changes.clone(),
     )
-    .with_intent_hash(intent_hash);
-    if let Some(branch_id) = prepared.branch_id() {
-        operation = operation.with_branch_id(branch_id);
+    .with_intent_hash(intent);
+    if let Some(branch) = branch_id {
+        operation = operation.with_branch_id(branch);
     }
-
-    let conn = vault.conn.lock().map_err(MdbxFfiError::from)?;
+    let conn = vault.conn.lock().map_err(|error| {
+        let mut failure = super::operation_outcome::NativeWriteFailure::from(MdbxFfiError::from(error));
+        failure.not_applied = false;
+        failure
+    })?;
     let ctx = CommitContext::new(vault.device_id.clone());
-    let ids_for_action = attachment_ids.clone();
-    let execution = ctx.run_operation(&conn, operation, |scoped| {
-        prepared.apply(&conn, scoped)?;
-        execute_attachment_batch_commands(
-            &conn,
-            scoped,
-            attachment_commands,
-            chunk_size,
-            &ids_for_action,
-        )
+    let execution = ctx.run_operation_reported(&conn, operation, |scoped| {
+        if let Some(guard) = &guard {
+            guard.check(&conn)?;
+        }
+        if let Some(prepared) = &prepared {
+            prepared.apply(&conn, scoped)?;
+        }
+        if !attachment_commands.is_empty() {
+            super::attachment_facade::execute_attachment_batch_commands_with_storage(
+                &conn,
+                scoped,
+                attachment_commands,
+                chunk_size,
+                &attachment_ids,
+                external_content,
+            )?;
+        }
+        Ok(())
+    }).map_err(|error| {
+        let mut failure = super::operation_outcome::NativeWriteFailure::from(error.error);
+        failure.not_applied = error.not_applied;
+        failure
     })?;
     let (commit_id, already_committed) = match execution {
         OperationExecution::Applied { commit_id, .. } => (commit_id, false),
         OperationExecution::AlreadyCommitted { commit_id } => (commit_id, true),
     };
-    let attachments = attachment_ids
-        .iter()
-        .map(|attachment_id| {
-            AttachmentRepo::get_by_id(&conn, attachment_id)?
-                .ok_or_else(|| StorageError::NotFound(attachment_id.clone()))
-        })
-        .collect::<StorageResult<Vec<_>>>()?
-        .iter()
-        .map(attachment_record_from_core)
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(MdbxCompositeWriteOperationResult {
-        operation: write_operation_result(prepared.changed_objects(), commit_id, already_committed),
-        attachments,
+    Ok(MdbxNativeWriteResult {
+        operation: write_operation_result(&changes, commit_id, already_committed),
+        attachment_ids,
     })
 }
 

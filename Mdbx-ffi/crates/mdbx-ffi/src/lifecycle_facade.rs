@@ -391,7 +391,7 @@ impl From<PermanentPurgeReceipt> for MdbxPermanentPurgeReceipt {
 use std::path::Path;
 
 use mdbx_core::model::Tombstone;
-use mdbx_storage::backup::{BackupService, VaultBackupInfo};
+use mdbx_storage::backup::VaultBackupInfo;
 use mdbx_storage::health_repair::{
     HealthRepairApplyResult, HealthRepairBlocker, HealthRepairChoice, HealthRepairDecision,
     HealthRepairItem, HealthRepairItemKind, HealthRepairPlan, HealthRepairService,
@@ -417,7 +417,14 @@ impl MdbxVault {
 
     pub fn create_backup(&self, destination: String) -> Result<MdbxBackupInfo, MdbxFfiError> {
         let conn = self.conn.lock().map_err(MdbxFfiError::from)?;
-        Ok(BackupService::create_portable_copy(&conn, Path::new(&destination))?.into())
+        Ok(mdbx_storage::complete_backup::create_complete_copy(&conn, Path::new(&destination))?.into())
+    }
+
+    /// Restore an opened, unlocked complete backup into a new independent location.
+    /// Verifies the manifest against native current/history/snapshot references first.
+    pub fn restore_complete_backup(&self, destination: String) -> Result<MdbxBackupInfo, MdbxFfiError> {
+        let conn=self.conn.lock().map_err(MdbxFfiError::from)?;
+        Ok(mdbx_storage::complete_backup::restore_complete_copy(&conn,Path::new(&destination))?.into())
     }
 
     pub fn health_check(&self) -> Result<MdbxHealthCheckResult, MdbxFfiError> {

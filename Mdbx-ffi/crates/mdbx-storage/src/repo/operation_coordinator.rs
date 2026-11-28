@@ -125,12 +125,22 @@ pub enum WriteCommand {
     RemoveObjectLabelAssignment {
         assignment_id: String,
     },
+    /// Create a native object without downgrading its payload schema.
+    CreateObject {
+        object_id: String,
+        collection_id: String,
+        object_type_id: String,
+        title: String,
+        payload_json: String,
+        payload_schema_version: u32,
+    },
 }
 
 impl WriteCommand {
     fn payload_json(&self) -> Option<&str> {
         match self {
             Self::CreateEntry { payload_json, .. }
+            | Self::CreateObject { payload_json, .. }
             | Self::UpdateEntry { payload_json, .. }
             | Self::CreateObjectRelation { payload_json, .. }
             | Self::UpdateObjectRelation { payload_json, .. }
@@ -576,6 +586,10 @@ pub fn write_operation_changes(commands: &[WriteCommand]) -> Vec<CommitChange> {
             WriteCommand::RestoreProject { project_id, .. } => {
                 ("project", project_id, "restore", &["deleted", "group_id"])
             }
+            WriteCommand::CreateObject { object_id, .. } => (
+                "entry", object_id, "create",
+                &["project_id", "entry_type", "title", "payload", "payload_schema_version"],
+            ),
             WriteCommand::CreateEntry { entry_id, .. } => (
                 "entry",
                 entry_id,
@@ -713,6 +727,7 @@ enum PreparedWriteCommand {
         project_id: String,
         entry_type: ObjectTypeId,
         title: String,
+        payload_schema_version: u32,
         payload: serde_json::Value,
     },
     UpdateEntry {
@@ -864,6 +879,21 @@ impl TryFrom<&WriteCommand> for PreparedWriteCommand {
                     parent_project_id: parent_project_id.clone(),
                 })
             }
+            WriteCommand::CreateObject {
+                object_id, collection_id, object_type_id, title, payload_json, payload_schema_version,
+            } => {
+                validate_uuid(object_id, "object_id")?;
+                validate_uuid(collection_id, "collection_id")?;
+                if *payload_schema_version == 0 {
+                    return Err(StorageError::Validation("payload_schema_version must be greater than zero".into()).into());
+                }
+                Ok(Self::CreateEntry {
+                    entry_id: object_id.clone(), project_id: collection_id.clone(),
+                    entry_type: parse_object_type_id(object_type_id)?, title: title.clone(),
+                    payload_schema_version: *payload_schema_version,
+                    payload: mdbx_core::json::from_str(payload_json)?,
+                })
+            }
             WriteCommand::CreateEntry {
                 entry_id,
                 project_id,
@@ -878,6 +908,7 @@ impl TryFrom<&WriteCommand> for PreparedWriteCommand {
                     project_id: project_id.clone(),
                     entry_type: parse_object_type_id(entry_type)?,
                     title: title.clone(),
+                    payload_schema_version: 1,
                     payload: mdbx_core::json::from_str(payload_json)?,
                 })
             }
@@ -1184,21 +1215,12 @@ fn execute_prepared_commands(
                 ProjectRepo::restore(conn, ctx, project_id, parent_project_id.as_deref())?;
             }
             PreparedWriteCommand::CreateEntry {
-                entry_id,
-                project_id,
-                entry_type,
-                title,
-                payload,
+                entry_id, project_id, entry_type, title, payload, payload_schema_version,
             } => {
-                EntryRepo::create_with_id(
-                    conn,
-                    ctx,
-                    entry_id,
-                    project_id,
-                    entry_type.clone(),
-                    Some(title),
-                    payload,
-                )?;
+                EntryRepo::create_with_request(conn, ctx, super::entry::EntryCreateRequest {
+                    entry_id, project_id, entry_type: entry_type.clone(), title: Some(title),
+                    payload, payload_schema_version: *payload_schema_version,
+                })?;
             }
             PreparedWriteCommand::UpdateEntry {
                 entry_id,

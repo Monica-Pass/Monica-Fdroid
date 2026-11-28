@@ -54,6 +54,9 @@ pub enum StorageError {
 
     #[error("reader generation is stale: expected {expected}, actual {actual}")]
     StaleReaderGeneration { expected: u64, actual: u64 },
+
+    #[error("vault revision changed; reload before saving")]
+    RevisionConflict,
 }
 
 pub type StorageResult<T> = Result<T, StorageError>;

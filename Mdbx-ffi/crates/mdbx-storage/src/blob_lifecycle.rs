@@ -373,6 +373,42 @@ fn add_reference(
     Ok(())
 }
 
+/// Backup also retains historical chunks embedded in the immutable sync delta log.
+/// A live/snapshot-only inventory is insufficient after an attachment replacement.
+pub(crate) fn collect_backup_blob_references(
+    conn: &VaultConnection,
+    limits: BlobLifecycleLimits,
+) -> StorageResult<ExternalBlobReferenceInventory> {
+    use crate::sync_delta::{load_sync_delta_envelope, decode_sync_delta_body, SyncDeltaLimits,
+        HARD_MAX_SYNC_DELTA_PAYLOAD_BYTES, HARD_MAX_SYNC_DELTA_ROWS, HARD_MAX_SYNC_DELTA_COMMITS};
+    let mut inventory = collect_external_blob_references(conn, limits)?;
+    let delta_limits = SyncDeltaLimits::new(HARD_MAX_SYNC_DELTA_PAYLOAD_BYTES,
+        HARD_MAX_SYNC_DELTA_ROWS, HARD_MAX_SYNC_DELTA_COMMITS)?;
+    let mut statement = conn.inner().prepare("SELECT batch_id, length(payload) FROM sync_delta_batches ORDER BY batch_id")?;
+    let rows = statement.query_map([], |row| Ok((row.get::<_, String>(0)?,row.get::<_, u64>(1)?)))?;
+    for (index, row) in rows.enumerate() {
+        let (id, size) = row?;
+        if index >= MAX_BLOB_LIFECYCLE_ITEMS || size > HARD_MAX_SYNC_DELTA_PAYLOAD_BYTES as u64 {
+            return Err(StorageError::Validation("backup delta inventory exceeds its resource limit".into()));
+        }
+        let envelope = load_sync_delta_envelope(conn, &id, delta_limits)?
+            .ok_or_else(|| StorageError::Validation("backup delta disappeared".into()))?;
+        envelope.verify(conn, delta_limits)?;
+        let body = decode_sync_delta_body(&envelope, delta_limits)?;
+        for chunk in body.state.attachment_chunks {
+            if let Some(reference) = chunk.external_uri_ct {
+                if chunk.chunk_ct.is_some() {
+                    return Err(StorageError::Validation("backup chunk has mixed storage modes".into()));
+                }
+                add_reference(conn, &mut inventory.blobs, &mut inventory.raw_reference_count,
+                    limits.max_references, &chunk.attachment_id, i64::from(chunk.chunk_index),
+                    &reference, i64::try_from(chunk.stored_size).map_err(|_| StorageError::Validation("backup chunk size overflow".into()))?)?;
+            }
+        }
+    }
+    Ok(inventory)
+}
+
 pub(crate) fn collect_provider_inventory<S>(
     blob_store: &S,
     limits: BlobLifecycleLimits,

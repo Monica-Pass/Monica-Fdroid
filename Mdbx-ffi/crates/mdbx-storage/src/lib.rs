@@ -1,4 +1,5 @@
 pub mod backup;
+pub mod complete_backup;
 #[cfg(feature = "benchmarks")]
 pub mod benchmark;
 pub mod blob_lifecycle;

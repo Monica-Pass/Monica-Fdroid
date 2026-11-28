@@ -101,6 +101,14 @@ pub enum OperationExecution<T> {
     AlreadyCommitted { commit_id: String },
 }
 
+/// Outcome of this invocation only. Unknown never authorizes discarding an
+/// earlier intent. The error remains available to legacy callers unchanged.
+#[derive(Debug)]
+pub struct OperationFailure {
+    pub error: StorageError,
+    pub not_applied: bool,
+}
+
 struct ActiveOperation {
     operation: CommitOperation,
     request_identity: Vec<u8>,
@@ -131,18 +139,33 @@ impl CommitContext {
         operation: CommitOperation,
         action: impl FnOnce(&CommitContext) -> StorageResult<T>,
     ) -> StorageResult<OperationExecution<T>> {
-        Self::validate_operation(&operation)?;
+        self.run_operation_reported(conn, operation, action).map_err(|failure| failure.error)
+    }
+
+    /// Additive result surface; a successful rollback is required before a
+    /// failed mutation is reported as not applied. Failed COMMIT stays unknown.
+    pub fn run_operation_reported<T>(
+        &self,
+        conn: &VaultConnection,
+        operation: CommitOperation,
+        action: impl FnOnce(&CommitContext) -> StorageResult<T>,
+    ) -> Result<OperationExecution<T>, OperationFailure> {
+        let rejected = |error| OperationFailure { error, not_applied: true };
+        let uncertain = |error| OperationFailure { error, not_applied: false };
+        Self::validate_operation(&operation).map_err(rejected)?;
         if !conn.inner().is_autocommit() {
-            return Err(StorageError::ConstraintViolation(
+            return Err(uncertain(StorageError::ConstraintViolation(
                 "run_operation requires an autocommit connection".to_string(),
-            ));
+            )));
         }
 
-        conn.inner().execute_batch("BEGIN IMMEDIATE TRANSACTION;")?;
+        conn.inner().execute_batch("BEGIN IMMEDIATE TRANSACTION;")
+            .map_err(|error| uncertain(StorageError::Database(error)))?;
         let result = self.run_operation_in_transaction(conn, operation, action);
         match result {
             Ok(OperationExecution::AlreadyCommitted { commit_id }) => {
-                conn.inner().execute_batch("ROLLBACK;")?;
+                conn.inner().execute_batch("ROLLBACK;")
+                    .map_err(|error| uncertain(StorageError::Database(error)))?;
                 Ok(OperationExecution::AlreadyCommitted { commit_id })
             }
             Ok(OperationExecution::Applied { value, commit_id }) => {
@@ -150,18 +173,18 @@ impl CommitContext {
                     conn,
                     crate::sync_delta::SyncDeltaLimits::default(),
                 ) {
-                    let _ = conn.inner().execute_batch("ROLLBACK;");
-                    return Err(error);
+                    let rolled_back = conn.inner().execute_batch("ROLLBACK;").is_ok();
+                    return Err(OperationFailure { error, not_applied: rolled_back });
                 }
                 if let Err(error) = conn.inner().execute_batch("COMMIT;") {
                     let _ = conn.inner().execute_batch("ROLLBACK;");
-                    return Err(StorageError::Database(error));
+                    return Err(uncertain(StorageError::Database(error)));
                 }
                 Ok(OperationExecution::Applied { value, commit_id })
             }
             Err(error) => {
-                let _ = conn.inner().execute_batch("ROLLBACK;");
-                Err(error)
+                let rolled_back = conn.inner().execute_batch("ROLLBACK;").is_ok();
+                Err(OperationFailure { error, not_applied: rolled_back })
             }
         }
     }

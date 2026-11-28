@@ -543,6 +543,44 @@ impl AttachmentRepo {
     // SOFT DELETE
     // -----------------------------------------------------------------------
 
+    /// Reparent metadata with its entry without replacing attachment IDs or encrypted blobs.
+    /// The caller has already moved the entry inside the same write transaction.
+    pub(crate) fn move_with_entry(
+        conn: &VaultConnection,
+        ctx: &CommitContext,
+        entry_id: &str,
+        source_project_id: &str,
+        target_project_id: &str,
+    ) -> StorageResult<()> {
+        CollectionProfileRepo::ensure_collection_write_capabilities(conn, source_project_id)?;
+        CollectionProfileRepo::ensure_collection_write_capabilities(conn, target_project_id)?;
+        let ids: Vec<String> = {
+            let mut stmt = conn.inner().prepare(
+                "SELECT attachment_id FROM attachments WHERE entry_id = ?1 AND deleted = 0 LIMIT 257",
+            )?;
+            let rows = stmt.query_map(params![entry_id], |row| row.get(0))?;
+            rows.collect::<Result<Vec<_>, _>>()?
+        };
+        if ids.len() > 256 {
+            return Err(StorageError::Validation("entry move exceeds 256 attachments".into()));
+        }
+        for id in ids {
+            let attachment = Self::get_by_id(conn, &id)?
+                .ok_or_else(|| StorageError::NotFound(id.clone()))?;
+            if attachment.project_id != source_project_id {
+                return Err(StorageError::ConstraintViolation("attachment collection differs from its entry".into()));
+            }
+            let commit_id = ctx.commit_object_change(conn, "attachments", &id, "move", "attachment")?;
+            conn.inner().execute(
+                "UPDATE attachments SET project_id = ?2, head_commit_id = ?3, updated_at = ?4,
+                 updated_by_device_id = ?5 WHERE attachment_id = ?1",
+                params![id, target_project_id, commit_id, chrono::Utc::now().to_rfc3339(), ctx.device_id],
+            )?;
+            ObjectVersionRepo::record_attachment_current(conn, &commit_id, &id)?;
+        }
+        Ok(())
+    }
+
     pub fn soft_delete(
         conn: &VaultConnection,
         ctx: &CommitContext,

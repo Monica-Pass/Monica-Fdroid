@@ -56,6 +56,17 @@ use super::{MdbxFfiError, MdbxVault};
 
 #[uniffi::export]
 impl MdbxVault {
+    /// Authenticated durable receipt for recovery after losing a write response.
+    /// None means absent in this copy, not a global proof of non-commit.
+    pub fn get_operation_receipt(
+        &self,
+        operation_id: String,
+    ) -> Result<Option<MdbxCommitHistoryItemV2>, MdbxFfiError> {
+        let conn = self.conn.lock().map_err(MdbxFfiError::from)?;
+        Ok(CommitHistoryRepo::get_operation(&conn, &operation_id)?
+            .map(commit_history_item_v2_from_storage))
+    }
+
     pub fn list_branches(&self) -> Result<Vec<MdbxBranchInfo>, MdbxFfiError> {
         let conn = self.conn.lock().map_err(MdbxFfiError::from)?;
         Ok(BranchRepo::list(&conn)?

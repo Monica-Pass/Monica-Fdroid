@@ -55,6 +55,15 @@ pub fn mdbx_runtime_manifest() -> MdbxRuntimeManifest {
     }
 }
 
+/// Additive feature negotiation: old manifest wire layouts and disk formats stay unchanged.
+#[uniffi::export]
+pub fn mdbx_runtime_capabilities() -> Vec<String> {
+    ["guarded-native-operation-v1", "durable-operation-receipt-v1", "reported-write-outcome-v1",
+     "guarded-external-native-operation-v1", "complete-backup-current-history-snapshot-v1",
+     "verified-complete-backup-restore-v1", "lossless-payload-json-v1"]
+        .into_iter().map(str::to_owned).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

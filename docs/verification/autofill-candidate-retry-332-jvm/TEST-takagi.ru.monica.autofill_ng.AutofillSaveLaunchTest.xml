@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-28T06:55:35.296Z" hostname="JOYIN" time="5.88">
+  <properties/>
+  <testcase name="creatorOptInIsAttachedToThisCapabilityOnlyOnSupportedAndroid[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="2.272"/>
+  <testcase name="standardModeKeepsTheOriginalTaskAndBackgroundStartBehavior[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.069"/>
+  <testcase name="rejectsCapabilitiesForOtherActivities[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.036"/>
+  <testcase name="systemRecipientCannotRetargetChangeValuesOrReplayTheSaveCapability[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.034"/>
+  <testcase name="failingSystemCallbackIsNotCalledAgainAndDoesNotLeakItsMessage[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.544"/>
+  <testcase name="diagnosticsExcludeUntrustedIdsAndExceptionMessages[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.028"/>
+  <testcase name="twoOutstandingSavesKeepTheirOwnPayloadAndEachRemainsUsable[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.028"/>
+  <testcase name="compatibilityPreferenceDefaultsOffAndCanBeReversed[29]" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.064"/>
+  <testcase name="creatorOptInIsAttachedToThisCapabilityOnlyOnSupportedAndroid" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="1.84"/>
+  <testcase name="standardModeKeepsTheOriginalTaskAndBackgroundStartBehavior" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.049"/>
+  <testcase name="rejectsCapabilitiesForOtherActivities" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.027"/>
+  <testcase name="systemRecipientCannotRetargetChangeValuesOrReplayTheSaveCapability" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.026"/>
+  <testcase name="failingSystemCallbackIsNotCalledAgainAndDoesNotLeakItsMessage" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.391"/>
+  <testcase name="diagnosticsExcludeUntrustedIdsAndExceptionMessages" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.025"/>
+  <testcase name="twoOutstandingSavesKeepTheirOwnPayloadAndEachRemainsUsable" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.023"/>
+  <testcase name="compatibilityPreferenceDefaultsOffAndCanBeReversed" classname="takagi.ru.monica.autofill_ng.AutofillSaveLaunchTest" time="0.069"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=takagi.ru.monica.action.LANGUAGE_CHANGED pkg=takagi.ru.monica.folderbackupfd33220261126.localedebug (has extras) }; Matching wrappers: [Wrapper[receiver=[takagi.ru.monica.utils.StartupLanguageCache$registerLanguageReceiver$1$1@5288b7f8], context=[android.app.ContextImpl@6bdbb5cb], intentFilter=[android.content.IntentFilter@13c16b49]]]
+Intent = Intent { act=takagi.ru.monica.action.LANGUAGE_CHANGED pkg=takagi.ru.monica.folderbackupfd33220261126.localedebug (has extras) }; Matching wrappers: [Wrapper[receiver=[takagi.ru.monica.utils.StartupLanguageCache$registerLanguageReceiver$1$1@1b986273], context=[android.app.ContextImpl@4ee9eeab], intentFilter=[android.content.IntentFilter@428925e1]]]
+]]></system-err>
+</testsuite>

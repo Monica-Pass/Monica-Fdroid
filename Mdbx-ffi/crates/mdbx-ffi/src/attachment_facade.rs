@@ -182,7 +182,7 @@ pub(crate) fn validate_attachment_batch_operation_inputs(
     operation_id: &str,
     commands: &[MdbxAttachmentBatchCommand],
     limits: MdbxAttachmentBatchLimits,
-) -> Result<usize, MdbxFfiError> {
+) -> Result<usize, super::operation_outcome::NativeWriteFailure> {
     if operation_id.trim().is_empty() {
         return Err(StorageError::Validation("operation_id must not be empty".to_string()).into());
     }
@@ -295,7 +295,7 @@ pub(crate) fn validate_attachment_batch_operation_inputs(
     Ok(chunk_size)
 }
 
-fn validate_attachment_batch_text(value: &str, field: &str) -> Result<(), MdbxFfiError> {
+fn validate_attachment_batch_text(value: &str, field: &str) -> Result<(), super::operation_outcome::NativeWriteFailure> {
     if value.trim().is_empty() || value.len() > 512 {
         return Err(StorageError::Validation(format!(
             "attachment {field} must contain 1 to 512 UTF-8 bytes"
@@ -310,7 +310,7 @@ fn add_attachment_batch_plaintext_bytes(
     actual: usize,
     per_command_limit: usize,
     total_limit: usize,
-) -> Result<(), MdbxFfiError> {
+) -> Result<(), super::operation_outcome::NativeWriteFailure> {
     if actual > per_command_limit {
         return Err(StorageError::ResourceLimit {
             resource: "attachment batch command plaintext bytes".to_string(),
@@ -514,6 +514,17 @@ pub(crate) fn execute_attachment_batch_commands(
     chunk_size: usize,
     attachment_ids: &[String],
 ) -> StorageResult<Vec<Attachment>> {
+    execute_attachment_batch_commands_with_storage(conn,ctx,commands,chunk_size,attachment_ids,false)
+}
+
+pub(crate) fn execute_attachment_batch_commands_with_storage(
+    conn: &VaultConnection,
+    ctx: &CommitContext,
+    commands: Vec<MdbxAttachmentBatchCommand>,
+    chunk_size: usize,
+    attachment_ids: &[String],
+    external_content: bool,
+) -> StorageResult<Vec<Attachment>> {
     for command in commands {
         match command {
             MdbxAttachmentBatchCommand::Create {
@@ -539,13 +550,16 @@ pub(crate) fn execute_attachment_batch_commands(
                     },
                 )?;
                 let mut reader = Cursor::new(content);
-                AttachmentRepo::write_content_from_reader_with_options(
+                if external_content {
+                    AttachmentRepo::write_external_content_from_reader_with_options(conn,ctx,&attachment_id,
+                        &mut reader,AttachmentWriteOptions::exact(chunk_size, original_size),&vault_blob_store(conn)?)?;
+                } else { AttachmentRepo::write_content_from_reader_with_options(
                     conn,
                     ctx,
                     &attachment_id,
                     &mut reader,
                     AttachmentWriteOptions::exact(chunk_size, original_size),
-                )?;
+                )?; }
             }
             MdbxAttachmentBatchCommand::Replace {
                 attachment_id,
@@ -553,13 +567,16 @@ pub(crate) fn execute_attachment_batch_commands(
             } => {
                 let original_size = content.len() as u64;
                 let mut reader = Cursor::new(content);
-                AttachmentRepo::write_content_from_reader_with_options(
+                if external_content {
+                    AttachmentRepo::write_external_content_from_reader_with_options(conn,ctx,&attachment_id,
+                        &mut reader,AttachmentWriteOptions::exact(chunk_size, original_size),&vault_blob_store(conn)?)?;
+                } else { AttachmentRepo::write_content_from_reader_with_options(
                     conn,
                     ctx,
                     &attachment_id,
                     &mut reader,
                     AttachmentWriteOptions::exact(chunk_size, original_size),
-                )?;
+                )?; }
             }
             MdbxAttachmentBatchCommand::Rename {
                 attachment_id,
@@ -1171,7 +1188,7 @@ impl MdbxVault {
         limits: MdbxAttachmentBatchLimits,
     ) -> Result<MdbxAttachmentBatchResult, MdbxFfiError> {
         let chunk_size =
-            validate_attachment_batch_operation_inputs(&operation_id, &commands, limits)?;
+            validate_attachment_batch_operation_inputs(&operation_id, &commands, limits).map_err(|failure| failure.error)?;
         let intent_hash = hash_attachment_batch_intent(&operation_id, &commands, limits);
         let attachment_ids = attachment_batch_ids(&commands);
         execute_attachment_batch_operation(

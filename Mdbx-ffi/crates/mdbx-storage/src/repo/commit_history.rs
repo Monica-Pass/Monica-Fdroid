@@ -41,6 +41,44 @@ struct HistoryCursor {
 pub struct CommitHistoryRepo;
 
 impl CommitHistoryRepo {
+    /// Find an operation receipt without trusting the SQLite index alone. The
+    /// normal history decoder authenticates both commit and operation metadata.
+    /// Missing receipts are not proof that a remote/older copy never committed.
+    pub fn get_operation(
+        conn: &VaultConnection,
+        operation_id: &str,
+    ) -> StorageResult<Option<CommitHistoryItem>> {
+        conn.with_read_transaction(|| Self::get_operation_inner(conn, operation_id))
+    }
+
+    fn get_operation_inner(
+        conn: &VaultConnection,
+        operation_id: &str,
+    ) -> StorageResult<Option<CommitHistoryItem>> {
+        if operation_id.trim().is_empty() || operation_id.len() > 256 {
+            return Err(StorageError::Validation("invalid operation ID".into()));
+        }
+        let commit_id: Option<String> = conn
+            .inner()
+            .query_row(
+                "SELECT commit_id FROM commit_operations WHERE operation_id = ?1",
+                rusqlite::params![operation_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(commit_id) = commit_id else {
+            return Ok(None);
+        };
+        let item = Self::get(conn, &commit_id)?
+            .ok_or_else(|| StorageError::Validation("operation receipt has no commit".into()))?;
+        if item.operation_id.as_deref() != Some(operation_id) {
+            return Err(StorageError::Validation(
+                "operation receipt identity mismatch".into(),
+            ));
+        }
+        Ok(Some(item))
+    }
+
     pub fn list(
         conn: &VaultConnection,
         page_size: usize,
