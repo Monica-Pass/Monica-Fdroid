@@ -6,6 +6,7 @@ on:
     tags: ['v*']
     paths:
       - app/build.gradle
+      - app/src/main/res/values/strings_version_codename.xml
       - 'Monica F-Droid发行说明.md'
       - fastlane/metadata/android/**/changelogs/*.txt
       - scripts/check-fdroid-release.py
@@ -14,6 +15,7 @@ on:
   pull_request:
     paths:
       - app/build.gradle
+      - app/src/main/res/values/strings_version_codename.xml
       - 'Monica F-Droid发行说明.md'
       - fastlane/metadata/android/**/changelogs/*.txt
       - scripts/check-fdroid-release.py
@@ -44,6 +46,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /app/build.gradle
+            /app/src/main/res/values/strings_version_codename.xml
             /scripts/check-fdroid-release.py
             /scripts/test_fdroid_release.py
             /Monica F-Droid发行说明.md
