@@ -4,6 +4,8 @@
 
 ## 中文
 
+- 1.0.332 修订版（版本码 40，原版为 39）：修复通过 Wi-Fi 从浏览器扩展接收通行密钥时，将合法签名计数器（包括 0）误判为无效，导致附近同步失败的问题。原同步失败的用户可保留来源凭据，在安装版本码 40 后重试。
+
 - 密码详情隐藏旧版内部标识与登录类型字段，包括其重复副本；只调整展示，保留原始数据、普通同名自定义字段及未知扩展。
 
 - 优化 MDBX 密码详情：直接读取当前原生项目，账号、密码和字段一次加载；分组关系复用有效索引，缺失时先显示当前项目再解析成员。列表进入详情时，类型判断与页面共用同一次只读结果，复用有效原生连接，避免导航预检再次开库，并修复来源列表加载时序导致详情误退出的问题。移除详情和历史订阅触发的重复编辑器准备与投影回写，保留锁定、来源及修订校验。
@@ -51,6 +53,8 @@
 F-Droid 版的构建、签名和仓库上架由 F-Droid 完成，实际可更新的时间以 F-Droid 仓库为准。
 
 ## English
+
+- Reissued 1.0.332 (versionCode 40, previously 39): fixes Nearby sync rejecting valid passkey signature counters, including zero, when receiving a passkey from the browser extension over Wi-Fi. If a transfer failed, keep the source credential and retry after installing build 40.
 
 - Password details hide legacy internal ID and login-type fields, including repeated copies. Stored data, ordinary repeated custom fields and unknown extensions remain intact.
 

@@ -51,7 +51,7 @@ android {
         applicationId "takagi.ru.monica.fdroid"
         minSdk 26
         targetSdk 34
-        versionCode 39
+        versionCode 40
         versionName "1.0.332"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -74,7 +74,7 @@ android {
         buildConfigField 'String', 'BUILD_TIME', '""'
         buildConfigField 'String', 'BASE_VERSION_NAME', '"1.0.332"'
         buildConfigField 'String', 'FULL_VERSION_NAME', '"1.0.332"'
-        buildConfigField 'String', 'BUILD_DETAIL_TAG', '"39"'
+        buildConfigField 'String', 'BUILD_DETAIL_TAG', '"40"'
         buildConfigField 'int', 'BW_DIAG_SCHEMA', '1'
 
     }

@@ -1,0 +1,1 @@
+Reissued 1.0.332 (versionCode 40, previously 39): fixes Nearby sync rejecting valid passkey signature counters, including zero, when receiving a passkey from the browser extension over Wi-Fi. If a transfer failed, keep the source credential and retry after installing build 40.
