@@ -1,10 +1,12 @@
 # Monica for Android (F-Droid) 1.0.332 · Hanekawa Tsubasa
 
-状态 / Status: 未发布 / Unreleased
+发布日期 / Released: 2026-11-29
 
 ## 中文
 
-- 优化 MDBX 密码详情：直接读取当前原生项目，账号、密码和字段一次加载；分组关系复用有效索引，缺失时先显示当前项目再解析成员。移除详情和历史订阅触发的重复编辑器准备与投影回写，保留锁定、来源及修订校验。
+- 密码详情隐藏旧版内部标识与登录类型字段，包括其重复副本；只调整展示，保留原始数据、普通同名自定义字段及未知扩展。
+
+- 优化 MDBX 密码详情：直接读取当前原生项目，账号、密码和字段一次加载；分组关系复用有效索引，缺失时先显示当前项目再解析成员。列表进入详情时，类型判断与页面共用同一次只读结果，复用有效原生连接，避免导航预检再次开库，并修复来源列表加载时序导致详情误退出的问题。移除详情和历史订阅触发的重复编辑器准备与投影回写，保留锁定、来源及修订校验。
 
 - 修复 MDBX 保存后自动同步被旧重试延迟的问题：前台新建、编辑及时触发并合并后续同步，已有同步运行时保留本地修改的后续请求；外部文件无法打开时及时返回失败并保留重试。数据库信息页从当前记录读取状态与错误，写入失败不再误报「已同步」，保留文件提供器并发写锁与冲突保护；路径栏同步按钮固定在右侧，不再被状态文字挤动。
 
@@ -46,9 +48,13 @@
 
 - 修复生成器密码强度标签固定显示中文的问题，五档强度随当前语言显示，并纠正阿拉伯语、法语、印尼语、意大利语和土耳其语对「中等」强度的误译。
 
+F-Droid 版的构建、签名和仓库上架由 F-Droid 完成，实际可更新的时间以 F-Droid 仓库为准。
+
 ## English
 
-- MDBX password details read the selected native object once for account, password and fields. Valid group indexes are reused; missing relations load after selected content. Detail and history subscriptions no longer prepare editors or rewrite projections, retaining lock, source and revision checks.
+- Password details hide legacy internal ID and login-type fields, including repeated copies. Stored data, ordinary repeated custom fields and unknown extensions remain intact.
+
+- MDBX password details read the selected native object once for account, password and fields. Valid group indexes are reused; missing relations load after selected content. List-to-detail routing shares the authorized result with the page and reuses the valid native connection instead of reopening for type checks, and source-list loading no longer spuriously closes the detail page. Detail and history subscriptions no longer prepare editors or rewrite projections, retaining lock, source and revision checks.
 
 - MDBX foreground saves promptly trigger coalesced sync without waiting behind an older retry; local changes made during an active sync retain a follow-up request. Unavailable external files fail promptly with retry retained. Database information uses the current record for status and errors instead of showing “In sync” after a failed write, preserving provider write leases and conflict checks. The breadcrumb sync button stays at the trailing edge as status text changes.
 
@@ -89,3 +95,5 @@
 - With immediate locking, verifying your identity after choosing a file or folder resumes the original operation. Cancelling the picker also returns to the original screen after verification.
 
 - Fixes generator password-strength labels remaining in Chinese. All five levels follow the selected language, with corrections to the middle rating in Arabic, French, Indonesian, Italian and Turkish.
+
+F-Droid handles its own builds, signing and repository publication. Update availability depends on the F-Droid repository.
