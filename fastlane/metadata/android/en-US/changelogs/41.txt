@@ -1,4 +1,4 @@
-Compatible vaults and encrypted backups preserve supported passkey PRF and blob data, including alternate blob encodings, without a database migration. F-Droid has no Google Play credential transfer entry point.
-Search account remarks in the vault and recycle bin, billing address remarks in vault lists, and imported note remarks.
-The screenshot protection warning fades to a theme-aware red when off.
-OLED mode keeps the background black and makes vault rows and authenticator cards visible.
+Compatible vaults and encrypted backups preserve passkey PRF and blob data, including alternate blob encodings, without a database migration. No Google Play transfer in F-Droid.
+Search account remarks in vaults and trash, billing address remarks in vault lists, and imported note remarks.
+The screenshot protection warning fades to a theme-aware red when off. OLED mode separates cards from the black background.
+Version and update dialogs blur the page on Android 12+ without system blur.
