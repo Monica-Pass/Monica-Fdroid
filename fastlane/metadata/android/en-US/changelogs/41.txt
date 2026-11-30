@@ -1,1 +1,2 @@
 Preserves supported credBlob and largeBlob data in compatible vaults and encrypted backups. The F-Droid edition does not include the Google Play credential transfer entry point.
+Search account remarks in the vault and recycle bin, billing address remarks in the vault list, and imported note remarks separately from the body.
