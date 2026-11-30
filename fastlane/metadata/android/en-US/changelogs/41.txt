@@ -1,5 +1,5 @@
-Vaults and encrypted backups preserve passkey PRF and blobs, including alternate encodings, without a DB migration. No Google Play transfer.
-Search account remarks in vaults and trash, billing address remarks in vault lists, and imported note remarks.
-Screenshot protection fades to a theme-aware red when off. OLED cards stand out on black.
-Version and update dialogs blur on Android 12+ without system blur.
-Palette, appearance and dock transitions respect Reduce Animations.
+Vaults and backups retain passkey PRF/blobs and alternate encodings without DB changes. No Google Play transfer.
+Search account, billing address and imported note remarks in lists.
+Screenshot protection fades to a theme-aware red if off; OLED cards stand out on black.
+Version and update dialogs blur on Android 12+ without system blur. Palette, appearance and dock motion respect Reduce Animations.
+Passkey sign-in shows progress and allows retry after canceling verification.
