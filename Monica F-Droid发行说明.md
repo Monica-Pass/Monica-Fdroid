@@ -4,6 +4,8 @@
 
 ## 中文
 
+- 兼容备份和原生库中可无损读取的通行密钥扩展编码；继续使用既有加密记录，不需要迁移数据库。
+
 - 关闭截图保护时，设置中的盾牌和状态说明会显示随主题变化的柔和红色；切换时平滑过渡，开启“减少动画”时立即变色。
 
 - 密码库概览和库内列表可以用账号备注查找密码，同一项目里其他账号的备注也能搜到。补齐库内列表的账单地址备注、回收站的账号备注，以及笔记页与正文分开保存的备注。
@@ -12,6 +14,8 @@
 - 客户端请求 PRF 时，Monica 在用户验证和来源校验后用原凭据计算结果，可继续解开网站迁移前加密的数据。材料不完整或算法不支持的 PRF 凭据和支付凭据会跳过；largeBlob 仍仅读。
 
 ## English
+
+- Reads lossless alternate passkey extension encodings in backups and native vaults using the existing encrypted records, without a database migration.
 
 - When screenshot protection is off, its shield and status text use a subtle red suited to the current theme. Colors transition smoothly on toggle, or change immediately with reduced animations.
 

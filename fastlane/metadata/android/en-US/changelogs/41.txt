@@ -1,3 +1,4 @@
 Preserves supported PRF, credBlob and largeBlob data in compatible vaults and encrypted backups. The F-Droid edition does not include the Google Play credential transfer entry point.
 Search account remarks in the vault and recycle bin, billing address remarks in the vault list, and imported note remarks separately from the body.
 Screenshot protection now uses a subtle theme-aware red when off, with a smooth color transition.
+Reads alternate passkey blob encodings without a database migration.
