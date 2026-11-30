@@ -4,6 +4,8 @@
 
 ## 中文
 
+- OLED 绝对深色模式保留纯黑背景，密码库列表、验证器及其他卡片用深灰色分层，更容易辨认。
+
 - 兼容备份和原生库中可无损读取的通行密钥扩展编码；继续使用既有加密记录，不需要迁移数据库。
 
 - 关闭截图保护时，设置中的盾牌和状态说明会显示随主题变化的柔和红色；切换时平滑过渡，开启“减少动画”时立即变色。
@@ -14,6 +16,8 @@
 - 客户端请求 PRF 时，Monica 在用户验证和来源校验后用原凭据计算结果，可继续解开网站迁移前加密的数据。材料不完整或算法不支持的 PRF 凭据和支付凭据会跳过；largeBlob 仍仅读。
 
 ## English
+
+- OLED mode keeps the background pure black and uses distinct dark gray surfaces for vault rows, authenticator cards, and other cards.
 
 - Reads lossless alternate passkey extension encodings in backups and native vaults using the existing encrypted records, without a database migration.
 
