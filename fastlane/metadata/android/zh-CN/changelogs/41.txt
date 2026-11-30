@@ -1,0 +1,1 @@
+保留由普通版或备份迁入的通行密钥附加数据（credBlob、largeBlob）；F-Droid 不提供 Google Play 凭据传输入口。

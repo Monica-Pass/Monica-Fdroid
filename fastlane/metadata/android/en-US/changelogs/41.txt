@@ -1,0 +1,1 @@
+Preserves supported credBlob and largeBlob data in compatible vaults and encrypted backups. The F-Droid edition does not include the Google Play credential transfer entry point.
