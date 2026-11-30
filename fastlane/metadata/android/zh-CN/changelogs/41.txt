@@ -1,2 +1,2 @@
-保留由普通版或备份迁入的通行密钥附加数据（credBlob、largeBlob）；F-Droid 不提供 Google Play 凭据传输入口。
+保留由普通版或备份迁入的通行密钥附加数据（PRF、credBlob、largeBlob）；F-Droid 不提供 Google Play 凭据传输入口。
 密码库与回收站支持搜索账号备注，库内列表可搜索账单地址备注，笔记页可搜索与正文分开保存的备注。
