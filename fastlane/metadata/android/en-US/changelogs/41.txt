@@ -3,5 +3,5 @@ Search account/billing notes and imported remarks.
 Screenshot protection fades red when off. OLED Pure Black is now Amoled mode, with dark cards.
 Android 12+ dialogs blur. Theme/dock motion supports reduced motion.
 Passkey sign-in progress and retry.
-Six Monet palettes tint surfaces; tap to tune style, contrast, hues or primary with a haptic wheel.
+Six Monet palettes. Tuning and custom colors preview live across the page and picker; Save keeps, Cancel restores.
 Selection keeps card size and checkbox alignment.
