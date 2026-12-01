@@ -6,4 +6,4 @@ Live Monet/2D color picker, hex copy/paste/reset.
 Stable multi-select; M3E recent/frequent lists and count cap.
 Stacks: blurred drag editor, full covers, checkboxes, mixed order.
 M3E version badge; searchable credits and offline licenses.
-Keyboard: clipboard chip, no history; softer keys, flick digits.
+IME: no-history clip, soft keys, flick digits, grouped lists.
