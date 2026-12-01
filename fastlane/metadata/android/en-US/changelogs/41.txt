@@ -1,7 +1,8 @@
-Passkey PRF/blobs survive vaults and backups. No DB change or Play transfer.
+Passkey PRF/blobs retained in vaults and backups; no DB change or Play transfer.
 Search account/billing notes and imported remarks.
-Screenshot protection fades red when off. OLED Pure Black is now Amoled mode, with dark cards.
-Android 12+ dialogs blur. Theme/dock motion supports reduced motion.
-Passkey sign-in progress and retry.
-Six Monet palettes. Tuning and custom colors preview live across the page and picker; Save keeps, Cancel restores.
-Selection keeps card size and checkbox alignment.
+Screenshot protection fades red when off. Amoled mode darkens cards.
+Android 12+ dialog blur. Reduced-motion theme/dock transitions.
+Passkey sign-in progress/retry.
+Monet palettes and full-page live tuning; Save keeps, Cancel restores.
+New 2D color field, rainbow hue strip, hex copy/paste and reset.
+Stable multi-select card sizes and aligned checkboxes.
