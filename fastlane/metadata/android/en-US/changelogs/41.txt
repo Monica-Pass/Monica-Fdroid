@@ -1,9 +1,9 @@
 Passkey PRF/blobs retained; no DB change or Play transfer.
-Search account/billing notes and remarks.
+Search account/billing remarks.
 Shield fades red when off; Amoled darkens cards.
 Android 12+ dialog blur; reduced-motion transitions.
 Passkey sign-in progress/retry.
-Live Monet tuning and 2D picker, hex copy/paste/reset.
+Live Monet/2D picker, hex copy/paste/reset.
 Stable multi-select geometry.
 M3E recent/frequent groups, wrapping stats, large-text scroll, count cap.
-M3E stack dialog: drag reorder, lifted rows, blurred backdrop; cancellable draft.
+Stacks: blurred M3E drag editor, cancellable draft. Full covers, aligned checkboxes, saved mixed card/stack order.
