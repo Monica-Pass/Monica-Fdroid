@@ -1,9 +1,9 @@
 Passkey PRF/blobs kept; no DB change or Play transfer.
-Search account/billing remarks; privacy shield fades red.
+Search account/billing remarks; red privacy shield.
 Amoled, dialog blur and reduced-motion transitions.
 Passkey sign-in progress/retry.
 Live Monet/2D color picker, hex copy/paste/reset.
 Stable multi-select; M3E recent/frequent lists and count cap.
 Stacks: blurred drag editor, full covers, checkboxes, mixed order.
 M3E version badge; searchable credits and offline licenses.
-Keyboard: recent-copy chip; paste/dismiss; no history.
+Keyboard: clipboard chip, no history; softer keys, flick digits.
