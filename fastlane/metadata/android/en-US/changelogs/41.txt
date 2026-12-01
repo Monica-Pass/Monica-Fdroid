@@ -1,9 +1,8 @@
 Passkey PRF/blobs retained; no DB change or Play transfer.
-Search account/billing remarks.
-Shield fades red when off; Amoled darkens cards.
-Android 12+ dialog blur; reduced-motion transitions.
+Search account/billing remarks. Privacy shield fades red when off.
+Amoled, dialog blur and reduced-motion transitions.
 Passkey sign-in progress/retry.
-Live Monet/2D picker, hex copy/paste/reset.
-Stable multi-select geometry.
-M3E recent/frequent groups, wrapping stats, large-text scroll, count cap.
-Stacks: blurred M3E drag editor, cancellable draft. Full covers, aligned checkboxes, saved mixed card/stack order.
+Live Monet/2D color picker, hex copy/paste/reset.
+Stable multi-select; M3E recent/frequent lists and count cap.
+Stacks: blurred drag editor, full covers, aligned checkboxes, saved mixed order.
+M3E version badge; searchable open-source credits and offline license texts.
