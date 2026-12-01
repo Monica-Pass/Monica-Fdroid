@@ -2,4 +2,4 @@ Vaults and backups retain passkey PRF/blobs and alternate encodings without DB c
 Search account, billing address and imported note remarks in lists.
 Screenshot protection fades to a theme-aware red if off; OLED cards stand out on black.
 Version and update dialogs blur on Android 12+ without system blur. Palette, appearance and dock motion respect Reduce Animations.
-Passkey sign-in shows progress and allows retry after canceling verification.
+Passkey sign-in adds expressive progress, reduced motion and retry after canceling verification.
