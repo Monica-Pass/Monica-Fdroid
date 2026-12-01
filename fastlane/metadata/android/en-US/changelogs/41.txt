@@ -1,8 +1,9 @@
-Passkey PRF/blobs retained in vaults and backups; no DB change or Play transfer.
-Search account/billing notes and imported remarks.
-Screenshot protection fades red when off. Amoled mode darkens cards.
+Passkey PRF/blobs retained; no DB change or Play transfer.
+Search account/billing notes and remarks.
+Shield fades red when off. Amoled darkens cards.
 Android 12+ dialog blur. Reduced-motion theme/dock transitions.
 Passkey sign-in progress/retry.
-Monet palettes and full-page live tuning; Save keeps, Cancel restores.
-New 2D color field, rainbow hue strip, hex copy/paste and reset.
-Stable multi-select card sizes and aligned checkboxes.
+Monet palettes with live tuning; Save keeps, Cancel restores.
+2D color picker, hue strip, hex copy/paste/reset.
+Stable multi-select sizes and checkboxes.
+M3E recent/frequent groups, wrapping stats, large-text scrolling, single-tap open and count cap.
