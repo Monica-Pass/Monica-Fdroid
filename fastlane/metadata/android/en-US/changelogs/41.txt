@@ -1,6 +1,7 @@
-Passkey PRF/blobs survive vaults and backups; no DB change or Google Play transfer.
-Search imported remarks and account or billing notes.
-Screenshot protection fades to red when off. OLED card faces and recent rows stay near black.
-Version/update dialogs blur on Android 12+. Theme and dock transitions respect reduced motion.
-Passkey sign-in shows progress and lets you retry.
-Six Monet palettes tint surfaces. Tap the selected badge to adjust style, contrast, hues or primary color via a wheel.
+Passkey PRF/blobs survive vaults and backups. No DB change or Play transfer.
+Search imported remarks and account/billing notes.
+Screenshot protection fades red when off; OLED cards and recent rows stay dark.
+Android 12+ update dialogs blur. Theme/dock motion respects reduced motion.
+Passkey sign-in shows progress and supports retry.
+Six Monet palettes tint surfaces. Tap a badge to tune style, contrast, hues or primary via a wheel.
+Selection keeps cards still and checkboxes aligned.
