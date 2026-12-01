@@ -4,23 +4,25 @@
 
 ## 中文
 
+- 将「OLED 绝对深色」统一更名为「Amoled 模式」，同步外观面板、设置摘要及各语言文案。
+
 - 在密码页进入或退出多选时，单项、项目与折叠堆叠卡保持原来的高度，复选框在同一列对齐。单卡因显示字段增减而改变高度时平滑过渡，开启“减少动画”时直接切换。
 
-- OLED 绝对深色降低密码堆叠卡、常用卡片和最近列表的亮度，保留纯黑背景与清晰的选中态。
+- Amoled 模式降低密码堆叠卡、常用卡片和最近列表的亮度，保留纯黑背景与清晰的选中态。
 
 - 配色按组排列，选中时三色色标从圆形平滑变为原生九瓣形，百分比使用太阳形徽章，对比度调节复用生成器的触感滚轮。再次点按已选配色，可预览并调整风格、对比度、反转色相和主色；每套方案单独保存，取消不改变当前主题。
 
-- 六款莫奈配色重新搭配了背景、卡片和强调色：浅色更柔和，夜间保留各幅画的底色，OLED 保留纯黑背景和带色卡片。配色页预览随当前外观变化。键盘和自动填充窗口也跟随 OLED 设置。
+- 六款莫奈配色重新搭配了背景、卡片和强调色：浅色更柔和，夜间保留各幅画的底色，Amoled 保留纯黑背景和带色卡片。配色页预览随当前外观变化。键盘和自动填充窗口也跟随 Amoled 设置。
 
-- 通行密钥登录页采用 Material 3 Expressive 图形提示：确认前静止，验证和登录时随状态变化。支持减少动画、OLED 深色和大字号滚动。
+- 通行密钥登录页采用 Material 3 Expressive 图形提示：确认前静止，验证和登录时随状态变化。支持减少动画、Amoled 深色和大字号滚动。
 
 - 使用通行密钥登录时，按钮会显示“正在验证身份”或“正在登录”。关闭主密码验证弹窗后可以重试；私钥解析与签名移到后台，等待时界面保持响应。
 
-- 主界面切换配色、浅色、深色和 OLED 时会平滑过渡，配色预览跟随应用外观。配色页进出及底部标签切换支持“减少动画”。
+- 主界面切换配色、浅色、深色和 Amoled 时会平滑过渡，配色预览跟随应用外观。配色页进出及底部标签切换支持“减少动画”。
 
 - Android 12 及以上版本的「版本与链接」和更新弹窗在系统跨窗口模糊不可用时也能模糊背景，关闭后恢复清晰。
 
-- OLED 绝对深色模式保留纯黑背景，密码库列表、验证器及其他卡片用深灰色分层，更容易辨认。
+- Amoled 模式保留纯黑背景，密码库列表、验证器及其他卡片用深灰色分层，更容易辨认。
 
 - 兼容备份和原生库中可无损读取的通行密钥扩展编码；继续使用既有加密记录，不需要迁移数据库。
 
@@ -33,23 +35,25 @@
 
 ## English
 
+- Rename “OLED Pure Black” to “Amoled mode” in the appearance sheet and settings summary across all languages.
+
 - On the password page, entering or leaving selection keeps entries, projects and collapsed stacks in place. Their checkboxes share one column. Standalone cards resize smoothly when display fields change, or immediately with reduced motion.
 
-- OLED mode darkens password stacks, wallet card faces and recent rows while preserving the black canvas and selection colors.
+- Amoled mode darkens password stacks, wallet card faces and recent rows while preserving the black canvas and selection colors.
 
 - Grouped palette rows show three theme colors. The selected swatch morphs into a native nine-lobed badge; contrast uses a Sunny percentage badge and the generator’s haptic wheel. Select a palette, then tap it again to adjust its style, contrast, hue inversion or primary color. Adjustments are saved per palette; dismissing the editor leaves the active theme unchanged.
 
-- The six Monet palettes now tint the page and its cards as well as the accents. Daylight uses softer colors, night keeps each painting’s hue, and OLED keeps a black canvas with tinted cards. The picker previews the active appearance. The keyboard and autofill windows also respect the OLED setting.
+- The six Monet palettes now tint the page and its cards as well as the accents. Daylight uses softer colors, night keeps each painting’s hue, and Amoled keeps a black canvas with tinted cards. The picker previews the active appearance. The keyboard and autofill windows also respect the Amoled setting.
 
 - The passkey sign-in screen now uses a shape that animates during verification and sign-in. It stays still with reduced motion; account details and actions can scroll at large text sizes.
 
 - Passkey sign-in now shows readable progress during verification and sign-in. Closing the master password prompt restores the login actions. Key decoding and signing run off the UI thread.
 
-- The main app now transitions between palettes, light, dark and OLED. The color picker follows the app appearance. Palette navigation and dock switches respect Reduce Animations.
+- The main app now transitions between palettes, light, dark and Amoled. The color picker follows the app appearance. Palette navigation and dock switches respect Reduce Animations.
 
 - On Android 12 and later, Version & Links and update dialogs blur the page behind them even when system window blur is unavailable.
 
-- OLED mode keeps the background pure black and uses distinct dark gray surfaces for vault rows, authenticator cards, and other cards.
+- Amoled mode keeps the background pure black and uses distinct dark gray surfaces for vault rows, authenticator cards, and other cards.
 
 - Reads lossless alternate passkey extension encodings in backups and native vaults using the existing encrypted records, without a database migration.
 
