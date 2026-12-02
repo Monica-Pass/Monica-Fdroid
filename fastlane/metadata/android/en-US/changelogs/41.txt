@@ -6,6 +6,6 @@ Multi-select; capped M3E recents/frequent.
 Stacks: manual unfold, drag lift, mixed order, MDBX fix. High-Hz UI.
 M3E badge, offline licenses.
 IME: no-history clip, soft keys, flick digits, groups.
-Autofill notifications for apps and sites.
+Tap to pick; notification fill needs accessibility.
 Unlock Bitwarden on save.
 Scale: 90–130%, 1% steps, live preview. Old sizes kept.
