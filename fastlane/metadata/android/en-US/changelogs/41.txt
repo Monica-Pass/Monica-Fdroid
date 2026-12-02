@@ -3,7 +3,7 @@ Remark search, privacy shield, Amoled and blur.
 Passkey sign-in progress/retry.
 Live Monet/2D color picker, hex copy/paste/reset.
 Multi-select; M3E recent/frequent lists, count cap.
-Stacks: full covers, checkboxes, mixed drag order. Fixed MDBX sorting crash.
+Stacks: hold to select, tap to expand. Mixed drag order. MDBX sort fix.
 M3E badge; searchable credits and offline licenses.
 IME: no-history clip, soft keys, flick digits, grouped lists.
 Autofill notifications for apps and sites.
