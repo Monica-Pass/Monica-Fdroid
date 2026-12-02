@@ -1,11 +1,4 @@
-Passkey PRF/blobs kept; no DB change or Play transfer.
-Remark search, shield, Amoled, blur.
-Passkey sign-in progress/retry.
-Monet/2D picker, hex copy/paste/reset.
-Multi-select; capped M3E recents/frequent.
-Stacks: manual unfold, drag lift, mixed order, MDBX fix. High-Hz UI.
-M3E badge, offline licenses.
-IME: no-history clip, soft keys, flick digits, groups.
-Tap to pick; notification fill needs accessibility.
-Unlock Bitwarden on save.
-Scale: 90–130%, 1% steps, live preview. Old sizes kept.
+Drag wallet cards and stacks into one order. Tap to expand a stack. Fixed an MDBX reorder crash.
+Preview 90–130% scaling and Monet colors. Amoled cards stand out on black (#193); the shield turns red when screenshot protection is off (#192).
+Unlock Bitwarden to finish saving (#189). Passkey extensions are preserved; no Google Play credential transfer.
+Swipe up for digits or paste recent text from the keyboard. Tap a notification to pick a login; filling this way requires Monica accessibility.
