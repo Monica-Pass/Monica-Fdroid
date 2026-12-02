@@ -2,9 +2,9 @@ Passkey PRF/blobs kept; no DB change or Play transfer.
 Remark search, privacy shield, Amoled and blur.
 Passkey sign-in progress/retry.
 Live Monet/2D color picker, hex copy/paste/reset.
-Multi-select; M3E recent/frequent lists and count cap.
-Stacks: blurred drag editor, full covers, checkboxes, mixed order.
+Multi-select; M3E recent/frequent lists, count cap.
+Stacks: full covers, checkboxes, mixed drag order. Fixed MDBX sorting crash.
 M3E badge; searchable credits and offline licenses.
 IME: no-history clip, soft keys, flick digits, grouped lists.
-Live autofill notifications for apps and websites.
+Autofill notifications for apps and sites.
 Unlock Bitwarden on save.
