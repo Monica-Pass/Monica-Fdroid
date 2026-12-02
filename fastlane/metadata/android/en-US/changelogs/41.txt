@@ -1,4 +1,4 @@
 Drag cards and stacks together; nearby cards slide aside. Fixed an MDBX reorder crash.
 Preview 90–130% scaling and Monet colors. Amoled cards stand out on black (#193); the shield turns red when screenshot protection is off (#192).
-Unlock Bitwarden to save (#189). Review stack settings at a glance. Passkey extensions retained; no Play transfer.
+Unlock Bitwarden to save (#189). Standalone items stay in the vault. Passkey extensions retained; no Play transfer.
 Swipe up for digits or paste recent text from the keyboard. Tap a notification to pick a login; filling this way requires Monica accessibility.
