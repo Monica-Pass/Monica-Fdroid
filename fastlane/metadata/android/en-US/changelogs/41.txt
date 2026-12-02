@@ -1,4 +1,4 @@
-Drag wallet cards and stacks into one order. Tap to expand a stack. Fixed an MDBX reorder crash.
+Drag cards and stacks together; nearby cards slide aside. Fixed an MDBX reorder crash.
 Preview 90–130% scaling and Monet colors. Amoled cards stand out on black (#193); the shield turns red when screenshot protection is off (#192).
 Unlock Bitwarden to finish saving (#189). Passkey extensions are preserved; no Google Play credential transfer.
 Swipe up for digits or paste recent text from the keyboard. Tap a notification to pick a login; filling this way requires Monica accessibility.
