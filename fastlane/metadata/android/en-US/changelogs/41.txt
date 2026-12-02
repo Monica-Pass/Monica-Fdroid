@@ -3,7 +3,7 @@ Remark search, shield, Amoled, blur.
 Passkey sign-in progress/retry.
 Monet/2D picker, hex copy/paste/reset.
 Multi-select; capped M3E recents/frequent.
-Stacks: hold to select, tap to expand. Mixed order, MDBX fix. High-Hz stacks/DPI.
+Stacks: hold to select, tap to unfold. Drag lift, mixed order, MDBX fix. High-Hz UI.
 M3E badge, credits/offline licenses.
 IME: no-history clip, soft keys, flick digits, groups.
 Autofill notifications for apps and sites.
