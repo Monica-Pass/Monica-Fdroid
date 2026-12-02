@@ -885,6 +885,7 @@ fun MonicaApp(
 
     ProvideMonicaInterfaceScale(
         scalePercent = settings.interfaceScalePercent,
+        displayPercent = settings.interfaceScaleDisplayPercent,
         animationsEnabled = !settings.reduceAnimations
     ) {
         MonicaTheme(

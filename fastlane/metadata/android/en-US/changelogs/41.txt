@@ -3,9 +3,9 @@ Remark search, shield, Amoled, blur.
 Passkey sign-in progress/retry.
 Monet/2D picker, hex copy/paste/reset.
 Multi-select; capped M3E recents/frequent.
-Stacks: hold to select, tap to unfold. Drag lift, mixed order, MDBX fix. High-Hz UI.
-M3E badge, credits/offline licenses.
+Stacks: manual unfold, drag lift, mixed order, MDBX fix. High-Hz UI.
+M3E badge, offline licenses.
 IME: no-history clip, soft keys, flick digits, groups.
 Autofill notifications for apps and sites.
 Unlock Bitwarden on save.
-Default size: old 90%. Custom sizes kept.
+Scale: 90–130%, 1% steps, live preview. Old sizes kept.
