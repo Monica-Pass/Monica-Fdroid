@@ -22,7 +22,7 @@
 
 - **Monica 键盘**：首排字母上滑即可输入对应数字。工具栏可粘贴最近两分钟复制的文本，不保存剪贴板历史，敏感文本和密码框不显示预览。密码、验证码和证件列表按组显示，展开后可直接填充。
 
-- **通行密钥**：从兼容的库或加密备份迁入时，可保留 PRF、credBlob 和 largeBlob 数据，无需迁移数据库。F-Droid 版不提供 Google Play 凭据传输入口。登录时会显示验证进度，取消主密码验证后可以重试。
+- **通行密钥**：修复无备注的通行密钥无法同步到 Bitwarden 的问题，失败记录可直接重试。从兼容的库或加密备份迁入时，可保留 PRF、credBlob 和 largeBlob 数据，无需迁移数据库。F-Droid 版不提供 Google Play 凭据传输入口。登录时会显示验证进度，取消主密码验证后可以重试。
 
 - **版本与链接**：新增可离线搜索和阅读的开源许可证。Android 12 及以上的版本与更新弹窗支持背景模糊。
 
@@ -46,6 +46,6 @@
 
 - **Monica keyboard**: Swipe up on a top-row letter to type its number. The toolbar offers text copied in the last two minutes without keeping a clipboard history; sensitive clips and password fields hide the preview. Passwords, codes and wallet cards appear in grouped lists with a quick fill action.
 
-- **Passkeys**: Compatible vaults and encrypted backups retain PRF, credBlob and largeBlob data without a database migration. The F-Droid edition has no Google Play credential transfer entry point. Sign-in shows verification progress and lets you retry after canceling the master password prompt.
+- **Passkeys**: Fixed Bitwarden sync for passkeys with empty notes; failed entries can be retried directly. Compatible vaults and encrypted backups retain PRF, credBlob and largeBlob data without a database migration. The F-Droid edition has no Google Play credential transfer entry point. Sign-in shows verification progress and lets you retry after canceling the master password prompt.
 
 - **Version & Links**: Search and read open-source licenses offline. On Android 12 and later, the version and update dialogs can blur the page behind them.

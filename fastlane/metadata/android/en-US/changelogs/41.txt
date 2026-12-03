@@ -1,6 +1,6 @@
-Cards and stacks slide aside when reordered; fixed an MDBX crash.
-Preview 90–130% scaling and Monet colors. Clearer Amoled cards (#193) and protection status (#192).
-Unlock Bitwarden to save (#189); keep Passkey extensions, without Play transfer.
-Swipe up for digits. One live fill switch; request accessibility only on fill. Fixed Alook (#195).
-Smoother generator history filters. Record copied or fill-selected passwords; keep existing history and database version.
+Cards and stacks slide aside on reorder; fixed MDBX crash.
+Preview 90–130% scaling and Monet colors. Clearer Amoled (#193) and protection status (#192).
+Unlock Bitwarden to save (#189); sync passkeys without notes. Preserve extensions; no Play transfer.
+Swipe up for digits. One live fill switch; accessibility only on fill. Fixed Alook (#195).
+Smooth generator filters; record copied or fill-selected passwords. Keep history and database version.
 Expressive import/export UI.
