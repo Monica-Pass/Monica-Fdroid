@@ -1,0 +1,5 @@
+takagi.ru.monica.credentialexchange.TransferExpressiveUiTest:....
+
+Time: 9.05
+
+OK (4 tests)

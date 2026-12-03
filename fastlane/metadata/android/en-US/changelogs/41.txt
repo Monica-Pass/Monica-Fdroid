@@ -3,3 +3,4 @@ Preview 90–130% scaling and Monet colors. Clearer Amoled cards (#193) and prot
 Unlock Bitwarden to save (#189); keep Passkey extensions, without Play transfer.
 Swipe up for digits. One live fill switch; request accessibility only on fill. Fixed Alook (#195).
 Smoother generator history filters. Record copied or fill-selected passwords; keep existing history and database version.
+Expressive import/export UI.
