@@ -1,4 +1,4 @@
-Reorder cards and stacks together; others slide aside. Fixed an MDBX reorder crash.
+Reorder cards and stacks; others slide aside. Fixed an MDBX reorder crash.
 Preview 90–130% scaling and Monet colors. Amoled cards stand out on black (#193); the shield turns red when screenshot protection is off (#192).
-Unlock Bitwarden to save (#189). Standalone items stay in the vault. Passkey extensions retained; no Play transfer.
-Swipe up for digits or paste recent text. Pick logins from notifications (requires accessibility to fill). Fixed missing Alook login suggestions (#195).
+Unlock Bitwarden to save (#189). Standalone items stay in the vault. Passkey extensions kept; no Play transfer.
+Swipe up for digits or paste text. One live fill notification setting; accessibility is requested only for accessibility fill. Fixed Alook suggestions (#195).
