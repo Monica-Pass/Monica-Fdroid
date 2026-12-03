@@ -1,4 +1,5 @@
-Reorder cards and stacks; others slide aside. Fixed an MDBX reorder crash.
-Preview 90–130% scaling and Monet colors. Amoled cards stand out on black (#193); the shield turns red when screenshot protection is off (#192).
-Unlock Bitwarden to save (#189). Standalone items stay in the vault. Passkey extensions kept; no Play transfer.
-Swipe up for digits or paste text. One live fill notification setting; accessibility is requested only for accessibility fill. Fixed Alook suggestions (#195).
+Cards and stacks slide aside when reordered; fixed an MDBX crash.
+Preview 90–130% scaling and Monet colors. Clearer Amoled cards (#193) and protection status (#192).
+Unlock Bitwarden to save (#189); keep Passkey extensions, without Play transfer.
+Swipe up for digits. One live fill switch; request accessibility only on fill. Fixed Alook (#195).
+Smoother generator history filters. Record copied or fill-selected passwords; keep existing history and database version.
