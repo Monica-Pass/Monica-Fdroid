@@ -2,5 +2,5 @@ Cards and stacks slide aside on reorder; fixed MDBX crash.
 Preview 90–130% scaling and Monet colors. Clearer Amoled (#193) and protection status (#192).
 Unlock Bitwarden to save (#189); sync passkeys without notes. Keep extensions; no Play transfer.
 Swipe up for digits. One live fill switch; accessibility only on fill. Fixed Alook (#195).
-Stable history cards and tap menus. Record all generated results; filter unused, copied or used. Keep old history; no DB upgrade.
+Grouped generator settings, stable history and tap menus. Filter generated, copied or used; keep history and DB version.
 Expressive import/export UI.
