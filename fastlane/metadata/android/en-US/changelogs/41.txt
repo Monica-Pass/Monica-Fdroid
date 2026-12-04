@@ -1,5 +1,5 @@
-Cards/stacks slide on reorder; fix MDBX crash.
-90–130% scale and Monet. M3E menus/pickers/notes; account/generator shapes/springs. Faster filters/vault entry. Local-only Wi-Fi sync. Amoled (#193), protection status (#192).
+Reorder cards/stacks; fix MDBX crash.
+90–130% scale and Monet. M3E menus/pickers/notes; account/generator shapes/springs. Faster filters/vault; smoother stacks. Local-only Wi-Fi sync. Amoled (#193), protection status (#192).
 Unlock Bitwarden to save (#189); fix passkey sync. Extensions; no Play transfer.
 Swipe for digits. One live fill switch; accessibility only on fill. Fix Alook (#195).
-Compact recent/frequent. Tighter generator menus; history filters. M3E import/export; password empty state.
+Compact recent/frequent. Tighter generator menus; history filters. M3E import/export; empty-state tips.
