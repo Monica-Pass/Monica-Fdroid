@@ -1,6 +1,6 @@
 # Monica for Android (F-Droid) 1.0.333 · Hanekawa Tsubasa
 
-状态 / Status: 未发布 / Unreleased
+发布日期 / Released: 2026-12-04
 
 ## 中文
 
@@ -42,11 +42,13 @@
 
 - **版本与链接**：新增可离线搜索和阅读的开源许可证。Android 12 及以上的版本与更新弹窗支持背景模糊。
 
+F-Droid 版的构建、签名和仓库上架由 F-Droid 完成，实际可更新的时间以 F-Droid 仓库为准。
+
 ## English
 
 - **Filter menu placement**: Vault list filters now open from the trailing top-bar anchor, matching Passwords instead of falling back to the left edge. Filter actions and Back behavior are retained.
 
-- **Password stack motion**: Fix stacks appearing and disappearing instantly on the main screen by honoring the local expansion setting in Passwords and Vault overview. Collapsed stacks use two shallow rear cards sized to the front card, keeping depth consistent across counts and subtitle heights. Count icon, title and toggle move continuously without overlapping labels; the arrow turns once and shrinks into the corner, with reversible collapse. interruptible spring transitions make expansion and collapse continuous, with coordinated fades and draw-phase decoration updates. Automatic and manual stacks share the motion while retaining click/selection behavior and reduced-motion support.
+- **Password stack motion**: Fix stacks appearing and disappearing instantly on the main screen by honoring the local expansion setting in Passwords and Vault overview. Collapsed stacks use two shallow rear cards sized to the front card, keeping depth consistent across counts and subtitle heights. Count icon, title and toggle move continuously without overlapping labels; the arrow turns once and shrinks into the corner, with reversible collapse. Interruptible spring transitions make expansion and collapse continuous, with coordinated fades and draw-phase decoration updates. Automatic and manual stacks share the motion while retaining click/selection behavior and reduced-motion support.
 
 - **Note editor**: M3E tonal groups, a morphing Edit/Preview switch and spring press feedback. Tags, custom fields and image actions are clearer; the formatting toolbar and Save share a bottom dock above the keyboard. Checked Markdown list tasks now render as checked. Fullscreen editing, drafts and existing persistence are retained; no database changes.
 
@@ -81,3 +83,5 @@
 - **Passkeys**: Fixed Bitwarden sync for passkeys with empty notes; failed entries can be retried directly. Compatible vaults and encrypted backups retain PRF, credBlob and largeBlob data without a database migration. The F-Droid edition has no Google Play credential transfer entry point. Sign-in shows verification progress and lets you retry after canceling the master password prompt.
 
 - **Version & Links**: Search and read open-source licenses offline. On Android 12 and later, the version and update dialogs can blur the page behind them.
+
+F-Droid handles its own builds, signing and repository publication. Update availability depends on the F-Droid repository.
