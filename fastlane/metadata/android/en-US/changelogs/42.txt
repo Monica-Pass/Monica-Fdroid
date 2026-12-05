@@ -1,2 +1,1 @@
-1.0.334 (unreleased)
-No changes yet. Upcoming updates will be recorded here.
+WebDAV backups can use the server URL directly or a custom subfolder, preserving existing defaults. Fix encoded paths, IPv6 addresses and custom-folder case matching.
