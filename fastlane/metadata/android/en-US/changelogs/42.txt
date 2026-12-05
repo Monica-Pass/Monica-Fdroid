@@ -1,6 +1,7 @@
-WebDAV: direct/custom folders; fixes escaping, IPv6 and case matching.
-M3E backup, autofill and scanner layouts support wide screens, large text and RTL.
-Bitwarden validates remote fields; retains local edits on failure. Logs field paths, not contents.
+Local Bitwarden database remarks; selectors prefer remark, username, then email.
+WebDAV direct/custom folders with path fixes.
+M3E backup, autofill and scanner layouts; wide screens, large text and RTL.
+Bitwarden protects unreadable remote fields and local edits.
 Fix generator sheet drag snap-backs.
-Note Edit/Preview: smooth capsule, compact normal/larger fullscreen controls.
-Accept identical duplicate URL rules; retain conflicting or unknown data. Add value-free diagnostics.
+Smooth note Edit/Preview switch; compact normal and larger fullscreen controls.
+Accept identical legacy URL rules; preserve conflicting or unknown metadata.
