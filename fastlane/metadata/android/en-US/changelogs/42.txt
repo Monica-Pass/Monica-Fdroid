@@ -1,5 +1,6 @@
-WebDAV supports direct server paths or custom folders; fixes escaping, IPv6 and case matching.
-M3E backup pages adapt to wide screens, large text and RTL.
-Compact M3E autofill filters and grouped rows; fixes landscape scrolling and respects reduced motion.
-Bitwarden checks remote fields before updates, preserving local edits on failure. Decryption logs identify field paths without their contents.
-Fix generator sheet snap-backs during full-height downward drags.
+WebDAV: direct/custom folders; fixes escaping, IPv6 and case matching.
+M3E backup pages support wide screens, large text and RTL.
+Compact M3E autofill filters/rows; fixes landscape scrolling, respects reduced motion.
+Bitwarden checks remote fields before updates; retains local edits on failure. Logs field paths, not contents.
+Fix full-height generator sheet drag snap-backs.
+M3E scanner/Steam picker: shapes, tonal actions, springs, landscape, large text and RTL.
