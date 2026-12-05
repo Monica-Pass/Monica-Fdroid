@@ -2,3 +2,4 @@ WebDAV supports direct server paths or custom folders; fixes escaping, IPv6 and 
 M3E backup pages adapt to wide screens, large text and RTL.
 Compact M3E autofill filters and grouped rows; fixes landscape scrolling and respects reduced motion.
 Bitwarden checks remote fields before updates, preserving local edits on failure. Decryption logs identify field paths without their contents.
+Fix generator sheet snap-backs during full-height downward drags.
