@@ -1,2 +1,4 @@
-WebDAV backups can use the server URL directly or a custom subfolder, preserving existing defaults. Fix encoded paths, IPv6 addresses and custom-folder case matching.
-Backup pages gain wide two-pane and compact phone layouts with M3E tonal groups, shapes and spring feedback, plus large-text and RTL improvements.
+WebDAV supports direct server paths or custom folders; fixes escaping, IPv6 and case matching.
+M3E backup pages adapt to wide screens, large text and RTL.
+Compact M3E autofill filters and grouped rows; fixes landscape scrolling and respects reduced motion.
+Bitwarden checks remote fields before updates, preserving local edits on failure. Decryption logs identify field paths without their contents.
