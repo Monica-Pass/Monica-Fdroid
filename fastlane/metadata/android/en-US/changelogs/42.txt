@@ -1,7 +1,6 @@
 WebDAV: direct/custom folders; fixes escaping, IPv6 and case matching.
-M3E backup pages support wide screens, large text and RTL.
-Compact M3E autofill; fixes landscape scrolling, respects reduced motion.
+M3E backup, autofill and scanner layouts support wide screens, large text and RTL.
 Bitwarden validates remote fields; retains local edits on failure. Logs field paths, not contents.
-Fix full-height generator sheet drag snap-backs.
-M3E scanner/Steam picker with adaptive layouts and springs.
-Note Edit/Preview: smooth sliding capsule with matching pill contours.
+Fix generator sheet drag snap-backs.
+Note Edit/Preview: smooth capsule, compact normal/larger fullscreen controls.
+Accept identical duplicate URL rules; retain conflicting or unknown data. Add value-free diagnostics.
