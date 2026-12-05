@@ -1,1 +1,2 @@
 WebDAV backups can use the server URL directly or a custom subfolder, preserving existing defaults. Fix encoded paths, IPv6 addresses and custom-folder case matching.
+Backup pages gain wide two-pane and compact phone layouts with M3E tonal groups, shapes and spring feedback, plus large-text and RTL improvements.
