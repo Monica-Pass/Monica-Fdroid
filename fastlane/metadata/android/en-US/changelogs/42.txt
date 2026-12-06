@@ -1,9 +1,7 @@
-Optional identity fill: single fields, Chinese regions, dynamic forms.
-Local Bitwarden remarks; labels prefer remark, username, email.
-WebDAV direct/custom folders; path fixes.
-M3E pages: wide, large text, RTL.
-Bitwarden: smooth text/card motion, new tones, Add FAB.
-Validate Bitwarden ciphertext; preserve damaged fields; block unsafe uploads.
-Fix generator sheet drag.
-Smooth note Edit/Preview; compact/fullscreen controls.
-Accept identical URL rules; preserve conflicting/unknown metadata.
+Fix TOTP reverting to Steam Guard (#199).
+https://github.com/Monica-Pass/Monica/issues/199
+WebDAV direct/custom folders and path fixes (#197).
+https://github.com/Monica-Pass/Monica/pull/197
+Validate Bitwarden ciphers; retain unreadable fields; block unsafe uploads (#198).
+https://github.com/Monica-Pass/Monica/pull/198
+Optional identity fill; local vault remarks; M3E pages and smooth card motion; bottom Add FAB; note toggle and generator drag fixes; identical URL rules.
