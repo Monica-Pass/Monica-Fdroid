@@ -1,7 +1,8 @@
-Local Bitwarden remarks; labels prefer remark, username, then email.
-WebDAV direct/custom folders and path fixes.
-M3E Bitwarden settings, backup, autofill and scanners; springs, wide layouts, large text and RTL.
-Bitwarden validates ciphertext, keeps readable logins and damaged fields, and blocks unsafe uploads.
-Fix generator sheet drag snap-backs.
-Smooth note Edit/Preview; compact normal and larger fullscreen controls.
-Accept identical legacy URL rules; preserve conflicting or unknown metadata.
+Optional identity fill: single fields, Chinese regions, dynamic forms.
+Local Bitwarden remarks; labels prefer remark, username, email.
+WebDAV direct/custom folders; path fixes.
+M3E settings, backup, autofill, scanners; wide layouts, large text, RTL.
+Validate Bitwarden ciphertext; preserve damaged fields; block unsafe uploads.
+Fix generator sheet drag.
+Smooth note Edit/Preview; compact/fullscreen controls.
+Accept identical URL rules; preserve conflicting/unknown metadata.
