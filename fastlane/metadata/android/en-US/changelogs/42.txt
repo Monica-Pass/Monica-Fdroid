@@ -1,7 +1,9 @@
-Fix TOTP reverting to Steam Guard (#199).
+USB key fix, browser consent, M3E key pages; screenshot setting respected (#200).
+https://github.com/Monica-Pass/Monica/pull/200
+Fix TOTP changing to Steam (#199).
 https://github.com/Monica-Pass/Monica/issues/199
-WebDAV direct/custom folders and path fixes (#197).
+WebDAV directory fixes (#197).
 https://github.com/Monica-Pass/Monica/pull/197
-Validate Bitwarden ciphers; retain unreadable fields; block unsafe uploads (#198).
+Bitwarden cipher validation and safe sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
-Optional identity fill; local vault remarks; M3E pages and smooth card motion; bottom Add FAB; note toggle and generator drag fixes; identical URL rules.
+Identity fill; local remarks; smoother cards and bottom Add FAB; note and generator fixes.

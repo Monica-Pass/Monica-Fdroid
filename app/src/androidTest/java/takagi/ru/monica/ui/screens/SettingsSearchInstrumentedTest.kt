@@ -456,7 +456,9 @@ class SettingsSearchInstrumentedTest {
             assertEquals(catalog.size, catalog.distinctBy { it.id }.size)
             assertTrue(catalog.none { it.id.startsWith("dedup_") || it.route == "dedup_engine" })
             assertEquals(Screen.Extensions.route, catalog.single { it.id == "smart_deduplication" }.route)
-            listOf("webdav_backup", "onedrive_backup_title", "sync_backup_bitwarden_sync_title",
+            // F-Droid excludes OneDrive; do not require the ordinary edition's entry.
+            assertTrue(catalog.none { it.id == "onedrive_backup_title" })
+            listOf("webdav_backup", "sync_backup_bitwarden_sync_title",
                 "local_keepass_database", "mdbx_ui_manager_entry_title", "export_data", "import_data").forEach { id ->
                 assertEquals(id, Screen.SyncBackup.route, catalog.single { it.id == id }.route)
             }

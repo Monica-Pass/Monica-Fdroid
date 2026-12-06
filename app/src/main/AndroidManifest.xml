@@ -71,6 +71,11 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
     <!-- F-Droid note: cleartext stays enabled only so users can reach plain-HTTP
@@ -311,6 +316,12 @@
         <!-- Passkey Create Activity -->
         <activity
             android:name=".passkey.hardware.HardwareSecurityKeyActivity"
+            android:theme="@style/Theme.Monica"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <activity
+            android:name=".passkey.TrustedBrowsersActivity"
             android:theme="@style/Theme.Monica"
             android:exported="false"
             android:excludeFromRecents="true" />
