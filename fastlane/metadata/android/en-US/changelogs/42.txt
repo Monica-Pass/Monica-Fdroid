@@ -6,4 +6,4 @@ WebDAV directory fixes (#197).
 https://github.com/Monica-Pass/Monica/pull/197
 Bitwarden cipher validation and safe sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
-Identity fill; local remarks; smoother cards and bottom Add FAB; note and generator fixes.
+Identity fill; readonly and mixed-card fixes; clearer errors; local remarks and UI fixes.
