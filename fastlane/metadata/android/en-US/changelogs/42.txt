@@ -1,7 +1,8 @@
 Optional identity fill: single fields, Chinese regions, dynamic forms.
 Local Bitwarden remarks; labels prefer remark, username, email.
 WebDAV direct/custom folders; path fixes.
-M3E settings, backup, autofill, scanners; wide layouts, large text, RTL.
+M3E pages: wide, large text, RTL.
+Bitwarden: smooth text/card motion, new tones, Add FAB.
 Validate Bitwarden ciphertext; preserve damaged fields; block unsafe uploads.
 Fix generator sheet drag.
 Smooth note Edit/Preview; compact/fullscreen controls.

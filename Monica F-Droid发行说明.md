@@ -6,7 +6,7 @@
 
 - **身份填充增强（可选）**：新增默认关闭的设置开关，支持明确标注的单个姓名、邮编及地址字段，补充中文省市名称、简称和编码的保守下拉匹配；同一表单出现新字段后，再次选择 Monica 可优先显示刚才使用的身份。仍需用户点击，未知或多义选项不自动猜测。
 
-- **Bitwarden 设置页**：账号信息与展开操作整合在同一张 M3E 卡片内，同步、锁定、备注和退出采用横排图标并保留无障碍名称；支持按压形状反馈、弹簧展开、宽屏双栏、大字号、RTL 和减少动画，去除重复邮箱。
+- **Bitwarden 设置页**：重新梳理深浅主题的页面与卡片底色，采用 M3E 几何图形和紧凑连接操作。修复主界面展开动画被误关，标题、文案与操作随卡片平滑移动缩放，支持中途反向收合与减少动画。精简重复说明，添加入口恢复为右下角 FAB；保留宽屏双栏、大字号、RTL 和原有认证确认。
 
 - **Bitwarden 密文校验**：拒绝缺少认证码、结构异常的密文及无效 UTF-8 文本，防止错误内容被静默接受；现有标准密文、数据库结构与加密写入格式保持兼容。
 
@@ -34,7 +34,7 @@
 
 - **Optional identity autofill enhancements**: A default-off setting supports explicitly marked single name, postal and address fields, conservative Chinese province/city name and code matching, and prioritizes the previous identity when new fields appear in the same form and Monica is selected again. Filling still requires a user choice; unknown or ambiguous options are left untouched.
 
-- **Bitwarden settings**: Account details and expanded actions share one M3E card. Sync, lock, remark and logout use a horizontal icon row with accessible names. Includes shape feedback, spring expansion, wide two-pane layouts, large text, RTL and reduced motion, without duplicate email labels.
+- **Bitwarden settings**: Coordinated light/dark surfaces, M3E shapes and connected account actions. Fix expansion being disabled in the main screen; titles, metadata and controls now glide and scale with the card, including reversal and reduced motion. Concise copy and a bottom-end Add FAB retain wide layouts, large text, RTL and existing authentication confirmations.
 
 - **Bitwarden ciphertext validation**: Reject missing authentication codes, malformed ciphertext and invalid UTF-8 instead of silently accepting changed content. Standard existing ciphertext, database schema and encrypted write formats remain compatible.
 
