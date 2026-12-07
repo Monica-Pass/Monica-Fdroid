@@ -65,8 +65,24 @@ class ImportScreenInstrumentedTest {
                 }
             }
             fun text(id: Int) = screenContext.getString(id)
-            compose.onNodeWithText("Monica", useUnmergedTree = true).performClick()
-            compose.waitUntil(10_000) { compose.onAllNodesWithText("${fixture.prefix}-KDBX").fetchSemanticsNodes().isNotEmpty() }
+            // Wait for the asynchronous catalog subtitle before tapping the whole row.
+            // The placeholder title moves when this supporting text is first measured.
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText(text(R.string.database_source_local)).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNode(hasText("Monica") and hasClickAction()).performClick()
+            try {
+                compose.waitUntil(10_000) { compose.onAllNodesWithText("${fixture.prefix}-KDBX").fetchSemanticsNodes().isNotEmpty() }
+            } catch (failure: Throwable) {
+                val output = File(fixture.context.getExternalFilesDir(null), "credential-exchange-ui").apply { mkdirs() }
+                File(output, "import-target-timeout.txt").writeText(
+                    "Expected: ${fixture.prefix}-KDBX\n" +
+                        "Targets: ${ImportDestinationWriter.destinations(fixture.context)}\n" +
+                        compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString()
+                )
+                screenshot(fixture, "import-target-timeout.png")
+                throw failure
+            }
             compose.onNodeWithText("${fixture.prefix}-KDBX").performClick()
             assertEquals(target, selected)
             compose.onNodeWithText(text(R.string.import_type_monica_backup_title)).performClick()

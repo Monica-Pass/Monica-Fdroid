@@ -1,9 +1,9 @@
-USB fix, browser consent, compact M3E, app scale/screenshot settings (#200).
+USB detection, browser trust; M3E key UI and screenshot setting (#200).
 https://github.com/Monica-Pass/Monica/pull/200
-Fix TOTP type inference from Steam/Yandex names (#199).
+TOTP type fix (#199).
 https://github.com/Monica-Pass/Monica/issues/199
-WebDAV directory fixes (#197).
+WebDAV paths (#197).
 https://github.com/Monica-Pass/Monica/pull/197
-Bitwarden cipher validation and safe sync (#198).
+Bitwarden validation/sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
-Autofill grouping, identity/card checks, inline labels and notification fallback.
+Autofill groups and identity/card checks. Borderless MDBX/KDBX M3E; original Tiga colors/modes. Fewer import notices. M3E Plus card.
