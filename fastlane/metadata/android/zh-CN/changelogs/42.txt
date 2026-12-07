@@ -1,4 +1,4 @@
-物理密钥 USB 修复、浏览器信任管理与 M3E 页面；截图跟随应用保护设置（#200）。
+物理密钥 USB 修复与浏览器信任管理；紧凑 M3E 分组和平滑展开，跟随界面缩放与防截图设置（#200）。
 https://github.com/Monica-Pass/Monica/pull/200
 修复 Steam/Yandex 名称导致的 TOTP 类型误判（#199）。
 https://github.com/Monica-Pass/Monica/issues/199

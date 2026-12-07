@@ -1,0 +1,629 @@
+{
+  "edition": "fd",
+  "version": "1.0.334 unreleased",
+  "device": "MuMu Android 35 x86_64; synthetic fixtures",
+  "display": "1080x2400, 480 dpi; system font 1.0 and 1.5; landscape/RTL",
+  "claude": {
+    "requestedModel": "default",
+    "resolvedModel": "claude-opus-5",
+    "session": "c12e9c3a-e5d5-4a0c-a077-3c65a5a04506",
+    "designSeconds": 678.871,
+    "layoutRestrictions": "No prescribed layout, colors or animation; M3E, no gradients, preserve functions"
+  },
+  "sourceHashes": {
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareBrowserTrustDeviceTest.kt": "f39197c9d40aa1141accc506b821e7d30c2043fdcff435d42d36f17f9429dab3",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyMotionDeviceTest.kt": "a1a3d0594522e57a6b3271ff5e7f3a74829df3c1d9628f35f11827b9d0e34ffb",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyScaleDeviceTest.kt": "502388d4c27dc1cc309581e6d72e12a2c72fdf10a8475149a765ef85109e72b7",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyUiTest.kt": "8acb80c696c6cddab2fc1339da03f3336c135ca7b6ca0468c2859caaa936b5ab",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyVisualDeviceTest.kt": "639c5163ed520497568ba41e112a372cb909647ed8a7053766f602609a48751d",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwarePasskeyOptInLifecycleTest.kt": "79c66c7e99a9243cfe6a8552ba17ac75e85dbbbf7cf0dec217c7e66e7a78d30b",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwarePasskeyOptInTest.kt": "b372d50135e6ee43e06f4c14fc67d4ea2f55a8fa3adb35100a780d28a9e9ed86",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwarePasskeyOptInUiTest.kt": "b5eccc5f3ffb79d2cdbf2b6aea49d7327ae6d0f8f1b8f738b9dba5659f1e7108",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwarePasskeyPreferenceFixture.kt": "8d3965fd8edb2b6b98dbed5db33deedb454bafe1228bd8d7a79961d9572d9de6",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareProtocolTest.kt": "be8d37b73cca14f4b8c851ef0683d849ee523a9d5ed3945df03f64e4f1bebefb",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareProviderTest.kt": "5e7546c8138bbbaecc8016de5b1f1fcf50f625b4c8b50151ed7a8cf386eb91d5",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareRegistrationFlowTest.kt": "7138e52c79084df459ffa25846813e63a5bb75ff203b11520a28c839aba22a77",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareScreenshotPreferenceTest.kt": "7287e80adf6e6f2a90db4b2ed797f39df6d2c135bb88046fcafd828129365ea9",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareTargetPickerTest.kt": "ed9397fcc4fea782c305de9e283fd2cc149551f836d366464f5f9c568948b724",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareTransportTest.kt": "c74c126341ea8f880a9a239cbad7026f83cb1d3c4b785dc6684e0caa04c370c2",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareTrustedBrowserFixture.kt": "68ce3f850ac99ab9aa72659753856a70e6fb72f7ea6ed38a0b5a35d5a20ec4fd",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/AuthnkeyError.kt": "33ed15ad26c7f45424e22ec7bdbcd2dbda5ba02f59be1026e0c9fa872c228390",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/CTAP.kt": "2487c5859fbd784cb0b4671cf2f03c0a1919644c900ba1205c819e526e3aa3a2",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/Cbor.kt": "8e893a65a82dda0fe253c18eb2bb3b0bd8a80db16218f3c19d4ae6681bc10211",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/Cose.kt": "2dfd7e2623ea4a7d4a187d38b578821b62ad4734aac222f457647c5ecedbd2ad",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/CtapHid.kt": "e84627ac56ed362aa6154af4684ef07bf65a4926046dd812874a5c9998d9296e",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/FidoCommands.kt": "60901026c7585b7c2cf6058515a2a00540966dc48f888e2e028e08d3bfd0314d",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/FidoTransport.kt": "0364c6e759b6199e4e4bac5db11d1b5c924c37c53072824d1fc26563fea601a4",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareCredentials.kt": "847a69df6196ec905c3789fd1714524c1f2f5eb1c636fa6e81e25fb33038619c",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareDialogPolicy.kt": "d66a83f99e73d6ce4f15b5245332041cc652e2f06b22e2cf9dfefe55800f5281",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareKeyExpressiveComponents.kt": "c013f3fa8f2b7e2fe0f57c56f4490d9736f7d7b6c1cecc2fc6545b2d9bb6596c",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareKeyPresenceMonitor.kt": "f6341a6f97f85cdc53e0e3f314d2fb4e82b57994d76a07560fd0fc55e4bc525d",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareKeyScreen.kt": "7083a90c21f567344789431bed631de1299915dcf839a8b9b56dcbc3283ada99",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwarePasskeyPreferences.kt": "4568bac812f06592a59e05f751fd2f3b881c6fb162e0f81776c91ec7e5c156f8",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwarePasskeySetting.kt": "1625343e6a7866ff4bb4f22523d7067f089f22bd3f890f65eb786c6fd6fb428f",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwarePin.kt": "86df8fc5d5f78cb371273bcb9b862232c73351eba625394b6354e0c0ab8d85c3",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareRegistrationRequest.kt": "46dfa419cfbc133889dc336800d4adad090b3af38d96ca0552096a0372c4dbc8",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareRequestFailure.kt": "50af1aea0a9517f9a3c5d75b7b83b0bd82895a1cd79467908ea87608e9c2c2e7",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareRequestOrigin.kt": "54bd0893d5e604350876fa5b25a27ab815aeaefc0dd2ad2e5b46005527e71370",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareSecurityKeyActivity.kt": "3c7bdb95c164c20a633cdc450c7ecaca8b60918000d52d3f0e3a3dd3b745502e",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareWebAuthn.kt": "ec468cfdea27e3fd144440c3950efe8d2bbe0979d2a862509f7c027891e75e8f",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/NfcTransport.kt": "ea489923f81deb0aad9d552e2bddb621e7f00e9f5cfc888d82d57c2ef6fa5141",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/PasskeyRegistrationTargetPicker.kt": "b5b6d5eeeb394564b7d986a06c05333afa49a155bbb02e8d8fca1937f82ca25b",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/TransportType.kt": "adef2d400a1292639dea0d39deb6a100901dcdbc85e1fa2a0f8dca4a3e916fcf",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/UsbTransport.kt": "701802610201a669140cd02ea2d206cf342da15b96412b9b4b5219d5496a6982",
+    "app/src/main/java/takagi/ru/monica/ui/scale/InterfaceScaleProvider.kt": "3b3679cd80654b37de5a8daedb34b73f664293595e1e42b70dd3897732e4227b",
+    "app/src/main/res/values-ar/hardware_key_strings.xml": "7c2abc51e87571448b26b844f6a01dd02b9c01727339b0119c2c734c0985348d",
+    "app/src/main/res/values-ar/hardware_passkey_settings.xml": "2ee3e52301015f98f4573b9271be30a4f7f92d7e3d7d474f8124bc4c8748858d",
+    "app/src/main/res/values-b+lzh/hardware_key_strings.xml": "3cfa1af6291f77af7a10b5292abcd00d7810d481a1d614222691aa88ec8928f9",
+    "app/src/main/res/values-b+lzh/hardware_passkey_settings.xml": "5d2735073abc8d7258c0341d421e63c6f16b9989027ba32daa6dffa6cfc4111a",
+    "app/src/main/res/values-b+zh+Hant+TW/hardware_key_strings.xml": "ad773f0120f985af41ed607873d5641c3b895e4ea3610430a7a8ecccf758c3b6",
+    "app/src/main/res/values-b+zh+Hant+TW/hardware_passkey_settings.xml": "983f59645b752092f122d3d1912598984c47360a5601b695a3a1cee53bc8749a",
+    "app/src/main/res/values-b+zh+Hant/hardware_key_strings.xml": "834df1db4d12bdd7317790c8676ef651ce433156cde326561ff05c9527c2b6c7",
+    "app/src/main/res/values-b+zh+Hant/hardware_passkey_settings.xml": "bbdc162ba9b3b28a6970550cc126f2be19dfae14c5917057beb4e82eeafe590b",
+    "app/src/main/res/values-de/hardware_key_strings.xml": "ec0d3d7a44f111e886b914c7dbcc6aba72c8dba741ec120c2ba0d2badd0bb63c",
+    "app/src/main/res/values-de/hardware_passkey_settings.xml": "6558b4b17015bd8d6a5efaabfb8540be73596aa590e40ca174b12658d217f880",
+    "app/src/main/res/values-es/hardware_key_strings.xml": "bcf49eeecaa7bd03347603e05bf2c80e09cd7ce659cc764faf8878a4b58fa89a",
+    "app/src/main/res/values-es/hardware_passkey_settings.xml": "8389c9b61d21f758ee63dc8c6f2d21f561d6931c6c3e014ef896269bbb8335c4",
+    "app/src/main/res/values-fr/hardware_key_strings.xml": "ac74ec28f100f3c14a610d60e5624a72953b6844b19020449bb9a68faa21e603",
+    "app/src/main/res/values-fr/hardware_passkey_settings.xml": "9cbfa04b687c29eaa2b49071de05086babd1ed744164320e3eee16cef9006531",
+    "app/src/main/res/values-in/hardware_key_strings.xml": "97943f20224dd3a5013ad5a433c21031ce45cfe26c6cdce0944e6d7271661a3b",
+    "app/src/main/res/values-in/hardware_passkey_settings.xml": "1500ad76b714406644b3b025dce445e8a2fdf505d228b918e789635cf84d84ee",
+    "app/src/main/res/values-it/hardware_key_strings.xml": "d1bd57f49d68aefa894c5da5ebe59b207d030e3521ba4f7f07f920f5dfdffce4",
+    "app/src/main/res/values-it/hardware_passkey_settings.xml": "ff645aecf75514d62621eafdc779c3af41243a660817453b2c4f1477c1f97f5b",
+    "app/src/main/res/values-ja/hardware_key_strings.xml": "cbc01f6a65dc18b9b19a8239204746aa5b75740a9692993e87720dd5778280a4",
+    "app/src/main/res/values-ja/hardware_passkey_settings.xml": "918bf4cfbd690459d55631b07f2b7d49ec2906455f6c3e60557c98219feebd24",
+    "app/src/main/res/values-ko/hardware_key_strings.xml": "1ed37ccba350f621c9bdaf97bb07561cd88f85767300285d83591edb3b3ad56d",
+    "app/src/main/res/values-ko/hardware_passkey_settings.xml": "936e4fbc630495bc7ad7243943f10f435c89888c5f30f6fb8ed3ed772d2e8646",
+    "app/src/main/res/values-pl/hardware_key_strings.xml": "585cb02f8070946b18d1ae543fb8c63d87acb00ddf60e99790e3c9e6a7cdcac7",
+    "app/src/main/res/values-pl/hardware_passkey_settings.xml": "1c78c81b15872cf45baacf66d804e018e968a5c383cae7471cce5ef3209f67ee",
+    "app/src/main/res/values-pt-rBR/hardware_key_strings.xml": "e3c264d5b259c5ef62b17732ff237a676c3488602d5f99d4d586282124de7125",
+    "app/src/main/res/values-pt-rBR/hardware_passkey_settings.xml": "4b218be979284311073f6b174a3e8ee6de3a21c8e092c4af7aa88b962da6eb87",
+    "app/src/main/res/values-pt/hardware_key_strings.xml": "3c1c904d8e19263b969257622d02f5e044faca0b325f2ce054dedb4e17a12644",
+    "app/src/main/res/values-pt/hardware_passkey_settings.xml": "35cb20078dcd2424b76e6cf8534c1609c845ef1092342c928792985898ed598a",
+    "app/src/main/res/values-ru/hardware_key_strings.xml": "7ffb71069e9e1d9fabb543eaf09b922ce87024c5306189fec2182ff37abe9b01",
+    "app/src/main/res/values-ru/hardware_passkey_settings.xml": "7118ff8a7716daad500f89c32a6c1cb16c45e262a3b5e3bb4366b0810289639f",
+    "app/src/main/res/values-tr/hardware_key_strings.xml": "7598c99cb4cadb4525dfcb6c370c5de4006b145029dbe4e6234fb86c3e18c048",
+    "app/src/main/res/values-tr/hardware_passkey_settings.xml": "14c0ffffa1dd24b4b7c8aec289bf118a322dc19515a38e4ffbe011e8ee843180",
+    "app/src/main/res/values-vi/hardware_key_strings.xml": "f2f389a18b5190dea2ad20d4ab72c1add1e968664c8e0ec07cc919bfeca6aeab",
+    "app/src/main/res/values-vi/hardware_passkey_settings.xml": "e3fba7d2579d1a82e6c281f7a2af94fdf4842b296af9709b40bdb27e8dc78fed",
+    "app/src/main/res/values-zh-rCN/hardware_key_strings.xml": "b4971a8df87e33d3b2f38801a0393496225fac1ddfc01091bb45321d93ee4c0f",
+    "app/src/main/res/values-zh-rCN/hardware_passkey_settings.xml": "b9a5807b8313e766406e72991dd11547597619c33054a8a179381614f010f316",
+    "app/src/main/res/values-zh-rNY/hardware_passkey_settings.xml": "b9a5807b8313e766406e72991dd11547597619c33054a8a179381614f010f316",
+    "app/src/main/res/values-zh-rXB/hardware_passkey_settings.xml": "b9a5807b8313e766406e72991dd11547597619c33054a8a179381614f010f316",
+    "app/src/main/res/values-zh/hardware_key_strings.xml": "b4971a8df87e33d3b2f38801a0393496225fac1ddfc01091bb45321d93ee4c0f",
+    "app/src/main/res/values-zh/hardware_passkey_settings.xml": "b9a5807b8313e766406e72991dd11547597619c33054a8a179381614f010f316",
+    "app/src/main/res/values/hardware_key_strings.xml": "31313fd0a6e9fe182af0792ccc1b43103b97ae80fb6000d3b927dcb5314beeb3",
+    "app/src/main/res/values/hardware_passkey_settings.xml": "b465f87b99aad9413e67d5dce2caf62829dd9f36cd050c07dc718129981cc700"
+  },
+  "changedPaths": [
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyMotionDeviceTest.kt",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyScaleDeviceTest.kt",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyUiTest.kt",
+    "app/src/androidTest/java/takagi/ru/monica/passkey/hardware/HardwareKeyVisualDeviceTest.kt",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareKeyExpressiveComponents.kt",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareKeyScreen.kt",
+    "app/src/main/java/takagi/ru/monica/passkey/hardware/HardwareSecurityKeyActivity.kt"
+  ],
+  "apks": {
+    "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+    "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+  },
+  "jvm": [
+    {
+      "name": "takagi.ru.monica.data.InterfaceScaleTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "0efd52741fb5f789ce47a9e4387c319f014224ae0d56ca68608e344085c7e183"
+    },
+    {
+      "name": "takagi.ru.monica.passkey.hardware.UsbInterfaceClaimTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "04f9086bc4533e36392cf4072abfee50842277169b9196cf369302c036cbeaf5"
+    },
+    {
+      "name": "takagi.ru.monica.passkey.TrustedBrowsersTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c77d04f8b4ddb64af6f1354d7ec32585b9efac3227cdb8e14fbaae129ba2ee43"
+    },
+    {
+      "name": "takagi.ru.monica.ui.InterfaceScaleIntegrationGuardTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "1ce0700480128d67ff511ae65730c257faecdc8f63d2a6ad4ddf615636d8b700"
+    },
+    {
+      "name": "takagi.ru.monica.ui.InterfaceScaleUiGuardTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d17052ff0bcc0e6ea9280fe48adaddd09235ae82f941898cdccd8ebf9c31e8d5"
+    }
+  ],
+  "deviceMethods": 65,
+  "devicePasses": [
+    "takagi.ru.monica.passkey.hardware.HardwareKeyMotionDeviceTest#cardTitleAndFollowingSectionMoveThroughIntermediateFramesAndCanReverse",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyMotionDeviceTest#reducedMotionReachesTheCollapsedStateWithoutAHeightAnimation",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#enlargedPinDialogKeepsFieldsAndCancelReachable",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#pinDialogRetainsPageDensityAndSystemFontScale",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#providerWindowScalesWithoutAuthorizingMissingRequests",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#standalonePageAppliesSavedScaleLiveChangesAndRecreation",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#bothProviderWindowsKeepSafeHeaderAndExplicitCancellation",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#cancelledNativeOpenCannotCloseOrReplaceTheNextConnection",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#chineseConnectedPageKeepsReferenceGroupsAndReadableActions",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#connectedManagementRendersActualCapabilitiesWithoutAddingNavigationDock",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#largeEnglishTextKeepsFullIdentifiersAndPinActionsReachable",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#managementActivityDrawsToWindowTopWithSafeHeaderAndClose",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#managementActivityOpensOnApi32AndDoesNotWriteVaultData",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#noDeviceStateExplainsWebsiteRegistrationAndOffersUsbWithoutOfflineWriteButton",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#providerSubmitDisabledWithoutDeviceAndAfterMissingPin",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#darkArabicLargeTextKeepsManagementActionsReachable",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#landscapeManagementKeepsConnectionActionReachable",
+    "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#lightChineseManagementAndPinDialog",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#defaultOffRegistrationDoesNotCreateDiscoveryMonitor",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#disabledCachedProviderDestinationsReturnCancellationForBothRequestTypes",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#disablingAnOpenRegistrationClosesDiscoveryAndDropsSelectedHardwareTarget",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#disablingRejectsACompletedHardwareResponseBeforeObserverCanRun",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#managementTogglePersistsAcrossRecreationAndBackKeepsChoice",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#cancelledGetRequestPublishesNoHardwareOrSoftwareResponse",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#explicitChoiceControlsBothProviderResponsesAndKeepsPlatformOnlyCreateSoftwareOnly",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#missingPreferenceDefaultsOffDespiteDeviceHardwareCapability",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#softwareCandidateMetadataAndRealSigningKeySurviveEnableDisable",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#bothRealPagesShareChoiceAndReturningDoesNotUndoIt",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#chineseBothPagesRemainReadableInLightAndDarkThemes",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#largeEnglishBothPagesKeepCompleteDescriptionAndReachableSwitch",
+    "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#renamedEntryAndHardwareAliasesNavigateToActualSwitchWithoutToggling",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#attestationNoneRemovesIdentifyingStatementAndAaguid",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#authenticatorCannotReturnCredentialOutsideAllowList",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#browserSuppliedHashIsUsedUnchangedAndNoFabricatedClientDataReturned",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#cborRejectsDuplicateKeysTruncationOversizedAndDeeplyNestedData",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#ctap20UsesOneUnscopedPinTokenRequestWithoutFallbackRetry",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#digitalAssetLinksRequireBothPackageAndCertificateAndRelation",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#hidReportUsageDoesNotSelectKeyboardOrOtpInterface",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#incorrectPinDoesNotRetryOrReachMakeCredential",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#invalidPinAndUnsupportedRequestsFailBeforeDeviceMutation",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#readOnlyCredentialManagementEnumeratesRpAndAccountsWithoutResetOrDelete",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#realPackedAttestationAndAssertionVerifyForPinProtocolsOneAndTwo",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#requiredVerificationAndResidentKeyAreCheckedBeforeGeneratingCredential",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#setAndChangePinReachPeerOnceAndOldPinStopsWorking",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#trustedWebOriginsRequireHttpsRpRelationshipAndNonPublicSuffix",
+    "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#wrongRpHashAndMissingUserVerificationCannotReturnSuccess",
+    "takagi.ru.monica.passkey.hardware.HardwareProviderTest#fakeDelegatedOriginWithMonicaCertificateIsRejected",
+    "takagi.ru.monica.passkey.hardware.HardwareProviderTest#forwardingPreservesFrameworkCallerAndHashAndRejectsPlatformOnlyOrMissingRequests",
+    "takagi.ru.monica.passkey.hardware.HardwareProviderTest#frameworkCreateRequestSuppliesTrustedCallerAndHashRatherThanIntentExtras",
+    "takagi.ru.monica.passkey.hardware.HardwareProviderTest#frameworkResponsesPreserveHardwareWebauthnJsonAndCancellationType",
+    "takagi.ru.monica.passkey.hardware.HardwareRegistrationFlowTest#completedHardwareResponseReturnsToFrameworkWithoutSoftwareWrite",
+    "takagi.ru.monica.passkey.hardware.HardwareRegistrationFlowTest#hardwareSelectionSurvivesRecreationAndCancellationWithoutSoftwareWrite",
+    "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest#hardwareManagementFollowsPreferenceLiveAndAfterRecreation",
+    "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest#pinDialogInheritsPreferenceAndBackgroundErasesPinFields",
+    "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest#trustedBrowserActivityFollowsSamePreference",
+    "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest#noDeviceOffersOnlySoftwareLocation",
+    "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest#pendingRegistrationDisablesBothLocations",
+    "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest#removalKeepsChosenHardwareDisabledAndReconnectionRestoresIt",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidCancellationStopsWaitingAndClosesConnection",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidFragmentsOutgoingDataAndReassemblesIncomingWithKeepaliveAndOtherChannel",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidRejectsWrongCommandSequenceLengthAndClosesToPreventStaleResponseReuse",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidTimeoutClosesEvenWhenPeerNeverReplies",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#nfcCommandAndResponseChainingUseShortApdus",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#nfcKeepaliveUsesCtapGetResponseAndDoesNotPolluteCbor",
+    "takagi.ru.monica.passkey.hardware.HardwareTransportTest#nfcRejectsBadStatusAndInfiniteEmptyChaining"
+  ],
+  "finalBatches": [
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyMotionDeviceTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyMotionDeviceTest#cardTitleAndFollowingSectionMoveThroughIntermediateFramesAndCanReverse",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyMotionDeviceTest#reducedMotionReachesTheCollapsedStateWithoutAHeightAnimation"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareKeyMotionDeviceTest-1796626323718857700.txt",
+      "logSha256": "e9879c2669f24d8b9f2e5c1cda1a1af3934bd7c1b8cc64dd999310fda4c34dcc",
+      "seconds": 5.22392590000527,
+      "runnerSeconds": [
+        "2.596"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#enlargedPinDialogKeepsFieldsAndCancelReachable",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#standalonePageAppliesSavedScaleLiveChangesAndRecreation",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#pinDialogRetainsPageDensityAndSystemFontScale",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#providerWindowScalesWithoutAuthorizingMissingRequests"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareKeyScaleDeviceTest-1796626318426547700.txt",
+      "logSha256": "d50811f224965eb79beb376041a9e712609a994eb8140a6a036784726533a8f9",
+      "seconds": 9.653028399974573,
+      "runnerSeconds": [
+        "6.627"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#providerSubmitDisabledWithoutDeviceAndAfterMissingPin",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#managementActivityDrawsToWindowTopWithSafeHeaderAndClose",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#cancelledNativeOpenCannotCloseOrReplaceTheNextConnection",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#chineseConnectedPageKeepsReferenceGroupsAndReadableActions",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#connectedManagementRendersActualCapabilitiesWithoutAddingNavigationDock",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#bothProviderWindowsKeepSafeHeaderAndExplicitCancellation",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#managementActivityOpensOnApi32AndDoesNotWriteVaultData",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#noDeviceStateExplainsWebsiteRegistrationAndOffersUsbWithoutOfflineWriteButton",
+        "takagi.ru.monica.passkey.hardware.HardwareKeyUiTest#largeEnglishTextKeepsFullIdentifiersAndPinActionsReachable"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareKeyUiTest-1796626402640800700.txt",
+      "logSha256": "511a1926deddd71077ebed5ee7cef166ab27f166a81ea85ac7e6476f0281b8e4",
+      "seconds": 11.833578600024339,
+      "runnerSeconds": [
+        "9.255"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#darkArabicLargeTextKeepsManagementActionsReachable",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#darkArabicLargeTextKeepsManagementActionsReachable"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareKeyVisualDeviceTest-darkArabicLargeTextKeepsManagementActionsReachable-1796626335300855800.txt",
+      "logSha256": "2f96b10549b8c28038061545f3c29396d0aea5eb5af8c932ff6b575cd94e23e5",
+      "seconds": 4.689706500037573,
+      "runnerSeconds": [
+        "2.131"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#landscapeManagementKeepsConnectionActionReachable",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#landscapeManagementKeepsConnectionActionReachable"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareKeyVisualDeviceTest-landscapeManagementKeepsConnectionActionReachable-1796626340135176600.txt",
+      "logSha256": "4c3cb38ee399a1c205651f2b4a19f5672565ae0ff1c3f275a9900b5be76b05d9",
+      "seconds": 4.7558159999898635,
+      "runnerSeconds": [
+        "2.147"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#lightChineseManagementAndPinDialog",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyVisualDeviceTest#lightChineseManagementAndPinDialog"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareKeyVisualDeviceTest-lightChineseManagementAndPinDialog-1796626330554123300.txt",
+      "logSha256": "e0cfee26fbc7e69b3e54e6db858fe2afb3e062ffca6ddf1c38820ed4f9fc0ca2",
+      "seconds": 6.762090000032913,
+      "runnerSeconds": [
+        "4.181"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#disabledCachedProviderDestinationsReturnCancellationForBothRequestTypes",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#managementTogglePersistsAcrossRecreationAndBackKeepsChoice",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#disablingAnOpenRegistrationClosesDiscoveryAndDropsSelectedHardwareTarget",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#disablingRejectsACompletedHardwareResponseBeforeObserverCanRun",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInLifecycleTest#defaultOffRegistrationDoesNotCreateDiscoveryMonitor"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwarePasskeyOptInLifecycleTest-1796626522538087100.txt",
+      "logSha256": "e427850c8fa1a39c395a06d414527e6c875e086a72218d74f078cdd8fe53b92a",
+      "seconds": 102.50833039998543,
+      "runnerSeconds": [
+        "99.732"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#softwareCandidateMetadataAndRealSigningKeySurviveEnableDisable",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#explicitChoiceControlsBothProviderResponsesAndKeepsPlatformOnlyCreateSoftwareOnly",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#cancelledGetRequestPublishesNoHardwareOrSoftwareResponse",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInTest#missingPreferenceDefaultsOffDespiteDeviceHardwareCapability"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwarePasskeyOptInTest-1796626406072111200.txt",
+      "logSha256": "cb3693d2c21988406dc43961c22802fff2178fb1be988e4ac9fbca75134d1497",
+      "seconds": 3.3373542000190355,
+      "runnerSeconds": [
+        "0.819"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#bothRealPagesShareChoiceAndReturningDoesNotUndoIt",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#renamedEntryAndHardwareAliasesNavigateToActualSwitchWithoutToggling",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#largeEnglishBothPagesKeepCompleteDescriptionAndReachableSwitch",
+        "takagi.ru.monica.passkey.hardware.HardwarePasskeyOptInUiTest#chineseBothPagesRemainReadableInLightAndDarkThemes"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwarePasskeyOptInUiTest-1796626419915265800.txt",
+      "logSha256": "fda51b52f5053353d7831c473ea0d42b8e803efefd48bf4da7e80118024b28f2",
+      "seconds": 13.78510819998337,
+      "runnerSeconds": [
+        "11.19"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareProtocolTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#digitalAssetLinksRequireBothPackageAndCertificateAndRelation",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#authenticatorCannotReturnCredentialOutsideAllowList",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#trustedWebOriginsRequireHttpsRpRelationshipAndNonPublicSuffix",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#incorrectPinDoesNotRetryOrReachMakeCredential",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#browserSuppliedHashIsUsedUnchangedAndNoFabricatedClientDataReturned",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#readOnlyCredentialManagementEnumeratesRpAndAccountsWithoutResetOrDelete",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#setAndChangePinReachPeerOnceAndOldPinStopsWorking",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#requiredVerificationAndResidentKeyAreCheckedBeforeGeneratingCredential",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#realPackedAttestationAndAssertionVerifyForPinProtocolsOneAndTwo",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#cborRejectsDuplicateKeysTruncationOversizedAndDeeplyNestedData",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#hidReportUsageDoesNotSelectKeyboardOrOtpInterface",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#ctap20UsesOneUnscopedPinTokenRequestWithoutFallbackRetry",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#invalidPinAndUnsupportedRequestsFailBeforeDeviceMutation",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#wrongRpHashAndMissingUserVerificationCannotReturnSuccess",
+        "takagi.ru.monica.passkey.hardware.HardwareProtocolTest#attestationNoneRemovesIdentifyingStatementAndAaguid"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareProtocolTest-1796626525417596900.txt",
+      "logSha256": "4c07b7a5db5a966a92210c4b58d83033bfb01c72a21a91970ea4ab1b83a85fc4",
+      "seconds": 2.802173500007484,
+      "runnerSeconds": [
+        "0.118"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareProviderTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareProviderTest#frameworkResponsesPreserveHardwareWebauthnJsonAndCancellationType",
+        "takagi.ru.monica.passkey.hardware.HardwareProviderTest#forwardingPreservesFrameworkCallerAndHashAndRejectsPlatformOnlyOrMissingRequests",
+        "takagi.ru.monica.passkey.hardware.HardwareProviderTest#frameworkCreateRequestSuppliesTrustedCallerAndHashRatherThanIntentExtras",
+        "takagi.ru.monica.passkey.hardware.HardwareProviderTest#fakeDelegatedOriginWithMonicaCertificateIsRejected"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareProviderTest-1796626531580706000.txt",
+      "logSha256": "1bc305bb095247ec201aead0196f9c2d9440cfe60624e5b195471bb08648f37b",
+      "seconds": 3.496599600010086,
+      "runnerSeconds": [
+        "1.023"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareRegistrationFlowTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareRegistrationFlowTest#hardwareSelectionSurvivesRecreationAndCancellationWithoutSoftwareWrite",
+        "takagi.ru.monica.passkey.hardware.HardwareRegistrationFlowTest#completedHardwareResponseReturnsToFrameworkWithoutSoftwareWrite"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareRegistrationFlowTest-1796626583528291700.txt",
+      "logSha256": "e8425614dbf7e87e10590237f731ee48f53d51f1092f9723cf7e93b86a4237ce",
+      "seconds": 51.88747479999438,
+      "runnerSeconds": [
+        "49.33"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest#trustedBrowserActivityFollowsSamePreference",
+        "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest#hardwareManagementFollowsPreferenceLiveAndAfterRecreation",
+        "takagi.ru.monica.passkey.hardware.HardwareScreenshotPreferenceTest#pinDialogInheritsPreferenceAndBackgroundErasesPinFields"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareScreenshotPreferenceTest-1796626390723298800.txt",
+      "logSha256": "358191185bc319a78c6b44c380115029c465e78f6069c8ae8136281cfa67fe8f",
+      "seconds": 50.52771930000745,
+      "runnerSeconds": [
+        "47.934"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest#noDeviceOffersOnlySoftwareLocation",
+        "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest#removalKeepsChosenHardwareDisabledAndReconnectionRestoresIt",
+        "takagi.ru.monica.passkey.hardware.HardwareTargetPickerTest#pendingRegistrationDisablesBothLocations"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareTargetPickerTest-1796626588745301000.txt",
+      "logSha256": "c91a13780dc81a89b73599cc68c22b427917cc231042997f68ca85607b6f66ce",
+      "seconds": 5.139543900033459,
+      "runnerSeconds": [
+        "2.665"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    },
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareTransportTest",
+      "passed": true,
+      "methodsPassed": [
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#nfcRejectsBadStatusAndInfiniteEmptyChaining",
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidRejectsWrongCommandSequenceLengthAndClosesToPreventStaleResponseReuse",
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidFragmentsOutgoingDataAndReassemblesIncomingWithKeepaliveAndOtherChannel",
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#nfcKeepaliveUsesCtapGetResponseAndDoesNotPolluteCbor",
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidCancellationStopsWaitingAndClosesConnection",
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#nfcCommandAndResponseChainingUseShortApdus",
+        "takagi.ru.monica.passkey.hardware.HardwareTransportTest#hidTimeoutClosesEvenWhenPeerNeverReplies"
+      ],
+      "methodsFailed": [],
+      "log": "fd-device-HardwareTransportTest-1796626528034824300.txt",
+      "logSha256": "6fd6cb90f4bb703533d08828729633b976dd1467b12cc7be99fc66d8bc6fe68c",
+      "seconds": 2.5649203000357375,
+      "runnerSeconds": [
+        "0.174"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    }
+  ],
+  "earlierFailedBatches": [
+    {
+      "test": "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#standalonePageAppliesSavedScaleLiveChangesAndRecreation",
+      "passed": false,
+      "methodsPassed": [],
+      "methodsFailed": [
+        "takagi.ru.monica.passkey.hardware.HardwareKeyScaleDeviceTest#standalonePageAppliesSavedScaleLiveChangesAndRecreation"
+      ],
+      "log": "fd-device-HardwareKeyScaleDeviceTest-standalonePageAppliesSavedScaleLiveChangesAndRecreation-1796624020818404300.txt",
+      "logSha256": "ead8568f4bff40a98e560f684d6dba1ce5f84710c0398c1bea03576f585ab51a",
+      "seconds": 13.52486060000956,
+      "runnerSeconds": [
+        "6.435"
+      ],
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "7ba5415810dc1e10fa3598593a23a0ae210b1ab59584aab8e305ee0a0c751748",
+        "app-debug-androidTest.apk": "a5149780c977c900f7793547943f37319b45258ecd5467ce8fce7d17fec013ac"
+      }
+    }
+  ],
+  "limits": [
+    "Debug and synthetic fixtures only",
+    "No physical USB/NFC security key or OEM phone verification",
+    "Motion intermediate-frame assertions, not a measured 120 FPS benchmark",
+    "No R8 upgrade verification: UI and scaling changes only"
+  ],
+  "sharedPathsByteIdentical": 83,
+  "cleanup": {
+    "originalDeviceSettingsRestored": true,
+    "originalUsersRetained": true,
+    "emulatorsLeftRunning": true,
+    "reclaimedApkBytes": 290560114.0,
+    "newApkDelivery": false
+  },
+  "builds": [
+    {
+      "receipt": "fd-build-1796623855054674000.json",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "seconds": 127.55897630000254,
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "7ba5415810dc1e10fa3598593a23a0ae210b1ab59584aab8e305ee0a0c751748",
+        "app-debug-androidTest.apk": "a5149780c977c900f7793547943f37319b45258ecd5467ce8fce7d17fec013ac"
+      }
+    },
+    {
+      "receipt": "fd-build-1796624828736618700.json",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "seconds": 276.5024974999833,
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "df9a6d1477620a4a519973f4af41c00cb392a4e825189a2f8ada009902b1b3ec",
+        "app-debug-androidTest.apk": "85f2ef01a1ff7204bd72d21bd56d86cb4c6e853e18cab1536073e808ce17d840"
+      }
+    },
+    {
+      "receipt": "fd-build-1796625196905767000.json",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "seconds": 43.043710400001146,
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "df9a6d1477620a4a519973f4af41c00cb392a4e825189a2f8ada009902b1b3ec",
+        "app-debug-androidTest.apk": "0f42242696732c50886736baf88f2501a8c47ec7869105e7d2e091a17a36d784"
+      }
+    },
+    {
+      "receipt": "fd-build-1796625708830002900.json",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "seconds": 95.27844709996134,
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "0f42242696732c50886736baf88f2501a8c47ec7869105e7d2e091a17a36d784"
+      }
+    },
+    {
+      "receipt": "fd-build-1796626032022383900.json",
+      "exit": 0,
+      "sourceUnchanged": true,
+      "seconds": 106.81613690004451,
+      "apks": {
+        "Monica-Android-x86_64-1.0.334.apk": "64abd1bd71e7b10c35ae439165307342b4b1c1ad90a144cbb0efea1869509666",
+        "app-debug-androidTest.apk": "48643fc27f07a1b11c77f9c43eecb423410da7cb2ef10b5432b99e967d56fb95"
+      }
+    }
+  ]
+}
