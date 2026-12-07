@@ -1,10 +1,10 @@
 物理密钥 USB 修复、浏览器信任管理与 M3E 页面；截图跟随应用保护设置（#200）。
 https://github.com/Monica-Pass/Monica/pull/200
-修复 TOTP 被误改为 Steam Guard（#199）。
+修复 Steam/Yandex 名称导致的 TOTP 类型误判（#199）。
 https://github.com/Monica-Pass/Monica/issues/199
 WebDAV 目录设置及路径修复（#197）。
 https://github.com/Monica-Pass/Monica/pull/197
 Bitwarden 密文校验、异常字段保留与同步保护（#198）。
 https://github.com/Monica-Pass/Monica/pull/198
 可选身份填充；本机数据库备注；M3E 页面、平滑卡片动效、右下角添加 FAB；笔记切换与生成器下拉修复。
-自动填充排除只读/禁用字段，修正混合表单银行卡填写和不可用通道提示。
+自动填充排除只读、禁用与隐藏身份字段，补齐部分标注的银行卡字段；内联候选优先区分账号/密码。

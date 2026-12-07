@@ -1,9 +1,9 @@
 USB key fix, browser consent, M3E key pages; screenshot setting respected (#200).
 https://github.com/Monica-Pass/Monica/pull/200
-Fix TOTP changing to Steam (#199).
+Fix TOTP type inference from Steam/Yandex names (#199).
 https://github.com/Monica-Pass/Monica/issues/199
 WebDAV directory fixes (#197).
 https://github.com/Monica-Pass/Monica/pull/197
 Bitwarden cipher validation and safe sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
-Identity fill; readonly and mixed-card fixes; clearer errors; local remarks and UI fixes.
+Identity/card field boundaries; distinct inline labels; local remarks and UI fixes.
