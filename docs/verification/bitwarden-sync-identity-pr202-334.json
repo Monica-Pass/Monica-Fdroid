@@ -1,0 +1,75 @@
+{
+  "pr": "https://github.com/Monica-Pass/Monica/pull/202",
+  "originalContributor": "keweiya",
+  "originalPrHead": "7007f9ca070e1de85f5fb60093e6d5292e16c093",
+  "version": "1.0.334 (unreleased)",
+  "edition": "fd",
+  "environment": "MuMu / Android 15 (API 35) / x86_64 / isolated application IDs; synthetic data and loopback MockWebServer",
+  "verification": {
+    "jvm": 536,
+    "deviceMethodsInBatch": 85,
+    "runnerSeconds": 57.777,
+    "additionalRestartMethod": 1,
+    "restartPhases": [
+      "seed",
+      "verify in a different process"
+    ],
+    "debugBuildSeconds": 415.6,
+    "releaseBuildSeconds": 491.4,
+    "debugSha256": "ddc845f73c686f86aecf6caf2260819b7b215609130f9100ba1904c7562a6126",
+    "testSha256": "62171b67acc2a172c15635e56ce52af755647a99ccb7938f2dcd2cbe05a23b24",
+    "oldReleaseSha256": "348e110bf685f52592cc7e5078fdae68f7d4d8a2a038b469702b17fbe481301f",
+    "newReleaseSha256": "57a2e413d116abf676bf7b312e4790e3f132c0e0a0b214e5746241b6e9de9847",
+    "testSigningCertSha256": "6e1c4c795d062b74c28c3d4fa13833a71deef19f6501e917ee6b3df60797a4b0",
+    "releaseMappingSha256": "e207ba3eef3bbf5e68b8fd4cca921afadd226b46810b8949ef9bf2f90e3ebb01",
+    "releasePackageIdentityAndFirstInstallTimeRetained": true,
+    "oldEncryptedBackupRecoveredAndColdChecked": true,
+    "sourceSha256": {
+      "app/src/main/java/takagi/ru/monica/bitwarden/service/BitwardenSyncService.kt": "6a22a418cbad9d41850771d45ac222fec72928be01ea7f8d9d98e01c82d85c04",
+      "app/src/main/java/takagi/ru/monica/bitwarden/service/BitwardenCipherUploadProtocol.kt": "430c04370b8c87786aeb9581dc6161f7b203e42061a6a2fc63875eb45e5b7433",
+      "app/src/main/java/takagi/ru/monica/bitwarden/service/CipherUploadProcessor.kt": "9a871c7f49de7c98bd846f1f7a719b03a5885b1782ca334d6f05b808fac0edd4",
+      "app/src/main/java/takagi/ru/monica/bitwarden/repository/BitwardenRepository.kt": "9f0feeaff69775418198e6badc5f8591e6fd5faad73b70703c4d588d31ee8a6e",
+      "app/src/test/java/takagi/ru/monica/bitwarden/service/BitwardenCipherUploadProtocolTest.kt": "53f3d283715657f713a8d315998410a0db98c0360333ca75a5022ecb4bf51767",
+      "app/src/androidTest/java/takagi/ru/monica/bitwarden/BitwardenCipherDocumentInstrumentedTest.kt": "e7726cf63433bd7d86b10b15e1993802b2f552a657a519fde049902ac7c96b73",
+      "app/src/androidTest/java/takagi/ru/monica/bitwarden/BitwardenAuthenticatedRepositoryInstrumentedTest.kt": "a39ad513c3804a8527de837d62ac9abbc0ac2b40457c856774771dcc6d4d3a3d",
+      "app/src/androidTest/java/takagi/ru/monica/bitwarden/BitwardenSyncIdentityRestartInstrumentedTest.kt": "10620a5d61c5841390b0d3ec439844f10ecd4aa8f79e5655035a7daa99583fb8",
+      "app/src/main/java/takagi/ru/monica/data/bitwarden/BitwardenDao.kt": "3c48dfb648f2441b87af52957656c94a958d9b48f00e1a5175c39f7bdebb021b"
+    }
+  },
+  "controls": {
+    "prePRMainTwoRegressionsReproduced": true,
+    "preInProgressGuardExpectedFailureOnMain": true,
+    "firstIntegratedMainBatch": {
+      "tests": 83,
+      "failures": 2
+    },
+    "supersededMainReleaseUsedForFinalValidation": false
+  },
+  "lint": {
+    "originalHostedTotal": {
+      "errors": 652,
+      "warnings": 2032
+    },
+    "parsedOriginalDiagnosticsFiles": 397,
+    "originalPRReportedFilesTouched": [],
+    "finalLocalCounts": {
+      "Hint": 2,
+      "Warning": 2023,
+      "Error": 652
+    },
+    "finalLocalExit": 1,
+    "errorsOnChangedLines": 0,
+    "newErrorsInTaskFiles": 0,
+    "taskWarnings": 13,
+    "newWarningsInTaskFiles": 0
+  },
+  "cleanup": {
+    "taskPackagesRemoved": 6,
+    "allOriginalPackagesRemain": true,
+    "emulatorKeptRunning": true
+  },
+  "limits": [
+    "Synthetic account and transport only; no real Bitwarden cloud, NodeWarden, Xiaomi Android 17, production release signing or ARM hardware acceptance.",
+    "The create readback guard covers Android personal-login pending creates/explicit password creates. It is not a server-side idempotency protocol or a claim about arbitrary providers, delayed visibility, or all item types."
+  ]
+}

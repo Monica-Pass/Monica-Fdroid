@@ -6,6 +6,8 @@ WebDAV paths (#197).
 https://github.com/Monica-Pass/Monica/pull/197
 Bitwarden sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
-Cross-vault fields and move safety (#201).
+Cross-vault safety (#201).
 https://github.com/Monica-Pass/Monica/pull/201
-Type 7 and sealed Bitwarden records; safe transfer limits.
+Type7/sealed records; transfer limits.
+Sync identity, failed writes and safe retries (#202).
+https://github.com/Monica-Pass/Monica/pull/202
