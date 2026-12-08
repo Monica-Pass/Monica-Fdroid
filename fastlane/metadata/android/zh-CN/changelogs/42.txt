@@ -11,3 +11,4 @@ https://github.com/Monica-Pass/Monica/pull/201
 支持 Bitwarden Type 7 与整条加密记录；迁移保留保护。
 Bitwarden 同步身份确认，失败保留待办，避免重复创建（#202）。
 https://github.com/Monica-Pass/Monica/pull/202
+密码详情、码图、设置搜索、建库和跨库确认接入新版动效。

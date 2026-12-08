@@ -1616,7 +1616,16 @@ internal fun MdbxExpressiveManagementDashboard(
             }
         } else {
             items(orderedDatabases, key = { it.id }) { db ->
-                ReorderableItem(reorderState, key = db.id, enabled = !savingOrder) { dragging ->
+                ReorderableItem(
+                    reorderState,
+                    key = db.id,
+                    enabled = !savingOrder,
+                    animateItemModifier = if (reorderState.isAnyItemDragging && motionEnabled) {
+                        Modifier.animateItem()
+                    } else {
+                        Modifier
+                    },
+                ) { dragging ->
                     val elevation by animateDpAsState(
                         targetValue = if (dragging) 10.dp else 0.dp,
                         animationSpec = if (motionEnabled) MaterialTheme.motionScheme.fastSpatialSpec() else snap(),
@@ -2070,6 +2079,7 @@ private fun MdbxExpressiveVaultCard(
                     DatabaseManagementTogglePill(
                         expanded = expanded,
                         motion = motion,
+                        modifier = Modifier.testTag("mdbx_database_toggle_${database.id}"),
                         onClick = { expanded = !expanded },
                     )
                 }
@@ -2144,7 +2154,11 @@ private fun MdbxExpressiveVaultCard(
             }
 
             // Expanded expressive body: Connected Action Group + Alert Banner + Grouped Inner Menu Rows
-            DatabaseManagementExpandableBody(motion = motion) {
+            DatabaseManagementExpandableBody(
+                motion = motion,
+                interactive = expanded,
+                modifier = Modifier.testTag("mdbx_database_body_${database.id}"),
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
