@@ -89,7 +89,16 @@ class PasskeyCipherUpdateTest {
         rejects(replacing(document(), "edit", JsonPrimitive(false)))
         rejects(replacing(document(), "organizationId", JsonPrimitive("org")))
         rejects(JsonObject(document() - "revisionDate"))
-        rejects(replacing(document(), "key", enc("invalid wrapped key")))
+
+    }
+
+    @Test fun malformedWrappedKeyIsRejectedWithSanitizedFieldDiagnostic() {
+        val failure = assertThrows(BitwardenCipherFieldException::class.java) {
+            PasskeyCipherUpdate.build(replacing(document(), "key", enc("invalid wrapped key")), item, "cipher", key)
+        }
+        assertEquals("key", failure.fieldPath)
+        assertEquals("FORMAT", failure.category)
+        assertNull(failure.cause)
     }
 
     @Test fun refusesAmbiguousCredentialIdsAndCasingAliases() {

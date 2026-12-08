@@ -8,4 +8,4 @@ Bitwarden 同步保护（#198）。
 https://github.com/Monica-Pass/Monica/pull/198
 跨库字段保留、损失确认和删源保护（#201）。
 https://github.com/Monica-Pass/Monica/pull/201
-密码库、Plus 与自动填充采用 M3E；改善身份/银行卡识别，保留 Tiga 配色。KeePass 修改连接配置后撤销旧连接与目录。
+支持 Bitwarden Type 7 与整条加密记录；迁移保留保护。

@@ -8,4 +8,4 @@ Bitwarden sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
 Cross-vault fields and move safety (#201).
 https://github.com/Monica-Pass/Monica/pull/201
-M3E vaults/Plus/autofill; Tiga colors kept. KeePass credential edits reset connection.
+Type 7 and sealed Bitwarden records; safe transfer limits.

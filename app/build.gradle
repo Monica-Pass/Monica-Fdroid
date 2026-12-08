@@ -275,6 +275,8 @@ ksp {
 }
 
 dependencies {
+    // Bitwarden Type 7 XChaCha20-Poly1305; also pinned by the existing security dependency.
+    implementation "com.google.crypto.tink:tink-android:1.8.0"
     implementation project(':hyperos-hooks')
     implementation 'io.github.libxposed:service:102.0.0'
     implementation 'io.github.libxposed:interface:102.0.0'
