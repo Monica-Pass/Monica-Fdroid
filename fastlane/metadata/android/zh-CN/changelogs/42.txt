@@ -7,3 +7,4 @@ https://github.com/Monica-Pass/Monica/pull/197
 Bitwarden 密文校验与同步保护（#198）。
 https://github.com/Monica-Pass/Monica/pull/198
 导入精简冗余说明；MDBX/KDBX 管理和创建/打开页无描边 M3E、平滑展开；保留 Tiga 原配色与档位。自动填充设置分组、身份/银行卡识别与通知回填提示；笔记切换和生成器下拉修复。 Plus 卡片采用 M3E 设计。
+KeePass WebDAV：修改地址、账号或密码后撤销旧连接与目录，重新连接从根目录开始。
