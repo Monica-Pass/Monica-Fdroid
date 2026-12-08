@@ -1,10 +1,11 @@
-物理密钥 USB 修复、浏览器信任；M3E 分组与平滑展开，跟随缩放和防截图设置（#200）。
+USB 密钥修复、浏览器信任（#200）。
 https://github.com/Monica-Pass/Monica/pull/200
-修复 Steam/Yandex 名称导致的 TOTP 类型误判（#199）。
+TOTP 类型修复（#199）。
 https://github.com/Monica-Pass/Monica/issues/199
-WebDAV 目录与路径修复（#197）。
+WebDAV 路径修复（#197）。
 https://github.com/Monica-Pass/Monica/pull/197
-Bitwarden 密文校验与同步保护（#198）。
+Bitwarden 同步保护（#198）。
 https://github.com/Monica-Pass/Monica/pull/198
-导入精简冗余说明；MDBX/KDBX 管理和创建/打开页无描边 M3E、平滑展开；保留 Tiga 原配色与档位。自动填充设置分组、身份/银行卡识别与通知回填提示；笔记切换和生成器下拉修复。 Plus 卡片采用 M3E 设计。
-KeePass WebDAV：修改地址、账号或密码后撤销旧连接与目录，重新连接从根目录开始。
+跨库字段保留、损失确认和删源保护（#201）。
+https://github.com/Monica-Pass/Monica/pull/201
+密码库、Plus 与自动填充采用 M3E；改善身份/银行卡识别，保留 Tiga 配色。KeePass 修改连接配置后撤销旧连接与目录。

@@ -1,10 +1,11 @@
-USB fix, browser trust; M3E key UI, screenshot setting (#200).
+USB keys/browser trust (#200).
 https://github.com/Monica-Pass/Monica/pull/200
-TOTP type fix (#199).
+TOTP type (#199).
 https://github.com/Monica-Pass/Monica/issues/199
 WebDAV paths (#197).
 https://github.com/Monica-Pass/Monica/pull/197
-Bitwarden validation/sync (#198).
+Bitwarden sync (#198).
 https://github.com/Monica-Pass/Monica/pull/198
-M3E vault/Plus/autofill UI, identity/card checks; Tiga colors/modes retained. Fewer import notices.
-KeePass WebDAV: credential edits reset connection and directory.
+Cross-vault fields and move safety (#201).
+https://github.com/Monica-Pass/Monica/pull/201
+M3E vaults/Plus/autofill; Tiga colors kept. KeePass credential edits reset connection.
