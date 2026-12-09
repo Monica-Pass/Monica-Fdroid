@@ -1,4 +1,4 @@
-USB trust #200.
+USB #200.
 https://github.com/Monica-Pass/Monica/pull/200
 TOTP #199.
 https://github.com/Monica-Pass/Monica/issues/199
@@ -8,7 +8,7 @@ Sync #198.
 https://github.com/Monica-Pass/Monica/pull/198
 Moves #201.
 https://github.com/Monica-Pass/Monica/pull/201
-ID/retry #202.
+ID #202.
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7/sealed. QR/motion. 8/9 backup, PBKDF2. Lean updates. Donate: QR/links.
-Bitwarden emoji, note fields, returns; capture settings.
+Type 7/sealed. QR/motion. 8/9 backup/PBKDF2. Donate.
+Bitwarden: emoji/notes/returns, capture. Batch counts; note files stay; copy across accounts.
