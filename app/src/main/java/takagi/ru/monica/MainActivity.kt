@@ -1617,6 +1617,7 @@ fun MonicaContent(
                 onNavigateToPermissionManagement = {
                     navController.navigate(Screen.PermissionManagement.route)
                 },
+                onNavigateToSupportAuthor = { navController.navigate(Screen.SupportAuthor.route) },
                 onNavigateToMonicaPlus = {
                     android.util.Log.d("MainActivity", "Navigating to Monica Plus"); navController.navigate(Screen.MonicaPlus.route)
                 },
@@ -3175,6 +3176,7 @@ fun MonicaContent(
                 onNavigateToPermissionManagement = {
                     navController.navigate(Screen.PermissionManagement.route)
                 },
+                onNavigateToSupportAuthor = { navController.navigate(Screen.SupportAuthor.route) },
                 onNavigateToMonicaPlus = {
                     android.util.Log.d("MainActivity", "Navigating to Monica Plus"); navController.navigate(Screen.MonicaPlus.route)
                 },

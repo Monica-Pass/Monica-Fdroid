@@ -10,5 +10,5 @@ Vault moves #201.
 https://github.com/Monica-Pass/Monica/pull/201
 Sync ID/retry #202.
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7/sealed records. QR Add content. UI motion.
-8/9 backups. PBKDF2 unlock. Leaner update rows.
+Type 7/sealed records. QR fields/motion. 8/9 backups, PBKDF2.
+Lean update rows. Donate: QRs/links.
