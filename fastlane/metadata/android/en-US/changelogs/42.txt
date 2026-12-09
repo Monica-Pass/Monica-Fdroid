@@ -1,14 +1,14 @@
-USB/browser trust (#200).
+USB/browser trust #200.
 https://github.com/Monica-Pass/Monica/pull/200
-TOTP type (#199).
+TOTP types #199.
 https://github.com/Monica-Pass/Monica/issues/199
-WebDAV paths (#197).
+WebDAV paths #197.
 https://github.com/Monica-Pass/Monica/pull/197
-Sync guards (#198).
+Sync guards #198.
 https://github.com/Monica-Pass/Monica/pull/198
-Vault transfer (#201).
+Vault moves #201.
 https://github.com/Monica-Pass/Monica/pull/201
-Type 7/sealed records.
-Sync identity & retries (#202).
+Sync ID/retry #202.
 https://github.com/Monica-Pass/Monica/pull/202
-QR: Add content. Smoother search and cards.
+Type 7/sealed records. QR: Add content. Smoother UI.
+Android 8/9 backups. Unlock memory errors.

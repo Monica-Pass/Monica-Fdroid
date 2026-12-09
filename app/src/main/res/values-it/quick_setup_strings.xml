@@ -33,6 +33,4 @@
     <string name="qs_move_down">"Spostati verso il basso"</string>
     <string name="qs_settings_kept">"Sempre disponibile"</string>
     <string name="qs_vault_overview">"Avvia il archivio con la panoramica"</string>
-    <string name="qs_import_from_apps">"Importa da un\'altra app"</string>
-    <string name="qs_import_from_apps_desc">"Trasferire password e passkey, quindi tornare alla configurazione."</string>
 </resources>

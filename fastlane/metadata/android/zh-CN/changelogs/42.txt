@@ -1,14 +1,14 @@
-USB 密钥修复、浏览器信任（#200）。
+USB 密钥与浏览器信任 #200。
 https://github.com/Monica-Pass/Monica/pull/200
-TOTP 类型修复（#199）。
+TOTP 类型 #199。
 https://github.com/Monica-Pass/Monica/issues/199
-WebDAV 路径修复（#197）。
+WebDAV 路径 #197。
 https://github.com/Monica-Pass/Monica/pull/197
-Bitwarden 同步保护（#198）。
+同步保护 #198。
 https://github.com/Monica-Pass/Monica/pull/198
-跨库字段保留、损失确认和删源保护（#201）。
+跨库字段与安全移动 #201。
 https://github.com/Monica-Pass/Monica/pull/201
-支持 Bitwarden Type 7 与整条加密记录；迁移保留保护。
-Bitwarden 同步身份确认，失败保留待办，避免重复创建（#202）。
+同步身份与重试 #202。
 https://github.com/Monica-Pass/Monica/pull/202
-二维码统一用「添加内容」；搜索、安全分析和选库卡片过渡更顺。
+支持 Type 7 与整条加密记录，迁移保留保护。二维码统一用「添加内容」；搜索、安全分析和选库卡片过渡更顺。
+修复 Android 8/9 文件夹备份；内存不足时解锁提示重试。

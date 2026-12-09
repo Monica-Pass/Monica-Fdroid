@@ -12,10 +12,13 @@ class VersionMetadataRegressionGuardTest {
     fun `fdroid version metadata remains static and reproducible`() {
         val buildScript = projectFile("app/build.gradle").readSourceText()
 
-        assertTrue(buildScript.contains("versionCode 24"))
-        assertTrue(buildScript.contains("versionName \"1.0.317\""))
-        assertTrue(buildScript.contains("'BASE_VERSION_NAME', '\"1.0.317\"'"))
-        assertTrue(buildScript.contains("'FULL_VERSION_NAME', '\"1.0.317\"'"))
+        val version = BuildConfig.VERSION_NAME
+        assertTrue(version.matches(Regex("""\d+\.\d+\.\d+""")))
+        assertTrue(buildScript.lineSequence().count { it.trim() == "versionCode ${BuildConfig.VERSION_CODE}" } == 1)
+        assertTrue(buildScript.lineSequence().count { it.trim() == "versionName \"$version\"" } == 1)
+        org.junit.Assert.assertEquals(version, BuildConfig.BASE_VERSION_NAME)
+        org.junit.Assert.assertEquals(version, BuildConfig.FULL_VERSION_NAME)
+        org.junit.Assert.assertEquals("", BuildConfig.BUILD_TIME)
         assertTrue(buildScript.contains("'BUILD_TIME', '\"\"'"))
     }
 

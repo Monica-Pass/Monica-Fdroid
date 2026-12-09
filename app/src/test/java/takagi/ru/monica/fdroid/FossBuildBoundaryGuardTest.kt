@@ -36,7 +36,7 @@ class FossBuildBoundaryGuardTest {
         assertFalse(manifest.contains("com.microsoft.identity.client.BrowserTabActivity"))
         assertFalse(manifest.contains("androidx.identitycredentials.action.IMPORT_CREDENTIALS"))
         assertTrue(source("app/src/main/java/takagi/ru/monica/ui/scanner/QrCameraScanSession.kt")
-            .contains("ZxingBarcodeDecoder(allowedFormats)"))
+            .contains("ZxingBarcodeDecoder(allowedFormats,"))
         assertTrue(source("app/src/main/java/takagi/ru/monica/utils/GoogleDriveAuthManager.kt")
             .contains("GoogleDriveNotSupportedException"))
         assertTrue(source("app/src/main/java/takagi/ru/monica/utils/OneDriveAuthManager.kt")
@@ -51,7 +51,10 @@ class FossBuildBoundaryGuardTest {
         assertTrue(appGradle.contains("buildMonicaRustJniFromSource"))
         assertTrue(appGradle.contains("rust-jni"))
         assertTrue(File(root, "rust-jni/Cargo.lock").isFile)
-        assertTrue(mdbxGradle.contains("90005c8c608c952093a4522ffa507a562e2e39a4"))
+        val manifest = source("mdbx-engine/GLITTER_SOURCE_MANIFEST.json")
+        val base = requireNotNull(Regex(""""base_commit"\s*:\s*"([0-9a-f]{40})"""").find(manifest)).groupValues[1]
+        assertTrue(mdbxGradle.contains("def mdbxRustCommit = '$base+glitter-overlay'"))
+        assertTrue(mdbxGradle.contains("inputs.property 'rustCommit', mdbxRustCommit"))
         assertTrue(mdbxGradle.contains("'--profile', 'mdbx3-release'"))
         // Gradle/IDE may retain empty source-set directories. It is bundled binary
         // files, rather than those empty directories, that break a source-only build.
