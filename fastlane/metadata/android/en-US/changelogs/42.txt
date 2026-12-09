@@ -1,14 +1,15 @@
-USB/browser trust #200.
+USB trust #200.
 https://github.com/Monica-Pass/Monica/pull/200
-TOTP types #199.
+TOTP #199.
 https://github.com/Monica-Pass/Monica/issues/199
-WebDAV paths #197.
+WebDAV #197.
 https://github.com/Monica-Pass/Monica/pull/197
-Sync guards #198.
+Sync #198.
 https://github.com/Monica-Pass/Monica/pull/198
-Vault moves #201.
+Moves #201.
 https://github.com/Monica-Pass/Monica/pull/201
-Sync ID/retry #202.
+ID/retry #202.
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7/sealed records. QR fields/motion. 8/9 backups, PBKDF2.
-Lean update rows. Donate: QRs/links.
+Type 7/sealed. QR fields/motion. 8/9 backups, PBKDF2.
+Lean updates. Donation QRs/links.
+Bitwarden emoji. Move screenshots honor settings.
