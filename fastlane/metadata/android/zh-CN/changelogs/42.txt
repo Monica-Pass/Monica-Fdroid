@@ -10,5 +10,5 @@ https://github.com/Monica-Pass/Monica/pull/198
 https://github.com/Monica-Pass/Monica/pull/201
 同步重试 #202。
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7 与密文迁移；二维码、搜索、安全分析及选库过渡。Android 8/9 备份；本地主密码 PBKDF2。精简更新；打赏收款码和链接。
-Bitwarden 支持 emoji、绑定笔记及上传后移回，弹窗随截图设置。修复混选和复制计数；带文件笔记会提示；跨账号先复制并核对同步。
+Type 7 与密文迁移；二维码、搜索、安全分析、选库动效；Android 8/9 备份、PBKDF2；精简更新与打赏。
+Bitwarden 图标、绑定笔记、移回及截图设置；修复混选和计数，带文件笔记会提示；跨账号先复制核对。修复编辑时验证码闪到错误账号。

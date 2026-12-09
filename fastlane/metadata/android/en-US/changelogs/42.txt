@@ -10,5 +10,5 @@ Moves #201.
 https://github.com/Monica-Pass/Monica/pull/201
 ID #202.
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7/sealed. QR/motion. 8/9 backup/PBKDF2. Donate.
-Bitwarden: emoji/notes/returns, capture. Batch counts; note files stay; copy across accounts.
+Type 7/sealed. QR/motion, 8/9 backup/PBKDF2, donate.
+Bitwarden emoji/notes/returns/capture. Batch counts/files; copy across accounts. Fix OTP flash.
