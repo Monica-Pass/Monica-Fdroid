@@ -10,6 +10,5 @@ Moves #201.
 https://github.com/Monica-Pass/Monica/pull/201
 ID/retry #202.
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7/sealed. QR fields/motion. 8/9 backups, PBKDF2.
-Lean updates. Donation QRs/links.
-Bitwarden emoji. Move screenshots honor settings.
+Type 7/sealed. QR/motion. 8/9 backup, PBKDF2. Lean updates. Donate: QR/links.
+Bitwarden emoji, note fields, returns; capture settings.

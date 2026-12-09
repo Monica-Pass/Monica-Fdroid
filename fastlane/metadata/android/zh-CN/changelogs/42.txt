@@ -10,8 +10,6 @@ https://github.com/Monica-Pass/Monica/pull/198
 https://github.com/Monica-Pass/Monica/pull/201
 同步重试 #202。
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7 与整条密文迁移。二维码「添加内容」，优化搜索、安全分析和选库过渡。
-修复 Android 8/9 文件夹备份；本地主密码用 PBKDF2。
-精简更新项。
-打赏页支持切换、放大、保存收款码及四个线上渠道。
-移入 Bitwarden 保留 emoji；移动弹窗遵循防截图设置。
+Type 7 与整条密文迁移；二维码、搜索、安全分析和选库过渡。
+修复 Android 8/9 备份；本地主密码 PBKDF2。精简更新项；打赏可放大、保存收款码及使用四个线上渠道。
+Bitwarden 支持 emoji、绑定笔记加密副本和上传后移回；弹窗遵循防截图设置。
