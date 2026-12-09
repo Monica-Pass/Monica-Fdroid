@@ -11,4 +11,4 @@ https://github.com/Monica-Pass/Monica/pull/201
 同步身份与重试 #202。
 https://github.com/Monica-Pass/Monica/pull/202
 支持 Type 7 与整条加密记录，迁移保留保护。二维码统一用「添加内容」；搜索、安全分析和选库卡片过渡更顺。
-修复 Android 8/9 文件夹备份；内存不足时解锁提示重试。
+修复 Android 8/9 文件夹备份；本地主密码统一使用 PBKDF2。

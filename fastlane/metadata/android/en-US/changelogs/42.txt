@@ -11,4 +11,4 @@ https://github.com/Monica-Pass/Monica/pull/201
 Sync ID/retry #202.
 https://github.com/Monica-Pass/Monica/pull/202
 Type 7/sealed records. QR: Add content. Smoother UI.
-Android 8/9 backups. Unlock memory errors.
+Android 8/9 backups. PBKDF2 local unlock.
