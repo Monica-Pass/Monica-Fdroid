@@ -11,4 +11,4 @@ https://github.com/Monica-Pass/Monica/pull/201
 Type 7/sealed records.
 Sync identity & retries (#202).
 https://github.com/Monica-Pass/Monica/pull/202
-Animated details, search & vault forms.
+QR: Add content. Smoother search and cards.
