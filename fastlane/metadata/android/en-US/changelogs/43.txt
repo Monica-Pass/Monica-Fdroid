@@ -1,1 +1,2 @@
 Matching logins from open KeePass vaults now appear alongside local accounts in the Android autofill menu. Locked vaults stay hidden, and selecting a login still follows your verification setting.
+Android 9+: typing part of a phone number or username no longer filters the Monica autofill picker out of the suggestions.
