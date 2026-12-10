@@ -1,14 +1,14 @@
-USB 与浏览器信任 #200。
-https://github.com/Monica-Pass/Monica/pull/200
-TOTP #199。
-https://github.com/Monica-Pass/Monica/issues/199
-WebDAV #197。
-https://github.com/Monica-Pass/Monica/pull/197
-同步 #198。
-https://github.com/Monica-Pass/Monica/pull/198
-跨库移动 #201。
+跨库保留字段，删源前确认 #201
 https://github.com/Monica-Pass/Monica/pull/201
-同步重试 #202。
+保留不可读字段 #198
+https://github.com/Monica-Pass/Monica/pull/198
+同步重试避免重复新建 #202
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7 与密文迁移；二维码、搜索、安全分析、选库动效；8/9 备份、PBKDF2、打赏与更新。
-Bitwarden 图标、笔记绑定、移回及截图；混选计数、文件笔记提示，跨账号先核对副本。编辑往返渐变，验证码归属不变；搜索、详情和新建按钮支持震动。缩略图不再闪现占位图标。
+自选 WebDAV 备份目录 #197
+https://github.com/Monica-Pass/Monica/pull/197
+TOTP 不再因名称换算法 #199
+https://github.com/Monica-Pass/Monica/issues/199
+修复 USB 密钥识别，按签名信任浏览器 #200
+https://github.com/Monica-Pass/Monica/pull/200
+
+Bitwarden 支持 Type 7 和整条加密记录；移回本地可恢复绑定笔记。多账号编辑时验证码保持原位，图片缩略图不再先闪出图标。

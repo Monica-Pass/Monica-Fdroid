@@ -1,14 +1,14 @@
-USB #200.
-https://github.com/Monica-Pass/Monica/pull/200
-TOTP #199.
-https://github.com/Monica-Pass/Monica/issues/199
-WebDAV #197.
-https://github.com/Monica-Pass/Monica/pull/197
-Sync #198.
-https://github.com/Monica-Pass/Monica/pull/198
-Moves #201.
+Review vault moves #201
 https://github.com/Monica-Pass/Monica/pull/201
-ID #202.
+Keep unreadable fields #198
+https://github.com/Monica-Pass/Monica/pull/198
+Avoid duplicate logins #202
 https://github.com/Monica-Pass/Monica/pull/202
-Type 7/seal, QR, 8/9 backup, PBKDF2, donate/updates.
-BW moves/notes/emoji, batch/account copy, files; edit/OTP, haptics; no thumbnail flash.
+Choose WebDAV folder #197
+https://github.com/Monica-Pass/Monica/pull/197
+Keep TOTP type #199
+https://github.com/Monica-Pass/Monica/issues/199
+USB detection, browser trust #200
+https://github.com/Monica-Pass/Monica/pull/200
+
+Bitwarden Type 7, linked notes. No thumbnail flash.
