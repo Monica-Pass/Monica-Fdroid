@@ -1,6 +1,6 @@
 # Monica for Android (F-Droid) 1.0.334 · Hanekawa Tsubasa
 
-状态 / Status: 未发布 / Unreleased
+发布日期 / Released: 2026-12-10
 
 ## 中文
 
@@ -39,6 +39,8 @@
   从「关于」或搜索进入支持作者页，可选建议金额或自由打赏，放大或保存微信、支付宝收款码，也可选择四个线上渠道。此页只提供收款方式；激活仍在 Monica Plus。
 - **密码库管理**：MDBX 与 KeePass 的库卡片、创建／打开页面和 WebDAV 控件统一分组，操作适配大字、横屏与减少动画。选库卡片随内容调整高度；KeePass 建库、解锁选项和 Tiga 档位切换更连贯，原配色与安全档位不变。Bitwarden 设置重新分组，添加按钮回到右下角；仅本机保存的账号备注也显示在选库入口。此版本隐藏不可用的 OneDrive 入口。
 
+F-Droid 版由 F-Droid 构建、签名和上架，实际可更新时间以 F-Droid 仓库为准。
+
 ## English
 
 ### Moving and copying between vaults
@@ -75,3 +77,5 @@
 - **About and Monica Plus.** Check for updates shows the available version or “up to date” on a second line; an unchecked or failed check has its own message. Tap anywhere on the automatic check row to toggle it. Support the author uses one compact row. Both Plus cards, active and inactive, adapt to dark or light themes, large text and right-to-left layouts.
   Open Support the author from About or settings search. Choose a suggested or custom amount, enlarge or save the WeChat Pay and Alipay codes, or select one of four online platforms. Plus activation stays in Monica Plus.
 - **Vault management.** MDBX and KeePass vault cards, create/open screens and WebDAV controls share a grouped layout suited to large text, landscape and reduced motion. The vault selector resizes to its contents. KeePass creation, unlock options and Tiga mode changes have smoother transitions; Tiga keeps its colors and security levels. Bitwarden settings regroup the controls, return Add to the bottom corner and show local account remarks in vault pickers. This edition hides unavailable OneDrive actions.
+
+F-Droid builds, signs and publishes this edition. Update availability depends on the F-Droid repository.
