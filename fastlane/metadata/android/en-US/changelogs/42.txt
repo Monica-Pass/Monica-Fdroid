@@ -11,4 +11,4 @@ https://github.com/Monica-Pass/Monica/pull/201
 ID #202.
 https://github.com/Monica-Pass/Monica/pull/202
 Type 7/seal, QR, 8/9 backup, PBKDF2, donate/updates.
-BW emoji/notes/moves; batch/attachments, account copy; edit fade/OTP; search/detail/add haptics.
+BW moves/notes/emoji, batch/account copy, files; edit/OTP, haptics; no thumbnail flash.
