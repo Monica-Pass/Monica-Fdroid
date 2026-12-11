@@ -22,6 +22,7 @@ import takagi.ru.monica.data.*
 import takagi.ru.monica.data.bitwarden.*
 import takagi.ru.monica.data.model.StorageTarget
 import takagi.ru.monica.repository.MdbxStoredFolderEntry
+import takagi.ru.monica.ui.LocalReduceAnimations
 import takagi.ru.monica.ui.theme.MonicaTheme
 import takagi.ru.monica.utils.KeePassGroupInfo
 
@@ -43,6 +44,7 @@ class StoragePickerPresentationTest {
         dbs: List<LocalKeePassDatabase> = keepass, categories: List<Category> = listOf(Category(1, "Personal"), Category(2, "Projects")),
         groups: List<KeePassGroupInfo> = listOf(KeePassGroupInfo("Travel", "Travel", "11111111-1111-1111-1111-111111111111")),
         font: Float = 1f, scale: Float = 1f, dark: Boolean = false, rtl: Boolean = false,
+        reduceMotion: Boolean = false,
     ): Float {
         var density = 0f
         val groupFlow = flowOf(groups)
@@ -52,7 +54,9 @@ class StoragePickerPresentationTest {
             val base = LocalDensity.current
             density = base.density * scale
             CompositionLocalProvider(LocalDensity provides Density(density, font),
-                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                LocalReduceAnimations provides reduceMotion,
+                LocalExpansionAnimationsEnabled provides !reduceMotion) {
                 MonicaTheme(darkTheme = dark) {
                     MultiStorageTargetPickerBottomSheet(
                         visible = true, selectedTargets = selected.value, lockedTargetKeys = locked,
@@ -75,8 +79,10 @@ class StoragePickerPresentationTest {
     }
 
     private fun row(text: String): SemanticsNodeInteraction {
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text) and hasClickAction() and !hasSetTextAction())
-        return compose.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).assertIsDisplayed()
+        val list = hasScrollToIndexAction()
+        val item = hasText(text) and hasClickAction() and !hasSetTextAction()
+        compose.onNode(list).performScrollToNode(item)
+        return compose.onNode(item and hasAnyAncestor(list)).assertIsDisplayed()
     }
 
     private fun chooseSource(name: String) {
@@ -98,6 +104,102 @@ class StoragePickerPresentationTest {
         try { File(context.cacheDir, "storage-picker-$name.png").outputStream().use {
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
         } } finally { bitmap.recycle() }
+    }
+
+    @Test fun browserExpandsAndCollapsesWhileSheetTitleStaysStill() {
+        show()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        val viewport = compose.onNodeWithTag("storage_picker_database_viewport")
+        val folders = compose.onNodeWithTag("storage_picker_folder_viewport")
+        val title = compose.onNodeWithText(context.getString(R.string.vault_select_storage))
+        val collapsedButton = compose.onNodeWithTag("storage_picker_sources")
+        val expandedButton = compose.onNodeWithTag("storage_picker_folders")
+        val search = compose.onNodeWithTag("storage_picker_search")
+        val restingViewport = folders.fetchSemanticsNode().positionInRoot
+        val restingY = title.fetchSemanticsNode().positionInRoot.y
+        val buttonBounds = collapsedButton.fetchSemanticsNode().boundsInRoot
+        val searchBounds = search.fetchSemanticsNode().boundsInRoot
+
+        fun assertExpansionFrame(height: Int) {
+            val position = viewport.fetchSemanticsNode().positionInRoot
+            assertEquals(restingViewport.x, position.x, 1f)
+            assertEquals(restingViewport.y, position.y, 1f)
+            assertEquals(restingViewport.y + height, folders.fetchSemanticsNode().positionInRoot.y, 1f)
+            assertEquals(restingY, title.fetchSemanticsNode().positionInRoot.y, 1f)
+            assertEquals(searchBounds, search.fetchSemanticsNode().boundsInRoot)
+            compose.onAllNodes(hasScrollToIndexAction()).assertCountEquals(1)
+        }
+
+        viewport.assertDoesNotExist()
+        capture("browser-resting")
+        compose.mainClock.autoAdvance = false
+        try {
+            collapsedButton.performClick()
+            compose.mainClock.advanceTimeBy(48)
+            val enteringHeight = viewport.fetchSemanticsNode().size.height
+            assertExpansionFrame(enteringHeight)
+            assertEquals(buttonBounds, expandedButton.fetchSemanticsNode().boundsInRoot)
+            collapsedButton.assertDoesNotExist()
+            capture("browser-database-entering")
+            compose.mainClock.advanceTimeBy(48)
+            val laterHeight = viewport.fetchSemanticsNode().size.height
+            assertExpansionFrame(laterHeight)
+            compose.mainClock.advanceTimeBy(1_000)
+            val fullHeight = viewport.fetchSemanticsNode().size.height
+            assertTrue("Expected successive expansion frames: $enteringHeight, $laterHeight, $fullHeight",
+                enteringHeight in 1 until laterHeight && laterHeight < fullHeight)
+            folders.assertDoesNotExist()
+            capture("browser-database-open")
+
+            expandedButton.performClick()
+            compose.mainClock.advanceTimeBy(48)
+            val returningHeight = viewport.fetchSemanticsNode().size.height
+            assertTrue("Expected intermediate collapse height: $returningHeight", returningHeight in 1 until fullHeight)
+            assertExpansionFrame(returningHeight)
+            assertEquals(buttonBounds, collapsedButton.fetchSemanticsNode().boundsInRoot)
+            expandedButton.assertDoesNotExist()
+            capture("browser-folder-returning")
+            compose.mainClock.advanceTimeBy(48)
+            val smallerHeight = viewport.fetchSemanticsNode().size.height
+            assertTrue("Database viewport should keep shrinking", smallerHeight < returningHeight)
+            assertExpansionFrame(smallerHeight)
+
+            // Reopening mid-collapse continues from the partial height.
+            collapsedButton.performClick()
+            compose.mainClock.advanceTimeByFrame()
+            val reversedHeight = viewport.fetchSemanticsNode().size.height
+            assertTrue("Expected a continuous reversal: $smallerHeight, $reversedHeight",
+                reversedHeight in 1 until fullHeight)
+            compose.mainClock.advanceTimeBy(1_000)
+            expandedButton.performClick()
+            compose.mainClock.advanceTimeBy(1_000)
+            viewport.assertDoesNotExist()
+            assertEquals(restingViewport, folders.fetchSemanticsNode().positionInRoot)
+            compose.runOnIdle { assertEquals(listOf(StorageTarget.MonicaLocal(1)), selected.value) }
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
+    @Test fun reducedMotionReplacesTheBrowserPageInOneFrame() {
+        show(reduceMotion = true)
+        val list = compose.onNodeWithTag("storage_picker_list")
+        val restingPosition = list.fetchSemanticsNode().positionInRoot
+        val viewport = compose.onNodeWithTag("storage_picker_database_viewport")
+        val fullHeight = compose.onNodeWithTag("storage_picker_folder_viewport").fetchSemanticsNode().size.height
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.onNodeWithTag("storage_picker_sources").performClick()
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals(restingPosition, list.fetchSemanticsNode().positionInRoot)
+            assertEquals(fullHeight, viewport.fetchSemanticsNode().size.height)
+            compose.onNodeWithTag("storage_picker_folders").assertExists()
+            compose.onNodeWithTag("storage_picker_sources").assertDoesNotExist()
+            compose.onAllNodes(hasScrollToIndexAction()).assertCountEquals(1)
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
     }
 
     @Test fun singleSelectionReplacesExistingTargetThenSelectsNativeFolder() {

@@ -6,3 +6,4 @@ MDBX：改善坚果云等 WebDAV 慢速传输和冲突后的编辑同步；断�
 Bitwarden 修复同步时区、异常记录、误清理及大库收尾问题（#204）：https://github.com/Monica-Pass/Monica/issues/204
 详情页网址可以分别打开；修复 KeePass 文件夹筛选后密码页闪退。
 通行密钥：关闭验证后可重试，保存时页面重建会取消，遵守网站的排除列表（#206）：https://github.com/Monica-Pass/Monica/issues/206
+选择存储位置时，数据库列表可平滑展开和收起。
