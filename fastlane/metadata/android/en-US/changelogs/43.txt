@@ -1,6 +1,7 @@
 Ononoki Yotsugi
-New card and ID details. Security Analysis shows expired and upcoming items (30 days).
+Card/ID details; Security Analysis flags expired items and those due in 30 days.
 MDBX: fewer WebDAV timeouts; conflict edits sync.
-Autofill: unlocked KeePass logins; typing keeps the picker on Android 9+. Edge matches sites and skips new passwords.
-Passkey PRF: off by default; local, KeePass and MDBX only. No transfer to Bitwarden.
-Bitwarden: fixed time offsets, partial sync and large-vault cleanup (#204): https://github.com/Monica-Pass/Monica/issues/204
+Autofill: unlocked KeePass logins; picker stays after typing (9+). Edge matches sites, skips new passwords.
+PRF: opt-in for local, KeePass and MDBX passkeys; no transfer to Bitwarden.
+Bitwarden: time offsets, partial sync and cleanup for large vaults (#204): https://github.com/Monica-Pass/Monica/issues/204
+Open each website separately in details.
