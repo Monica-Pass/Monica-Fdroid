@@ -1,8 +1,8 @@
 Ononoki Yotsugi
-Card/ID expiry: expired or due in 30 days. New details.
-MDBX: fewer WebDAV timeouts; conflict edits sync.
-Autofill: unlocked KeePass logins; picker stays after typing (9+). Edge matches sites, skips new passwords.
-PRF: opt-in for local, KeePass and MDBX passkeys; no transfer to Bitwarden.
-Bitwarden: time offsets, partial sync and cleanup for large vaults (#204): https://github.com/Monica-Pass/Monica/issues/204
-Open individual website links.
-Fixed KeePass folder crashes.
+New card and ID details with expiry alerts.
+MDBX: WebDAV timeout and conflict fixes.
+Autofill: unlocked KeePass, partial input (9+), Edge domains and new-password detection.
+PRF: opt-in for local, KeePass and MDBX; no Bitwarden transfer.
+Bitwarden sync and cleanup (#204): https://github.com/Monica-Pass/Monica/issues/204
+Open links separately; fix KeePass folder crashes.
+Passkeys: retry verification; respect excluded keys (#206): https://github.com/Monica-Pass/Monica/issues/206
