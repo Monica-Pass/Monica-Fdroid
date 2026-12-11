@@ -1,7 +1,7 @@
 Ononoki Yotsugi
 Card/ID details and expiry alerts.
 MDBX: WebDAV timeouts and conflicts.
-Autofill: unlocked KeePass, partial input (9+), Edge domains, new-password detection.
+Autofill: grouped menu, password dialog, KeePass, typing (9+), Edge, safer signup.
 PRF opt-in: local/KeePass/MDBX; no Bitwarden transfer.
 Bitwarden sync and cleanup (#204): https://github.com/Monica-Pass/Monica/issues/204
 Open links separately; fix KeePass folder crashes.
