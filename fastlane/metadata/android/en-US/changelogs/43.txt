@@ -1,3 +1,3 @@
 Matching logins from open KeePass vaults now appear alongside local accounts in the Android autofill menu. Locked vaults stay hidden, and selecting a login still follows your verification setting.
 Android 9+: typing part of a phone number or username no longer filters the Monica autofill picker out of the suggestions.
-Sites can derive encryption keys at registration and sign-in with new local, KeePass or MDBX passkeys (WebAuthn PRF).
+PRF for new passkeys is off by default. Enable it in Autofill & passkey settings for local, KeePass and MDBX vaults. PRF passkeys cannot transfer to Bitwarden.
