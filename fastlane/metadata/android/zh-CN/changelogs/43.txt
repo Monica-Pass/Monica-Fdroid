@@ -2,4 +2,5 @@
 Android 9 及以上：输入部分手机号或账号后，系统不再按这些文字筛掉「Monica 自动填充」入口。
 设置中可为新通行密钥启用 PRF（默认关闭），适用于本地、KeePass 和 MDBX。含 PRF 的密钥不能迁入 Bitwarden。
 Edge 网页表单可按当前域名推荐账号；识别出注册表单时，不会把已保存的密码填入新密码框。
+修复部分设备因密码历史时间带时区偏移而无法同步 Bitwarden 登录记录的问题（#204）：https://github.com/Monica-Pass/Monica/issues/204
 内部代号：Ononoki Yotsugi。

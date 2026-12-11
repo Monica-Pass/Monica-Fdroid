@@ -1,5 +1,6 @@
-Unlocked KeePass vaults show matching logins in Android autofill; locked vaults stay hidden. Your verification setting still applies.
-Android 9+: typing a phone number or username no longer hides the picker.
-Edge forms show the site when available. Recognized sign-up forms leave new passwords empty.
-PRF for new passkeys is off by default. Enable it in Autofill & passkeys for local, KeePass or MDBX. Bitwarden transfers are blocked for PRF passkeys.
-Internal codename: Ononoki Yotsugi.
+Autofill shows KeePass logins from unlocked vaults. Your verification setting still applies.
+Android 9+: typing no longer hides the picker.
+Edge shows the site when known and skips new passwords on recognized sign-up forms.
+Passkey PRF is off by default. Enable it in Autofill & passkeys for local, KeePass or MDBX. PRF cannot transfer to Bitwarden.
+Fixed Bitwarden sync for history dates with time offsets (#204): https://github.com/Monica-Pass/Monica/issues/204
+Codename: Ononoki Yotsugi.
