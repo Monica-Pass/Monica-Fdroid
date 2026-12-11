@@ -1,6 +1,6 @@
-MDBX: fewer WebDAV timeouts; edits after conflicts sync.
-Autofill lists unlocked KeePass logins after verification.
-Android 9+: typing keeps the picker visible. Edge matches the site and skips new passwords on sign-up.
-Passkey PRF is off by default; local, KeePass and MDBX support it. PRF cannot transfer to Bitwarden.
-Bitwarden: fixed time offsets, partial downloads and unsafe or failed cleanup in large vaults (#204): https://github.com/Monica-Pass/Monica/issues/204
-Codename: Ononoki Yotsugi.
+Ononoki Yotsugi
+New card and ID details. Security Analysis shows expired and upcoming items (30 days).
+MDBX: fewer WebDAV timeouts; conflict edits sync.
+Autofill: unlocked KeePass logins; typing keeps the picker on Android 9+. Edge matches sites and skips new passwords.
+Passkey PRF: off by default; local, KeePass and MDBX only. No transfer to Bitwarden.
+Bitwarden: fixed time offsets, partial sync and large-vault cleanup (#204): https://github.com/Monica-Pass/Monica/issues/204
