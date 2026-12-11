@@ -1,7 +1,8 @@
 Ononoki Yotsugi
-Card/ID details; Security Analysis flags expired items and those due in 30 days.
+Card/ID expiry: expired or due in 30 days. New details.
 MDBX: fewer WebDAV timeouts; conflict edits sync.
 Autofill: unlocked KeePass logins; picker stays after typing (9+). Edge matches sites, skips new passwords.
 PRF: opt-in for local, KeePass and MDBX passkeys; no transfer to Bitwarden.
 Bitwarden: time offsets, partial sync and cleanup for large vaults (#204): https://github.com/Monica-Pass/Monica/issues/204
-Open each website separately in details.
+Open individual website links.
+Fixed KeePass folder crashes.
