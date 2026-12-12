@@ -1,9 +1,9 @@
 Ononoki Yotsugi
-KeePass move fields, partial Bitwarden JSON import (#201): https://github.com/Monica-Pass/Monica/pull/201
-Card/ID expiry; MDBX WebDAV; picker motion.
-Autofill: KeePass, Edge, split codes/cards/phones. Link/folder fixes.
+KeePass moves, partial Bitwarden import (#201): https://github.com/Monica-Pass/Monica/pull/201
+Card/ID expiry; WebDAV; picker motion.
+Autofill: KeePass, Edge, split codes/cards/phones. URL/folder fixes.
 PRF opt-in; no Bitwarden transfer.
 Bitwarden sync (#204): https://github.com/Monica-Pass/Monica/issues/204
 Passkey retry/exclude (#206): https://github.com/Monica-Pass/Monica/issues/206
-ALL: fixed or last database.
-New installs: folders, filters and OTP tiles.
+Quick setup: choose the ALL default after import.
+New: folders, filters, note/OTP tiles.
