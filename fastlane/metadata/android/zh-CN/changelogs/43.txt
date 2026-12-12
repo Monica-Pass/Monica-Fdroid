@@ -1,10 +1,11 @@
 Ononoki Yotsugi
-跨库保留 KeePass 重名、隐藏字段；Bitwarden JSON 可按条目导入（#201）：https://github.com/Monica-Pass/Monica/pull/201
-卡片与证件提示到期，安全分析显示 30 天内到期项目。
-MDBX：改善坚果云等 WebDAV 慢速传输、断传和冲突后的编辑同步。
-自动填充：调整圆角和图标，支持强密码、KeePass、Edge 域名、分格验证码、卡号与电话，避免误填。
-通行密钥 PRF 默认关闭，可用于本地、KeePass 和 MDBX，不可迁入 Bitwarden。
+跨库保留 KeePass 重名、隐藏字段；Bitwarden JSON 部分导入（#201）：https://github.com/Monica-Pass/Monica/pull/201
+卡片、证件到期提醒；安全分析显示 30 天内到期项。
+MDBX：改善坚果云等 WebDAV 慢传、断传及冲突后的同步。
+自动填充：优化圆角、图标与防误填，支持强密码、KeePass、Edge 域名、分格验证码、卡号及电话。
+PRF 默认关闭，支持本地、KeePass、MDBX，不可迁入 Bitwarden。
 Bitwarden 同步与清理修复（#204）：https://github.com/Monica-Pass/Monica/issues/204
-详情页网址可分别打开；修复 KeePass 文件夹筛选后密码页闪退。选择存储位置时列表可平滑展开。
+详情页可分别打开网址；修复 KeePass 文件夹筛选闪退。存储位置列表平滑展开。
 通行密钥验证重试及排除已有密钥（#206）：https://github.com/Monica-Pass/Monica/issues/206
-ALL 视图可固定新建数据库，或记住上次位置。
+ALL 可固定新建数据库或记住上次位置。
+新安装用分层文件夹、筛选和验证器磁贴；升级保留原布局。
