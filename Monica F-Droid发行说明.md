@@ -4,6 +4,9 @@
 
 ## 中文
 
+- Bitwarden 账号安全页新增「登录请求」：核对设备、IP 和指纹短语后，可批准或拒绝新设备登录。前台实时连接收到请求时会提醒，批准前需验证 Monica 主密码。
+- 开启自动填充的验证码自动复制后，原生 KeePass、MDBX 登录也可复制内置的动态验证码。自动复制使用敏感剪贴板，并遵循剪贴板清理设置。
+
 - 修复银行卡和证件详情展开字段菜单时，卡片位置和间距发生跳动的问题。
 - 快速初始化采用新的分页与图形动效，可预览预设、调整底栏和笔记布局。导入后有多个可用数据库时，可为 ALL 视图选择默认新建位置；只有本地库时会跳过这一步。
 - 新安装默认使用分层文件夹、密码列表快捷筛选，验证器和笔记使用磁贴，密码卡片显示绑定的验证码。升级保留原有布局，包括从未手动调整的设置。
@@ -34,6 +37,9 @@
 - 设置 → 自动填充与通行密钥中可为新通行密钥启用 WebAuthn PRF，默认关闭。仅在网站请求且保存到本地、KeePass 或 MDBX 时生效；已有密钥不变。含 PRF 的密钥标明不能迁入 Bitwarden，无法保留 PRF 的移动和复制会被阻止。
 
 ## English
+
+- Review Bitwarden login requests in Account security. Check the device, IP address and fingerprint phrase, then approve or deny the login. An active foreground connection can alert you to new requests. Approval requires your Monica master password.
+- Optional OTP copying after autofill now supports time-based codes stored directly in native KeePass and MDBX logins. Copies use the sensitive clipboard and respect the clipboard clearing setting.
 
 - Fixed card and ID detail tiles shifting when a field action menu opens.
 - Quick setup now previews presets and lets you adjust the Dock and note tiles. After importing, choose where new items in ALL are saved if you have more than one database. With only Monica Local, setup skips this step.
