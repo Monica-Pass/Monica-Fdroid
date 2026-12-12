@@ -209,7 +209,7 @@ private data class PendingAddStorageDefaults(
     val bitwardenVaultId: Long? = null,
     val bitwardenFolderId: String? = null,
     val explicit: Boolean = false,
-)
+) : java.io.Serializable
 
 private fun nativeTokenCreateRoute(filter: CategoryFilter): String = when (filter) {
     is CategoryFilter.MdbxDatabase -> Screen.AddEditApiToken.createRoute(filter.databaseId)
@@ -250,6 +250,10 @@ private fun PendingSendDraft.hasAnyValue(): Boolean {
         !text.isNullOrBlank() ||
         !notes.isNullOrBlank()
 }
+
+@Composable
+private fun rememberInitialAddStorage(vararg inputs: Any?, consume: () -> PendingAddStorageDefaults?): PendingAddStorageDefaults? =
+    rememberSaveable(*inputs) { consume() ?: PendingAddStorageDefaults() }.takeIf { it.hasAnyValue() }
 
 private fun SavedStateHandle.clearPendingAddStorageDefaults() {
     remove<Boolean>(KEY_PENDING_ADD_EXPLICIT)
@@ -1666,7 +1670,7 @@ fun MonicaContent(
             AddEditRouteContent {
             val passwordId = backStackEntry.arguments?.getString("passwordId")?.toLongOrNull() ?: -1L
             val initialType = backStackEntry.arguments?.getString("initialType")
-            val pendingStorageDefaults = remember(backStackEntry, passwordId) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, passwordId) {
                 if (passwordId > 0) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -1884,7 +1888,7 @@ fun MonicaContent(
                     }
                 }
             }
-            val pendingStorageDefaults = remember(backStackEntry, passwordIdArg) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, passwordIdArg) {
                 if (passwordIdArg > 0) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -2016,7 +2020,7 @@ fun MonicaContent(
             val totpId = backStackEntry.arguments?.getString("totpId")?.toLongOrNull() ?: 0L
             val currentTotpFilter by totpViewModel.categoryFilter.collectAsState()
             val displayTotpItems by totpViewModel.allTotpItems.collectAsState()
-            val pendingStorageDefaults = remember(backStackEntry, totpId) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, totpId) {
                 if (totpId != 0L) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -2030,6 +2034,7 @@ fun MonicaContent(
             var initialNotes by remember { mutableStateOf("") }
             var initialKeePassGroupPath by remember { mutableStateOf<String?>(null) }
             var initialMdbxDatabaseIdFromItem by remember { mutableStateOf<Long?>(null) }
+            var initialMdbxFolderIdFromItem by remember { mutableStateOf<String?>(null) }
             var initialBitwardenVaultId by remember { mutableStateOf<Long?>(null) }
             var initialBitwardenFolderId by remember { mutableStateOf<String?>(null) }
             var initialReplicaGroupId by remember { mutableStateOf<String?>(null) }
@@ -2056,6 +2061,7 @@ fun MonicaContent(
                     initialNotes = item.notes
                     initialKeePassGroupPath = item.keepassGroupPath
                     initialMdbxDatabaseIdFromItem = item.mdbxDatabaseId
+                    initialMdbxFolderIdFromItem = item.mdbxFolderId
                     initialBitwardenVaultId = item.bitwardenVaultId
                     initialBitwardenFolderId = item.bitwardenFolderId
                     initialReplicaGroupId = item.replicaGroupId
@@ -2159,6 +2165,7 @@ fun MonicaContent(
                     initialKeePassDatabaseId = initialKeePassDatabaseId,
                     initialKeePassGroupPath = resolvedInitialKeePassGroupPath,
                     initialMdbxDatabaseId = initialMdbxDatabaseId,
+                    initialMdbxFolderId = initialMdbxFolderIdFromItem ?: pendingStorageDefaults?.mdbxFolderId,
                     initialBitwardenVaultId = initialVaultId,
                     initialBitwardenFolderId = initialFolderId,
                     initialReplicaGroupId = initialReplicaGroupId,
@@ -2231,7 +2238,7 @@ fun MonicaContent(
             val initialType = runCatching {
                 takagi.ru.monica.ui.screens.CardWalletTab.valueOf(initialTypeRaw)
             }.getOrDefault(takagi.ru.monica.ui.screens.CardWalletTab.BANK_CARDS)
-            val pendingStorageDefaults = remember(backStackEntry) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry) {
                 navController.previousBackStackEntry?.savedStateHandle?.consumePendingAddStorageDefaults()
             }
             val walletAddStateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
@@ -2269,7 +2276,7 @@ fun MonicaContent(
         ) { backStackEntry ->
             AddEditRouteContent {
             val cardId = backStackEntry.arguments?.getString("cardId")?.toLongOrNull() ?: -1L
-            val pendingStorageDefaults = remember(backStackEntry, cardId) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, cardId) {
                 if (cardId > 0) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -2305,7 +2312,7 @@ fun MonicaContent(
         ) { backStackEntry ->
             AddEditRouteContent {
             val documentId = backStackEntry.arguments?.getString("documentId")?.toLongOrNull() ?: -1L
-            val pendingStorageDefaults = remember(backStackEntry, documentId) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, documentId) {
                 if (documentId > 0) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -2341,7 +2348,7 @@ fun MonicaContent(
         ) { backStackEntry ->
             AddEditRouteContent {
             val addressId = backStackEntry.arguments?.getString("addressId")?.toLongOrNull() ?: -1L
-            val pendingStorageDefaults = remember(backStackEntry, addressId) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, addressId) {
                 if (addressId > 0) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -2356,6 +2363,7 @@ fun MonicaContent(
                 initialCategoryId = pendingStorageDefaults?.categoryId,
                 initialMdbxDatabaseId = pendingStorageDefaults?.mdbxDatabaseId,
                 initialMdbxFolderId = pendingStorageDefaults?.mdbxFolderId,
+                requiresSupportedLocation = pendingStorageDefaults?.keepassDatabaseId != null || pendingStorageDefaults?.bitwardenVaultId != null,
                 onNavigateBack = {
                     navController.popBackStack()
                 }
@@ -2395,7 +2403,7 @@ fun MonicaContent(
         ) { backStackEntry ->
             AddEditRouteContent {
             val noteId = backStackEntry.arguments?.getString("noteId")?.toLongOrNull() ?: -1L
-            val pendingStorageDefaults = remember(backStackEntry, noteId) {
+            val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, noteId) {
                 if (noteId > 0) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
                     null
@@ -2411,6 +2419,7 @@ fun MonicaContent(
                 initialKeePassDatabaseId = pendingStorageDefaults?.keepassDatabaseId,
                 initialKeePassGroupPath = pendingStorageDefaults?.keepassGroupPath,
                 initialMdbxDatabaseId = pendingStorageDefaults?.mdbxDatabaseId,
+                initialMdbxFolderId = pendingStorageDefaults?.mdbxFolderId,
                 initialBitwardenVaultId = pendingStorageDefaults?.bitwardenVaultId,
                 initialBitwardenFolderId = pendingStorageDefaults?.bitwardenFolderId,
                 onNavigateBack = {

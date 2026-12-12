@@ -1,7 +1,8 @@
 Ononoki Yotsugi
-KeePass fields survive moves; review partial Bitwarden JSON imports (#201): https://github.com/Monica-Pass/Monica/pull/201
+Keep KeePass fields on moves; review Bitwarden JSON imports (#201): https://github.com/Monica-Pass/Monica/pull/201
 Card/ID expiry; MDBX WebDAV sync; picker motion.
 Autofill: KeePass, Edge, split codes/cards/phones. Links/folder fixes.
 PRF opt-in; no Bitwarden transfer.
 Bitwarden sync (#204): https://github.com/Monica-Pass/Monica/issues/204
 Passkey retries/exclusions (#206): https://github.com/Monica-Pass/Monica/issues/206
+ALL: set a default database or reuse the last location.
