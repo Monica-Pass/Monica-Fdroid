@@ -1,6 +1,6 @@
 Ononoki Yotsugi
 KeePass 跨库保留字段；Bitwarden JSON 部分导入（#201）：https://github.com/Monica-Pass/Monica/pull/201
-卡证到期提醒，安全分析显示 30 天内到期项。
+卡证到期分析；修复详情菜单引起的卡片跳动。
 MDBX 改善 WebDAV 慢传、断传和冲突同步。
 自动填充：优化圆角、图标与防误填，支持强密码、KeePass、Edge 域名、分格验证码、卡号及电话。
 PRF 默认关闭，支持本地、KeePass、MDBX，不可迁入 Bitwarden。
