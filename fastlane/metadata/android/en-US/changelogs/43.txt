@@ -1,8 +1,7 @@
 Ononoki Yotsugi
-Card/ID expiry alerts. MDBX: WebDAV timeouts/conflicts.
-Autofill: rounded menu, app icons, generator, KeePass, typing (9+), Edge, safer signup; no truncation; split codes/cards/phones.
-PRF opt-in: local/KeePass/MDBX; no Bitwarden transfer.
-Bitwarden sync/cleanup (#204): https://github.com/Monica-Pass/Monica/issues/204
-Separate links; fix KeePass folder crashes.
-Passkeys: retry and respect exclusions (#206): https://github.com/Monica-Pass/Monica/issues/206
-Storage picker motion.
+KeePass fields survive moves; review partial Bitwarden JSON imports (#201): https://github.com/Monica-Pass/Monica/pull/201
+Card/ID expiry; MDBX WebDAV sync; picker motion.
+Autofill: KeePass, Edge, split codes/cards/phones. Links/folder fixes.
+PRF opt-in; no Bitwarden transfer.
+Bitwarden sync (#204): https://github.com/Monica-Pass/Monica/issues/204
+Passkey retries/exclusions (#206): https://github.com/Monica-Pass/Monica/issues/206
