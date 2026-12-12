@@ -5,7 +5,7 @@ MDBX 改善 WebDAV 慢传、断传和冲突同步。
 自动填充：优化圆角、图标与防误填，支持强密码、KeePass、Edge 域名、分格验证码、卡号及电话。
 PRF 默认关闭，支持本地、KeePass、MDBX，不可迁入 Bitwarden。
 Bitwarden 同步与清理修复（#204）：https://github.com/Monica-Pass/Monica/issues/204
-详情可打开各网址；修复 KeePass 文件夹筛选闪退。存储位置列表平滑展开。
+详情可打开各网址；修复 KeePass 文件夹筛选闪退。修复存储位置展开动效。
 通行密钥验证重试及排除已有密钥（#206）：https://github.com/Monica-Pass/Monica/issues/206
 快速初始化更新；多库时可选 ALL 默认新建位置，也可记住上次位置。
 新安装用分层文件夹、筛选和笔记／验证器磁贴；升级保留原布局。
