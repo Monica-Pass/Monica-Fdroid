@@ -1,8 +1,8 @@
 Ononoki Yotsugi
-KeePass moves, Bitwarden import #201 https://github.com/Monica-Pass/Monica/pull/201
+KeePass moves, BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN file retry #208 https://github.com/Monica-Pass/Monica/issues/208
-Card/ID expiry, menus, WebDAV, picker, Trash
-Autofill UI, HyperOS, KeePass, Edge, split fields. URL/folder fixes.
-Opt-in PRF. Bitwarden v2 password/KDF, sync #204 https://github.com/Monica-Pass/Monica/issues/204
+Card/ID expiry, menus, WebDAV retries, picker, Trash
+Autofill UI, HyperOS, KeePass, Edge, split fields. URLs/folders.
+Opt-in PRF. Bitwarden v2 password/KDF, sync receipts #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey retries #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL defaults, folders, filters, note/OTP tiles
+ALL, folders, filters, note/OTP tiles

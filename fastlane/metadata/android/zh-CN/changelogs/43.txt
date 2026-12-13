@@ -1,11 +1,11 @@
 Ononoki Yotsugi
 KeePass 跨库、Bitwarden 部分导入 #201 https://github.com/Monica-Pass/Monica/pull/201
 局域网附件回退和报错 #208 https://github.com/Monica-Pass/Monica/issues/208
-卡证到期、菜单和卡包回收站返回。
-MDBX WebDAV 传输和冲突优化。
+卡证到期、菜单、回收站返回。
+MDBX WebDAV 断线重试和冲突。
 自动填充提示、样式、防误填、HyperOS、强密码、KeePass、Edge 和分格填充。
 PRF 默认关，限本地、KeePass、MDBX。
-Bitwarden v2 改主密码、KDF、跨库。同步和清理 #204 https://github.com/Monica-Pass/Monica/issues/204
-修复多网址、KeePass 文件夹闪退及存储位置动效。
+Bitwarden 新旧账号改密、KDF、跨库、回执、清理 #204 https://github.com/Monica-Pass/Monica/issues/204
+多网址、KeePass 文件夹闪退、选库动效。
 通行密钥重试和排除 #206 https://github.com/Monica-Pass/Monica/issues/206
 ALL 默认库或上次位置。新装分层文件夹、筛选、笔记／OTP 磁贴，升级保留布局。
