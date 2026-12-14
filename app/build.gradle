@@ -50,7 +50,7 @@ android {
     defaultConfig {
         applicationId "takagi.ru.monica.fdroid"
         minSdk 26
-        targetSdk 34
+        targetSdk 37
         versionCode 43
         versionName "1.0.335"
 

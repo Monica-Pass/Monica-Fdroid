@@ -73,7 +73,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
+import takagi.ru.monica.navigation.monicaDestination as composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import takagi.ru.monica.navigation.addRetiredFeatureDestinations
@@ -1324,6 +1324,8 @@ fun MonicaContent(
         takagi.ru.monica.ui.components.LocalTemplateNavigation provides { type, targets ->
             navController.navigateEntryTemplate(type, targets)
         },
+        takagi.ru.monica.navigation.LocalCommitOnlyBack provides
+            navController.takeUnless { settings.predictiveBackEnabled && !settings.reduceAnimations && android.os.Build.VERSION.SDK_INT >= 34 },
         takagi.ru.monica.ui.LocalSharedTransitionScope provides null,
         takagi.ru.monica.ui.LocalReduceAnimations provides true,
         takagi.ru.monica.ui.components.LocalExpansionAnimationsEnabled provides !settings.reduceAnimations,
@@ -1345,7 +1347,15 @@ fun MonicaContent(
         ) {
             NavHost(
                 navController = navController,
-                startDestination = fixedStartDestination
+                startDestination = fixedStartDestination,
+                predictivePopEnterTransition = { edge ->
+                    if (currentSettings.reduceAnimations) EnterTransition.None
+                    else androidx.navigation.compose.DefaultNavTransitions.predictivePopEnterTransition(this, edge)
+                },
+                predictivePopExitTransition = { edge ->
+                    if (currentSettings.reduceAnimations) ExitTransition.None
+                    else androidx.navigation.compose.DefaultNavTransitions.predictivePopExitTransition(this, edge)
+                },
             ) {
             composable(
                 route = Screen.Login.route,
@@ -2602,7 +2612,8 @@ fun MonicaContent(
             val scope = rememberCoroutineScope()
 
             if (passwordId > 0) {
-                val navigateBackFromPasswordDetail = {
+                val navigateBackFromPasswordDetail = back@{
+                    if (navController.currentBackStackEntry !== backStackEntry) return@back
                     val popped = navController.popBackStack()
                     if (!popped) {
                         navController.navigate(Screen.Main.createRoute()) {
@@ -2623,9 +2634,12 @@ fun MonicaContent(
                             entry.isBarcodeEntry() -> Screen.BarcodeDetail.createRoute(passwordId)
                             else -> null
                         }
-                        if (target != null) navController.navigate(target) {
-                            popUpTo(Screen.PasswordDetail.route) { inclusive = true }
-                            launchSingleTop = true
+                        if (target != null) scope.launch {
+                            backStackEntry.lifecycle.currentStateFlow.first { it == androidx.lifecycle.Lifecycle.State.RESUMED }
+                            if (navController.currentBackStackEntry === backStackEntry) navController.navigate(target) {
+                                popUpTo(Screen.PasswordDetail.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
                         }
                         target != null
                     }
@@ -3890,6 +3904,8 @@ fun MonicaContent(
                 hapticFeedbackEnabled = settings.hapticFeedbackEnabled,
                 hapticFeedbackStrength = settings.hapticFeedbackStrength,
                 onHapticStrengthChange = settingsViewModel::updateHapticFeedbackStrength,
+                predictiveBackEnabled = settings.predictiveBackEnabled,
+                onPredictiveBackChange = settingsViewModel::updatePredictiveBack,
                 onHapticFeedbackChange = { enabled ->
                     settingsViewModel.updateHapticFeedbackEnabled(enabled)
                 },
