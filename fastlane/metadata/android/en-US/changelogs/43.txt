@@ -1,9 +1,9 @@
-Android 17/LAN/opt-in Back/PRF/1PUX/ML-DSA/P-384
-URL checks,sync pill,BW/Steam login sheets
+Android 17/LAN/Back/PRF/1PUX/ML-DSA/P-384
+URL checks,sync,BW/Steam alerts
 KDBX moves/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
-Card/ID expiry/menus,WebDAV retry,picker,Trash
-Autofill UI/HyperOS/KDBX/Edge/split,URLs,folders
-BW v2 pwd/KDF/OTP/sync #204 https://github.com/Monica-Pass/Monica/issues/204
+Cards/IDs,WebDAV,picker,Trash,autofill,folders
+BW v2/KDF/OTP #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey retry #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL/filters/note+OTP tiles
+ALL/tiles
+Plain TOTP CSV export; Google QR in/out #212 https://github.com/Monica-Pass/Monica/issues/212
