@@ -1,12 +1,11 @@
-Ononoki Yotsugi
-Android 17、局域网授权、可选预测性返回。
+Android 17、局域网授权、可选预测性返回、1PUX导入。
 KeePass跨库、Bitwarden部分导入 #201 https://github.com/Monica-Pass/Monica/pull/201
-局域网附件回退和报错 #208 https://github.com/Monica-Pass/Monica/issues/208
+局域网附件回退、报错 #208 https://github.com/Monica-Pass/Monica/issues/208
 卡证到期、菜单、回收站返回。
 MDBX WebDAV重试和冲突。
 自动填充提示、样式、防误填、HyperOS、强密码、KeePass、Edge、分格。
-PRF默认关，限本地、KeePass、MDBX。
+PRF默认关：本地、KeePass、MDBX。
 Bitwarden新旧账号改密、KDF、跨库、验证码回执去重、清理 #204 https://github.com/Monica-Pass/Monica/issues/204
 多网址、KeePass文件夹闪退、选库动效。
 通行密钥重试和排除 #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL默认库或上次位置。新装分层文件夹、筛选、笔记/OTP磁贴，升级保留布局。
+ALL默认库或上次位置；新装分层目录、筛选、笔记/OTP磁贴，升级保留布局。

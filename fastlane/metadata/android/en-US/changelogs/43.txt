@@ -1,5 +1,5 @@
-Ononoki Yotsugi
-Android 17, LAN access, opt-in predictive back & PRF
+Android 17, LAN, opt-in predictive back & PRF
+1PUX import
 KDBX moves/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
 Card/ID expiry, menus, WebDAV retry, picker, Trash

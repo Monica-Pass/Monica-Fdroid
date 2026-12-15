@@ -3008,6 +3008,9 @@ fun MonicaContent(
                 onImportBitwardenAuthenticatorCsv = { uri ->
                     dataExportImportViewModel.importBitwardenAuthenticatorCsv(uri, destination = importDestination)
                 },
+                onImportOnePassword = { uri ->
+                    dataExportImportViewModel.importOnePassword(uri, importDestination)
+                },
                 onImportProtonPassCsv = { uri ->
                     dataExportImportViewModel.importProtonPassCsv(uri, destination = importDestination)
                 },
