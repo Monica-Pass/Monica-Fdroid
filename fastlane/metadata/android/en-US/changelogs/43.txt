@@ -1,5 +1,5 @@
-Android 17/LAN/opt-in Back preview/PRF/1PUX
-Local URL checks, sync pill, BW/Steam login sheets
+Android 17/LAN/opt-in Back/PRF/1PUX/ML-DSA/P-384
+URL checks,sync pill,BW/Steam login sheets
 KDBX moves/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
 Card/ID expiry/menus,WebDAV retry,picker,Trash

@@ -1,10 +1,10 @@
 Android 17、局域网授权、可选预测返回、1PUX
-本地查混写形似域名、同步胶囊、右滑关设置搜索、BW/Steam登录核对弹窗、实况优先、删除确认与列表回弹
+本地查仿冒域名、同步胶囊、右滑关搜索、BW/Steam登录核对、实况优先、删除确认与回弹
 KDBX移库、BW部分导入 #201 https://github.com/Monica-Pass/Monica/pull/201
 局域网附件回退、报错 #208 https://github.com/Monica-Pass/Monica/issues/208
 卡证到期、菜单、回收站返回、MDBX WebDAV重试与冲突
 填充提示、样式、防误填、HyperOS、强密码、KDBX、Edge、分格
-PRF默认关（本地/KDBX/MDBX）
+PRF默认关、ML-DSA、P-384
 BW新旧版改密、KDF、移库、OTP回执去重、清理 #204 https://github.com/Monica-Pass/Monica/issues/204
 多网址、KDBX目录闪退、选库动效
 通行密钥重试与排除 #206 https://github.com/Monica-Pass/Monica/issues/206
