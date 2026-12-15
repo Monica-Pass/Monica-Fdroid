@@ -1,11 +1,11 @@
-Android 17、局域网授权、可选预测性返回、1PUX导入。
-KeePass跨库、Bitwarden部分导入 #201 https://github.com/Monica-Pass/Monica/pull/201
+Android 17、局域网授权、可选预测返回、1PUX
+本地查混写形似域名、同步胶囊、右滑关设置搜索、BW/Steam登录核对弹窗、实况优先、删除确认与列表回弹
+KDBX移库、BW部分导入 #201 https://github.com/Monica-Pass/Monica/pull/201
 局域网附件回退、报错 #208 https://github.com/Monica-Pass/Monica/issues/208
-卡证到期、菜单、回收站返回。
-MDBX WebDAV重试和冲突。
-自动填充提示、样式、防误填、HyperOS、强密码、KeePass、Edge、分格。
-PRF默认关：本地、KeePass、MDBX。
-Bitwarden新旧账号改密、KDF、跨库、验证码回执去重、清理 #204 https://github.com/Monica-Pass/Monica/issues/204
-多网址、KeePass文件夹闪退、选库动效。
-通行密钥重试和排除 #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL默认库或上次位置；新装分层目录、筛选、笔记/OTP磁贴，升级保留布局。
+卡证到期、菜单、回收站返回、MDBX WebDAV重试与冲突
+填充提示、样式、防误填、HyperOS、强密码、KDBX、Edge、分格
+PRF默认关（本地/KDBX/MDBX）
+BW新旧版改密、KDF、移库、OTP回执去重、清理 #204 https://github.com/Monica-Pass/Monica/issues/204
+多网址、KDBX目录闪退、选库动效
+通行密钥重试与排除 #206 https://github.com/Monica-Pass/Monica/issues/206
+ALL默认库或上次位置，新装分层、筛选、笔记/OTP磁贴，升级保留布局

@@ -1,10 +1,9 @@
-Android 17, LAN, opt-in predictive back & PRF
-1PUX import
+Android 17/LAN/opt-in Back preview/PRF/1PUX
+Local URL checks, sync pill, BW/Steam login sheets
 KDBX moves/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
-Card/ID expiry, menus, WebDAV retry, picker, Trash
-Autofill UI, HyperOS/KDBX/Edge, split fields
-URLs, folders
-BW v2 password/KDF, OTP, sync #204 https://github.com/Monica-Pass/Monica/issues/204
+Card/ID expiry/menus,WebDAV retry,picker,Trash
+Autofill UI/HyperOS/KDBX/Edge/split,URLs,folders
+BW v2 pwd/KDF/OTP/sync #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey retry #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL, filters, note/OTP tiles
+ALL/filters/note+OTP tiles
