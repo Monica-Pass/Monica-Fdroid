@@ -9,4 +9,4 @@ BW改密、KDF、移库、OTP去重 #204 https://github.com/Monica-Pass/Monica/i
 网址、目录、选库、字段搜索与性能优化
 通行密钥重试与排除 #206 https://github.com/Monica-Pass/Monica/issues/206
 ALL、筛选、笔记/OTP磁贴
-TOTP明文CSV导出、Google验证器二维码导入导出 #212 https://github.com/Monica-Pass/Monica/issues/212
+TOTP明文CSV导出、Google扫码导入、修复批量导出 #212 https://github.com/Monica-Pass/Monica/issues/212

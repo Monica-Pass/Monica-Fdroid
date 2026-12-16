@@ -6,4 +6,4 @@ Cards/IDs,WebDAV,picker,Trash,autofill,folders
 BW v2/KDF/OTP #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey retry #206 https://github.com/Monica-Pass/Monica/issues/206
 ALL/tiles,search
-Plain TOTP CSV export; Google QR in/out #212 https://github.com/Monica-Pass/Monica/issues/212
+Plain TOTP CSV out,Google QR I/O + fix #212 https://github.com/Monica-Pass/Monica/issues/212
