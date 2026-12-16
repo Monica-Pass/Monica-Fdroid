@@ -1,9 +1,9 @@
 Android 17/LAN/Back/PRF/1PUX/ML-DSA/P-384
 URLs,sync,BW/Steam alerts
-KDBX moves/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
+KDBX move/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
-Cards/IDs,WebDAV,picker,Trash,autofill,folders
+Card/ID,WebDAV,picker,Trash,fill,folders
 BW v2/KDF/OTP #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey retry #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL/tiles,search
-Plain TOTP CSV out,Google QR I/O + fix #212 https://github.com/Monica-Pass/Monica/issues/212
+ALL/tiles,search,auth UI
+TOTP CSV export,Google QR I/O fix #212 https://github.com/Monica-Pass/Monica/issues/212
