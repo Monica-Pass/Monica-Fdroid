@@ -1,5 +1,5 @@
-Android 17、LAN、预测返回、1PUX
-防仿冒、BW冲突处理/Steam登录、认证/删除防截屏
+安卓17、LAN、预测返回、1PUX
+防仿冒、BW冲突/Steam登录、概览自动收起、认证/删除防截屏
 KDBX移库、BW部分导入 #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN回退 #208 https://github.com/Monica-Pass/Monica/issues/208
 卡证、菜单、回收站、WebDAV重试
@@ -7,6 +7,6 @@ LAN回退 #208 https://github.com/Monica-Pass/Monica/issues/208
 PRF默认关、ML-DSA、P-384
 BW改密、KDF、移库、OTP去重 #204 https://github.com/Monica-Pass/Monica/issues/204
 网址/目录/选库/字段快搜
-通行密钥分列、重试与排除 #206 https://github.com/Monica-Pass/Monica/issues/206
+通行密钥分列/重试/排除 #206 https://github.com/Monica-Pass/Monica/issues/206
 ALL、筛选、笔记/OTP磁贴
 TOTP明文CSV、Google扫码导入/批量导出 #212 https://github.com/Monica-Pass/Monica/issues/212
