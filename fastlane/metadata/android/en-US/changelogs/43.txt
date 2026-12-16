@@ -4,6 +4,6 @@ KDBX move/BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
 Card/ID,WebDAV,picker,Trash,fill,folders
 BW v2/KDF/OTP #204 https://github.com/Monica-Pass/Monica/issues/204
-Passkey retry #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL/tiles,search,auth UI/capture
+Passkey row fix/retry #206 https://github.com/Monica-Pass/Monica/issues/206
+ALL/tiles,search,auth/capture
 TOTP CSV,Google QR I/O fix #212 https://github.com/Monica-Pass/Monica/issues/212
