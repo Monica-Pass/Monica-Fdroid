@@ -5,5 +5,5 @@ LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
 Card/ID,WebDAV,picker,Trash,fill,folders
 BW v2/KDF/OTP #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey retry #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL/tiles,search,auth UI
-TOTP CSV export,Google QR I/O fix #212 https://github.com/Monica-Pass/Monica/issues/212
+ALL/tiles,search,auth UI/capture
+TOTP CSV,Google QR I/O fix #212 https://github.com/Monica-Pass/Monica/issues/212
