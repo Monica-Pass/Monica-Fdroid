@@ -1,9 +1,9 @@
 A17/LAN/Back/PRF/1PUX/ML-DSA/P-384
-URLs,BW conflicts/Steam alerts,dock folds
+URLs,BW conflicts/Steam alerts,fold dock,API keys
 KDBX unlock/move,BW import #201 https://github.com/Monica-Pass/Monica/pull/201
 LAN retry #208 https://github.com/Monica-Pass/Monica/issues/208
-Card/ID,DAV,pick,Trash,fill,dirs
+Card/ID,DAV,pick,bin,fill,dirs
 BW v2/KDF/OTP #204 https://github.com/Monica-Pass/Monica/issues/204
 Passkey UI/retry #206 https://github.com/Monica-Pass/Monica/issues/206
-ALL/tiles,search,auth/capture
+ALL/tiles,find,auth/shot
 TOTP CSV,Google QR I/O #212 https://github.com/Monica-Pass/Monica/issues/212
