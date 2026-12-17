@@ -4,12 +4,20 @@
 
 ## 中文
 
+### WebDAV 备份
+
+- 重试时会重新检查通行密钥，已恢复可读的密钥会一并备份。新出现的失败项需要再次确认。
+
 ### Dock 与 FAB
 
 - 在「设置 → Dock 与 FAB」中可预览底部导航、长按拖动页面排序，并为每个页面配置主按钮侧边和上方的两个快捷入口。拖动时，展开的配置会平滑收起。通行密钥也可以单独放进 Dock。
 - 有顶部搜索框的页面可添加「搜索」小 FAB。点放大镜展开顶部搜索，再点叉号清空关键词并收起搜索框。
 
 ## English
+
+### WebDAV backups
+
+- WebDAV rechecks passkeys on retry. Recovered keys are included, and new failures require confirmation.
 
 ### Dock & FAB
 

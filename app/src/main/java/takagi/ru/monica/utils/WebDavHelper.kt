@@ -2043,8 +2043,14 @@ class WebDavHelper(
                     emptyList()
                 }
                 val scopedPasskeys = passkeyCandidates.filter { BackupContentPolicy.shouldIncludePasskey(it, contentScope) }
-                val skippedIds = skippedPasskeys.map { it.id }.toSet()
-                val passkeysForBackup = scopedPasskeys.filterNot { it.id in skippedIds }
+                // Recheck every key on retry. A repaired key belongs in the archive and a new
+                // failure must be presented for confirmation, even if a row ID was reused.
+                val approved = skippedPasskeys.toSet()
+                val omittedPasskeys = mutableListOf<FailedItem>()
+                fun recordPasskeyFailure(item: FailedItem) {
+                    if (item in approved) omittedPasskeys.add(item) else failedItems.add(item)
+                }
+                val passkeysForBackup = scopedPasskeys
                 totalPasskeyCount = passkeysForBackup.size
                 mdbxFallbackItemCount += passkeysForBackup.count { it.isMdbxOwned() }
                 val skippedExternalPasskeyCount = passkeyCandidates.size - scopedPasskeys.size
@@ -2398,8 +2404,8 @@ class WebDavHelper(
                                 ) }
                                 keyAttempt.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
                                 if (keyAttempt.isFailure) {
-                                    failedItems.add(FailedItem(passkey.id, context.getString(R.string.backup_content_passkeys),
-                                        passkey.displayTitle(), context.getString(R.string.backup_passkey_unreadable)))
+                                    recordPasskeyFailure(FailedItem(passkey.id, context.getString(R.string.backup_content_passkeys),
+                                        passkey.displayTitle(), context.getString(R.string.backup_passkey_unreadable), passkey.credentialId))
                                     return@forEach
                                 }
                                 val keyDecision = keyAttempt.getOrThrow()
@@ -2416,9 +2422,10 @@ class WebDavHelper(
                                         )
                                     }
                                     PasskeyBackupPortabilityPolicy.ExportDecision.PrivateKeyMissing -> {
-                                        failedItems.add(
+                                        recordPasskeyFailure(
                                             FailedItem(
                                                 id = passkey.id,
+                                                passkeyCredentialId = passkey.credentialId,
                                                 type = context.getString(R.string.backup_content_passkeys),
                                                 title = passkey.displayTitle(),
                                                 reason = context.getString(
@@ -2506,9 +2513,9 @@ class WebDavHelper(
                 }
 
                 ZipOutputStream(FileOutputStream(zipFile)).use { zipOut ->
-                    if (skippedPasskeys.isNotEmpty()) {
+                    if (omittedPasskeys.isNotEmpty()) {
                         val omitted = org.json.JSONArray()
-                        skippedPasskeys.forEach { item -> omitted.put(org.json.JSONObject()
+                        omittedPasskeys.forEach { item -> omitted.put(org.json.JSONObject()
                             .put("id", item.id).put("type", "passkey").put("title", item.title).put("reason", item.reason)) }
                         val manifest = org.json.JSONObject().put("schemaVersion", 1).put("complete", false).put("skippedItems", omitted)
                         addBytesToZip(zipOut, manifest.toString().toByteArray(Charsets.UTF_8), "monica_partial_backup.json")
@@ -2951,7 +2958,7 @@ class WebDavHelper(
                     documents = cardWalletItems.count { it.itemType == ItemType.DOCUMENT },
                     billingAddresses = cardWalletItems.count { it.itemType == ItemType.BILLING_ADDRESS },
                     paymentAccounts = cardWalletItems.count { it.itemType == ItemType.PAYMENT_ACCOUNT },
-                    passkeys = totalPasskeyCount,
+                    passkeys = totalPasskeyCount - omittedPasskeys.size,
                     steamMaFiles = steamMaFileBackups.size,
                     images = totalImageCount
                 )
@@ -2975,7 +2982,7 @@ class WebDavHelper(
                     failedItems = failedItems,
                     warnings = warnings,
                     connectionCredentialsSkipped = connectionCredentialsSkipped,
-                    skippedItems = skippedPasskeys
+                    skippedItems = omittedPasskeys
                 )
                 android.util.Log.d(
                     "WebDavHelper",
@@ -3059,7 +3066,7 @@ class WebDavHelper(
                 }
 
                 // 上传
-                val partial = skippedPasskeys.isNotEmpty()
+                val partial = report.skippedItems.isNotEmpty()
                 val uploadResult = uploadBackup(backupFile, isPermanent || partial, isPartial = partial, progress = progress)
                 
                 if (uploadResult.isSuccess) {
