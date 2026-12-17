@@ -98,20 +98,34 @@ impl MdbxVault {
     /// Object/attachment references, receipt and sync delta commit together. Rolled-back
     /// immutable ciphertext may remain unreferenced for the existing lease-aware GC.
     pub fn execute_guarded_external_native_operation_reported(
-        &self, revision: MdbxVaultRevision, branch_id: String, operation_id: String,
-        operation_kind: String, commands: Vec<MdbxWriteCommand>,
+        &self,
+        revision: MdbxVaultRevision,
+        branch_id: String,
+        operation_id: String,
+        operation_kind: String,
+        commands: Vec<MdbxWriteCommand>,
         attachment_commands: Vec<super::MdbxAttachmentBatchCommand>,
         limits: super::MdbxCompositeWriteOperationLimits,
     ) -> super::MdbxNativeWriteOutcome {
-        let recovery_id=operation_id.clone();
-        let execute=|| -> Result<_,super::operation_outcome::NativeWriteFailure> {
-            let guard=PreparedRevision::new(self,revision,branch_id.clone())?;
-            super::write_facade::execute_native_write_operation_reported_with_storage(self,
-                super::write_facade::CompositeWriteOperation { branch_id:Some(branch_id),operation_id,
-                    operation_kind,commands,attachment_commands,write_limits:limits.write_limits.into_internal()?,
-                    attachment_limits:limits.attachment_limits },Some(guard),true)
+        let recovery_id = operation_id.clone();
+        let execute = || -> Result<_, super::operation_outcome::NativeWriteFailure> {
+            let guard = PreparedRevision::new(self, revision, branch_id.clone())?;
+            super::write_facade::execute_native_write_operation_reported_with_storage(
+                self,
+                super::write_facade::CompositeWriteOperation {
+                    branch_id: Some(branch_id),
+                    operation_id,
+                    operation_kind,
+                    commands,
+                    attachment_commands,
+                    write_limits: limits.write_limits.into_internal()?,
+                    attachment_limits: limits.attachment_limits,
+                },
+                Some(guard),
+                true,
+            )
         };
-        super::operation_outcome::outcome(self,recovery_id,execute())
+        super::operation_outcome::outcome(self, recovery_id, execute())
     }
     /// Report a checked rejection/rollback separately from an uncertain failure.
     /// The legacy throwing API and on-disk operation identities are unchanged.
@@ -128,11 +142,19 @@ impl MdbxVault {
         let recovery_id = operation_id.clone();
         let execute = || -> Result<_, super::operation_outcome::NativeWriteFailure> {
             let guard = PreparedRevision::new(self, revision, branch_id.clone())?;
-            super::write_facade::execute_native_write_operation_reported(self,
+            super::write_facade::execute_native_write_operation_reported(
+                self,
                 super::write_facade::CompositeWriteOperation {
-                    branch_id: Some(branch_id), operation_id, operation_kind, commands, attachment_commands,
-                    write_limits: limits.write_limits.into_internal()?, attachment_limits: limits.attachment_limits,
-                }, Some(guard))
+                    branch_id: Some(branch_id),
+                    operation_id,
+                    operation_kind,
+                    commands,
+                    attachment_commands,
+                    write_limits: limits.write_limits.into_internal()?,
+                    attachment_limits: limits.attachment_limits,
+                },
+                Some(guard),
+            )
         };
         super::operation_outcome::outcome(self, recovery_id, execute())
     }

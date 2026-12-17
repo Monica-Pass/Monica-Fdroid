@@ -51,9 +51,9 @@ class FossBuildBoundaryGuardTest {
         assertTrue(appGradle.contains("buildMonicaRustJniFromSource"))
         assertTrue(appGradle.contains("rust-jni"))
         assertTrue(File(root, "rust-jni/Cargo.lock").isFile)
-        val manifest = source("mdbx-engine/GLITTER_SOURCE_MANIFEST.json")
+        val manifest = source("mdbx-engine/MDBX3_SOURCE_MANIFEST.json")
         val base = requireNotNull(Regex(""""base_commit"\s*:\s*"([0-9a-f]{40})"""").find(manifest)).groupValues[1]
-        assertTrue(mdbxGradle.contains("def mdbxRustCommit = '$base+glitter-overlay'"))
+        assertTrue(mdbxGradle.contains("def mdbxRustCommit = '$base+android-native'"))
         assertTrue(mdbxGradle.contains("inputs.property 'rustCommit', mdbxRustCommit"))
         assertTrue(mdbxGradle.contains("'--profile', 'mdbx3-release'"))
         // Gradle/IDE may retain empty source-set directories. It is bundled binary

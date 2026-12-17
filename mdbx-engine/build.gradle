@@ -34,16 +34,16 @@ kotlin {
 
 // ==== F-Droid: build the verified MDBX3-compatible runtime from Rust source ====
 // Source: https://github.com/Monica-Pass/Mdbx (MIT)
-// Base commit: 5cf8af697727095654884e0a76bec6ca12d0ce6b with the Glitter source overlay.
+// Base commit: 903920d3fb3f8a7acee25da683b6c5c97f49bb51 with the Android native operations overlay.
 // Previously shipped read-session, sync-delta and lossless JSON fixes are retained.
-// GLITTER_SOURCE_MANIFEST.json pins every vendored build input and the exact patch.
+// MDBX3_SOURCE_MANIFEST.json pins every vendored build input and the exact patch.
 // Resolve order: -PmdbxRustSrc=<path> > MDBX_RUST_SRC env > <rootDir>/Mdbx-ffi
 apply from: rootProject.file('gradle/rust-toolchain.gradle')
 
 def mdbxRustSourceDir = (project.findProperty('mdbxRustSrc')
         ?: System.getenv('MDBX_RUST_SRC')
         ?: new File(rootDir, 'Mdbx-ffi').absolutePath) as String
-def mdbxRustCommit = '5cf8af697727095654884e0a76bec6ca12d0ce6b+glitter-overlay'
+def mdbxRustCommit = '903920d3fb3f8a7acee25da683b6c5c97f49bb51+android-native'
 def mdbxAndroidSdkDirectory = androidComponents.sdkComponents.sdkDirectory
 
 tasks.register('buildMdbxFfiFromSource') {
@@ -61,7 +61,7 @@ tasks.register('buildMdbxFfiFromSource') {
         if (!new File(sourceDir, 'Cargo.toml').isFile()) {
             throw new GradleException(
                 "MDBX Rust sources not found at ${sourceDir}. " +
-                "Restore the vendored Mdbx-ffi source matching GLITTER_SOURCE_MANIFEST.json, " +
+                "Restore the vendored Mdbx-ffi source matching MDBX3_SOURCE_MANIFEST.json, " +
                 "or set -PmdbxRustSrc=<matching-source-path> / MDBX_RUST_SRC env."
             )
         }

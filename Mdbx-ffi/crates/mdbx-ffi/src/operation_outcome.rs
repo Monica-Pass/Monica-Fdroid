@@ -1,10 +1,15 @@
+use super::{MdbxFfiError, MdbxNativeWriteResult, MdbxVault};
 use mdbx_storage::error::StorageError;
 use mdbx_storage::repo::OperationCoordinatorError;
-use super::{MdbxFfiError, MdbxNativeWriteResult, MdbxVault};
 
 /// Stable categories, without payloads, paths or engine exception strings.
 #[derive(Debug, Clone, Copy, uniffi::Enum)]
-pub enum MdbxNativeWriteFailureCode { Validation, ResourceLimit, RevisionConflict, Storage }
+pub enum MdbxNativeWriteFailureCode {
+    Validation,
+    ResourceLimit,
+    RevisionConflict,
+    Storage,
+}
 
 /// NotApplied describes this invocation in this opened copy. Callers must still
 /// verify their durable source identity and retain material for unknown results.
@@ -28,7 +33,11 @@ impl From<MdbxFfiError> for NativeWriteFailure {
             MdbxFfiError::Serialization { .. } => MdbxNativeWriteFailureCode::Validation,
             _ => MdbxNativeWriteFailureCode::Storage,
         };
-        Self { error, code, not_applied: true }
+        Self {
+            error,
+            code,
+            not_applied: true,
+        }
     }
 }
 
@@ -40,7 +49,11 @@ impl From<StorageError> for NativeWriteFailure {
             StorageError::Validation(_) => MdbxNativeWriteFailureCode::Validation,
             _ => MdbxNativeWriteFailureCode::Storage,
         };
-        Self { error: error.into(), code, not_applied: true }
+        Self {
+            error: error.into(),
+            code,
+            not_applied: true,
+        }
     }
 }
 
@@ -53,14 +66,18 @@ impl From<OperationCoordinatorError> for NativeWriteFailure {
     }
 }
 
-pub(crate) fn outcome(vault: &MdbxVault, operation_id: String,
-    result: Result<MdbxNativeWriteResult, NativeWriteFailure>) -> MdbxNativeWriteOutcome {
+pub(crate) fn outcome(
+    vault: &MdbxVault,
+    operation_id: String,
+    result: Result<MdbxNativeWriteResult, NativeWriteFailure>,
+) -> MdbxNativeWriteOutcome {
     match result {
         Ok(result) => MdbxNativeWriteOutcome::Committed { result },
         Err(failure) => {
             // A changed retry may fail preflight although this ID already committed.
             // An absent receipt alone never promotes an unknown result.
-            if failure.not_applied && matches!(vault.get_operation_receipt(operation_id), Ok(None)) {
+            if failure.not_applied && matches!(vault.get_operation_receipt(operation_id), Ok(None))
+            {
                 MdbxNativeWriteOutcome::NotApplied { code: failure.code }
             } else {
                 MdbxNativeWriteOutcome::Unknown { code: failure.code }

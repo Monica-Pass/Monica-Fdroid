@@ -38,8 +38,8 @@ pub use history_facade::*;
 pub use integrity_root_facade::*;
 pub use lifecycle_facade::*;
 pub use object_facade::*;
-pub use operation_outcome::*;
 pub(crate) use object_facade::{parse_object_type_id, parse_payload_json, parse_relation_kind};
+pub use operation_outcome::*;
 pub use runtime_facade::*;
 #[cfg(test)]
 pub(crate) use security_facade::scope_from_core;

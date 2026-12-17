@@ -295,7 +295,10 @@ pub(crate) fn validate_attachment_batch_operation_inputs(
     Ok(chunk_size)
 }
 
-fn validate_attachment_batch_text(value: &str, field: &str) -> Result<(), super::operation_outcome::NativeWriteFailure> {
+fn validate_attachment_batch_text(
+    value: &str,
+    field: &str,
+) -> Result<(), super::operation_outcome::NativeWriteFailure> {
     if value.trim().is_empty() || value.len() > 512 {
         return Err(StorageError::Validation(format!(
             "attachment {field} must contain 1 to 512 UTF-8 bytes"
@@ -514,7 +517,14 @@ pub(crate) fn execute_attachment_batch_commands(
     chunk_size: usize,
     attachment_ids: &[String],
 ) -> StorageResult<Vec<Attachment>> {
-    execute_attachment_batch_commands_with_storage(conn,ctx,commands,chunk_size,attachment_ids,false)
+    execute_attachment_batch_commands_with_storage(
+        conn,
+        ctx,
+        commands,
+        chunk_size,
+        attachment_ids,
+        false,
+    )
 }
 
 pub(crate) fn execute_attachment_batch_commands_with_storage(
@@ -551,15 +561,23 @@ pub(crate) fn execute_attachment_batch_commands_with_storage(
                 )?;
                 let mut reader = Cursor::new(content);
                 if external_content {
-                    AttachmentRepo::write_external_content_from_reader_with_options(conn,ctx,&attachment_id,
-                        &mut reader,AttachmentWriteOptions::exact(chunk_size, original_size),&vault_blob_store(conn)?)?;
-                } else { AttachmentRepo::write_content_from_reader_with_options(
-                    conn,
-                    ctx,
-                    &attachment_id,
-                    &mut reader,
-                    AttachmentWriteOptions::exact(chunk_size, original_size),
-                )?; }
+                    AttachmentRepo::write_external_content_from_reader_with_options(
+                        conn,
+                        ctx,
+                        &attachment_id,
+                        &mut reader,
+                        AttachmentWriteOptions::exact(chunk_size, original_size),
+                        &vault_blob_store(conn)?,
+                    )?;
+                } else {
+                    AttachmentRepo::write_content_from_reader_with_options(
+                        conn,
+                        ctx,
+                        &attachment_id,
+                        &mut reader,
+                        AttachmentWriteOptions::exact(chunk_size, original_size),
+                    )?;
+                }
             }
             MdbxAttachmentBatchCommand::Replace {
                 attachment_id,
@@ -568,15 +586,23 @@ pub(crate) fn execute_attachment_batch_commands_with_storage(
                 let original_size = content.len() as u64;
                 let mut reader = Cursor::new(content);
                 if external_content {
-                    AttachmentRepo::write_external_content_from_reader_with_options(conn,ctx,&attachment_id,
-                        &mut reader,AttachmentWriteOptions::exact(chunk_size, original_size),&vault_blob_store(conn)?)?;
-                } else { AttachmentRepo::write_content_from_reader_with_options(
-                    conn,
-                    ctx,
-                    &attachment_id,
-                    &mut reader,
-                    AttachmentWriteOptions::exact(chunk_size, original_size),
-                )?; }
+                    AttachmentRepo::write_external_content_from_reader_with_options(
+                        conn,
+                        ctx,
+                        &attachment_id,
+                        &mut reader,
+                        AttachmentWriteOptions::exact(chunk_size, original_size),
+                        &vault_blob_store(conn)?,
+                    )?;
+                } else {
+                    AttachmentRepo::write_content_from_reader_with_options(
+                        conn,
+                        ctx,
+                        &attachment_id,
+                        &mut reader,
+                        AttachmentWriteOptions::exact(chunk_size, original_size),
+                    )?;
+                }
             }
             MdbxAttachmentBatchCommand::Rename {
                 attachment_id,
@@ -777,11 +803,7 @@ impl LimitedAttachmentContentWriter {
 
 impl Write for LimitedAttachmentContentWriter {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
-        let actual = self
-            .bytes
-            .len()
-            .checked_add(buffer.len())
-            .unwrap_or(usize::MAX);
+        let actual = self.bytes.len().saturating_add(buffer.len());
         if actual > self.limit {
             self.exceeded_at = Some(actual);
             return Err(io::Error::other("attachment plaintext limit exceeded"));
@@ -1188,7 +1210,8 @@ impl MdbxVault {
         limits: MdbxAttachmentBatchLimits,
     ) -> Result<MdbxAttachmentBatchResult, MdbxFfiError> {
         let chunk_size =
-            validate_attachment_batch_operation_inputs(&operation_id, &commands, limits).map_err(|failure| failure.error)?;
+            validate_attachment_batch_operation_inputs(&operation_id, &commands, limits)
+                .map_err(|failure| failure.error)?;
         let intent_hash = hash_attachment_batch_intent(&operation_id, &commands, limits);
         let attachment_ids = attachment_batch_ids(&commands);
         execute_attachment_batch_operation(

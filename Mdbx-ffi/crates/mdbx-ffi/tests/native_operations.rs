@@ -122,36 +122,88 @@ fn future_schema_object_and_attachment_share_one_recoverable_commit() {
     let attachment = Uuid::new_v4().to_string();
     let operation = Uuid::new_v4().to_string();
     let command = MdbxWriteCommand::CreateObject {
-        object_id: object.clone(), collection_id: f.collection.clone(),
-        object_type_id: "com.example.future".into(), title: "future".into(),
+        object_id: object.clone(),
+        collection_id: f.collection.clone(),
+        object_type_id: "com.example.future".into(),
+        title: "future".into(),
         payload_json: r#"{"number":900719925474099312345,"unknown":[null,""]}"#.into(),
         payload_schema_version: 17,
     };
     let content = MdbxAttachmentBatchCommand::Create {
-        attachment_id: attachment.clone(), project_id: f.collection.clone(),
-        entry_id: Some(object.clone()), file_name: "future.bin".into(), media_type: None,
+        attachment_id: attachment.clone(),
+        project_id: f.collection.clone(),
+        entry_id: Some(object.clone()),
+        file_name: "future.bin".into(),
+        media_type: None,
         content: b"future content".to_vec(),
     };
     let revision = f.vault.get_vault_revision().unwrap();
     let count = f.vault.list_commit_history(100, None).unwrap().items.len();
     // An invalid owner after object creation must roll back the entire operation.
     let invalid = MdbxAttachmentBatchCommand::Create {
-        attachment_id: Uuid::new_v4().to_string(), project_id: f.collection.clone(),
-        entry_id: Some(Uuid::new_v4().to_string()), file_name: "invalid.bin".into(), media_type: None,
+        attachment_id: Uuid::new_v4().to_string(),
+        project_id: f.collection.clone(),
+        entry_id: Some(Uuid::new_v4().to_string()),
+        file_name: "invalid.bin".into(),
+        media_type: None,
         content: vec![1],
     };
-    assert!(write(&f.vault, revision.clone(), &Uuid::new_v4().to_string(), vec![command.clone()], vec![invalid]).is_err());
-    assert!(f.vault.get_object_summary(object.clone()).unwrap().is_none());
-    assert_eq!(count, f.vault.list_commit_history(100, None).unwrap().items.len());
-    let saved = write(&f.vault, revision.clone(), &operation, vec![command.clone()], vec![content.clone()]).unwrap();
+    assert!(write(
+        &f.vault,
+        revision.clone(),
+        &Uuid::new_v4().to_string(),
+        vec![command.clone()],
+        vec![invalid]
+    )
+    .is_err());
+    assert!(f
+        .vault
+        .get_object_summary(object.clone())
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        count,
+        f.vault.list_commit_history(100, None).unwrap().items.len()
+    );
+    let saved = write(
+        &f.vault,
+        revision.clone(),
+        &operation,
+        vec![command.clone()],
+        vec![content.clone()],
+    )
+    .unwrap();
     let reopened = f.open();
-    assert_eq!(count + 1, reopened.list_commit_history(100, None).unwrap().items.len());
+    assert_eq!(
+        count + 1,
+        reopened.list_commit_history(100, None).unwrap().items.len()
+    );
     let summary = reopened.get_object_summary(object).unwrap().unwrap();
     assert_eq!(17, summary.payload_schema_version);
     assert_eq!(saved.operation.commit_id, summary.head_commit_id);
-    assert_eq!(b"future content", reopened.read_attachment_content(attachment, 1024).unwrap().as_slice());
-    assert!(write(&reopened, revision, &operation, vec![command], vec![content]).unwrap().operation.already_committed);
-    assert_eq!(count + 1, reopened.list_commit_history(100, None).unwrap().items.len());
+    assert_eq!(
+        b"future content",
+        reopened
+            .read_attachment_content(attachment, 1024)
+            .unwrap()
+            .as_slice()
+    );
+    assert!(
+        write(
+            &reopened,
+            revision,
+            &operation,
+            vec![command],
+            vec![content]
+        )
+        .unwrap()
+        .operation
+        .already_committed
+    );
+    assert_eq!(
+        count + 1,
+        reopened.list_commit_history(100, None).unwrap().items.len()
+    );
 }
 
 #[test]
@@ -269,30 +321,91 @@ fn failed_attachment_rolls_back_objects_receipt_history_and_frontier() {
 fn move_keeps_attachment_identity_and_rolls_back_with_the_entry() {
     let f = Fixture::new();
     let attachment = Uuid::new_v4().to_string();
-    write(&f.vault, f.vault.get_vault_revision().unwrap(), &Uuid::new_v4().to_string(),
-        vec![], vec![f.attachment(&attachment)]).unwrap();
+    write(
+        &f.vault,
+        f.vault.get_vault_revision().unwrap(),
+        &Uuid::new_v4().to_string(),
+        vec![],
+        vec![f.attachment(&attachment)],
+    )
+    .unwrap();
     let target = Uuid::new_v4().to_string();
     let revision = f.vault.get_vault_revision().unwrap();
     let commands = vec![
-        MdbxWriteCommand::CreateProject { project_id: target.clone(), title: "destination".into() },
-        MdbxWriteCommand::MoveEntry { entry_id: f.object.clone(), project_id: f.collection.clone(), target_project_id: target.clone() },
+        MdbxWriteCommand::CreateProject {
+            project_id: target.clone(),
+            title: "destination".into(),
+        },
+        MdbxWriteCommand::MoveEntry {
+            entry_id: f.object.clone(),
+            project_id: f.collection.clone(),
+            target_project_id: target.clone(),
+        },
     ];
-    let failed = write(&f.vault, revision.clone(), &Uuid::new_v4().to_string(), commands.clone(),
-        vec![MdbxAttachmentBatchCommand::Delete { attachment_id: Uuid::new_v4().to_string() }]);
+    let failed = write(
+        &f.vault,
+        revision.clone(),
+        &Uuid::new_v4().to_string(),
+        commands.clone(),
+        vec![MdbxAttachmentBatchCommand::Delete {
+            attachment_id: Uuid::new_v4().to_string(),
+        }],
+    );
     assert!(failed.is_err());
-    assert_eq!(f.vault.get_object_summary(f.object.clone()).unwrap().unwrap().collection_id, f.collection);
-    assert_eq!(f.vault.get_attachment(attachment.clone()).unwrap().unwrap().project_id, f.collection);
-    assert!(f.vault.get_collection_summary(target.clone()).unwrap().is_none());
-    let saved = write(&f.vault, revision, &Uuid::new_v4().to_string(), commands, vec![]).unwrap();
+    assert_eq!(
+        f.vault
+            .get_object_summary(f.object.clone())
+            .unwrap()
+            .unwrap()
+            .collection_id,
+        f.collection
+    );
+    assert_eq!(
+        f.vault
+            .get_attachment(attachment.clone())
+            .unwrap()
+            .unwrap()
+            .project_id,
+        f.collection
+    );
+    assert!(f
+        .vault
+        .get_collection_summary(target.clone())
+        .unwrap()
+        .is_none());
+    let saved = write(
+        &f.vault,
+        revision,
+        &Uuid::new_v4().to_string(),
+        commands,
+        vec![],
+    )
+    .unwrap();
     let moved = f.vault.get_attachment(attachment.clone()).unwrap().unwrap();
     assert_eq!(moved.project_id, target);
     let history = f.vault.list_commit_history(100, None).unwrap();
-    let commit = history.items.iter().find(|c| c.commit_id == saved.operation.commit_id).unwrap();
+    let commit = history
+        .items
+        .iter()
+        .find(|c| c.commit_id == saved.operation.commit_id)
+        .unwrap();
     assert!(commit.changes.iter().any(|c| c.object_id == attachment));
     assert!(commit.changes.iter().any(|c| c.object_id == f.object));
-    assert_eq!(f.vault.read_attachment_content(attachment.clone(), 1024).unwrap(), b"synthetic attachment");
+    assert_eq!(
+        f.vault
+            .read_attachment_content(attachment.clone(), 1024)
+            .unwrap(),
+        b"synthetic attachment"
+    );
     let reopened = f.open();
-    assert_eq!(reopened.get_attachment(attachment).unwrap().unwrap().project_id, target);
+    assert_eq!(
+        reopened
+            .get_attachment(attachment)
+            .unwrap()
+            .unwrap()
+            .project_id,
+        target
+    );
 }
 
 #[test]

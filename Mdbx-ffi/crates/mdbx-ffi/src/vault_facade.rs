@@ -50,6 +50,35 @@ pub fn create_vault(
     create_vault_with_tiga_mode(path, password, device_id, MdbxTigaMode::Multi)
 }
 
+/// Authenticate a complete archive in its original generation. No vault handle is
+/// exposed, and the caller opens only the independently verified destination.
+#[uniffi::export]
+pub fn restore_vault_archive(
+    source: String,
+    destination: String,
+    password: Option<String>,
+    key_material: Option<Vec<u8>>,
+) -> Result<MdbxBackupInfo, MdbxFfiError> {
+    let password = password.map(Zeroizing::new);
+    let key_material = key_material.map(Zeroizing::new);
+    let mut conn = VaultConnection::open_backup_read_only(Path::new(&source))?;
+    match (password, key_material) {
+        (Some(password), Some(key)) => {
+            UnlockService::unlock_with_password_security_key(&mut conn, &password, &key)?;
+        }
+        (Some(password), None) => {
+            UnlockService::unlock_with_password(&mut conn, &password)?;
+        }
+        (None, Some(key)) => {
+            UnlockService::unlock_with_security_key(&mut conn, &key)?;
+        }
+        (None, None) => return Err(MdbxFfiError::Storage {
+            message: "backup credential required".into(),
+        }),
+    }
+    Ok(mdbx_storage::complete_backup::restore_complete_copy(&conn, Path::new(&destination))?.into())
+}
+
 /// Read migration metadata without opening the vault for writing.
 #[uniffi::export]
 pub fn inspect_vault_migration(path: String) -> Result<MdbxMigrationInfo, MdbxFfiError> {
@@ -69,6 +98,9 @@ pub fn create_portable_backup(
     )
 }
 
+// UniFFI includes the doc comment below in the frozen binding checksum.
+// Sealed MDBX-2 files require verified open with the original unlock method;
+// the path-only operation cannot authenticate and reseal their header.
 /// Explicitly run the storage-core migration after the client has inspected,
 /// backed up, and obtained user consent. The compatibility `open_vault` path
 /// remains automatic for callers that do not need this orchestration.

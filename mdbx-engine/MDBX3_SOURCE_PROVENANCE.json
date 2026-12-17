@@ -1,54 +1,33 @@
 {
-  "schema": "monica-mdbx-glitter-portable-provenance-v2",
-  "status": "portable-implemented-validation-in-progress",
-  "source_manifest": "GLITTER_SOURCE_MANIFEST.json",
-  "source_manifest_sha256": "0c5104cc8335f36df2757f24b0d137bccbc05ae36796733996ced2a646287221",
-  "historical_provenance": "MDBX3_SOURCE_PROVENANCE.pre-glitter.json",
-  "historical_validation_applies_to_current_binary": false,
+  "schema": "monica-android-mdbx3-source-provenance-v1",
+  "source_manifest": "MDBX3_SOURCE_MANIFEST.json",
+  "source_manifest_sha256": "cfa013f8464e2d7f4a887a0838d6cb402ca37052f760b9dff27d434a534096f6",
+  "base_commit": "903920d3fb3f8a7acee25da683b6c5c97f49bb51",
+  "android_tree": "bb0608bd2ef9fb384e35f65a426d38db9405a04c",
   "runtime": {
-    "glitter_critical_extension": "tiga-glitter-v1",
-    "glitter_policy_version": 3,
-    "storage_format": "MDBX-2",
-    "glitter_authentication": "master-password-and-key-file",
     "name": "MDBX3",
-    "other_profiles_policy_version": 2
+    "storage_format": "MDBX-3",
+    "schema_version": 17,
+    "android_profiles": [
+      "Sky",
+      "Multi",
+      "Power"
+    ]
   },
   "build": {
-    "profile": "mdbx3-release",
-    "cargo_ndk": "4.1.2",
     "rust": "1.86.0",
+    "profile": "mdbx3-release",
+    "api": 26,
     "ndk": "28.2.13676358",
     "rustflags": "-C link-arg=-Wl,--build-id=sha1",
-    "target": "android-api-26",
-    "strip": "llvm-strip --strip-all --keep-section=.note.gnu.build-id"
+    "main": "cargo ndk and llvm-strip --strip-all --keep-section=.note.gnu.build-id",
+    "fdroid": "Gradle buildMdbxFfiFromSource from vendored Mdbx-ffi"
   },
   "binding": {
-    "sha256": "40a8b503e05581b32360314b8c1b53ab42105d4bd337d383e3cebc4c5f818c70",
-    "uniffi_contract_version": 30,
-    "symbols": 545,
-    "checksums": 242
+    "sha256": "d63238b88249f591350769e884621d798f04bb3e483f6675d49e9f46f76f4ef7",
+    "normalization": "LF",
+    "uniffi_contract_version": 30
   },
-  "main_native_artifacts": {
-    "arm64-v8a": {
-      "sha256": "f01631271414004264add1b071a7e7d1572ef6cd34152ac9547088c7589dd54f",
-      "bytes": 7631680,
-      "build_id": "8fd4c0a631e1c5f29859ac96e0d867dcc0cd1232"
-    },
-    "armeabi-v7a": {
-      "sha256": "3ca25b5ce0b35806bf20b66ad37912ed08286a26e1fbd0c2d84fbefac8b0cfbc",
-      "bytes": 5869024,
-      "build_id": "9b9e3c2dad9da68c568714f2c50884e5df91e02e"
-    },
-    "x86_64": {
-      "sha256": "c56646f1d020dfc3b30f8acc66e3a76c00ab1f3e43d128019ce023127115c83e",
-      "bytes": 9093776,
-      "build_id": "81cbb30a0fae3f1f6adc125c088503f20f8b5b6e"
-    }
-  },
-  "fdroid_build": "Vendored source; Gradle cargo-ndk build required. No prebuilt libraries added to F-Droid source.",
-  "validation": {
-    "authentication": "Standard context; no hardware attestation required",
-    "physical_device": "not-run",
-    "report": "Portable Glitter verification pending"
-  }
+  "source_directory": "../Mdbx-ffi",
+  "runtime_provenance": "MDBX3_RUNTIME_PROVENANCE.json"
 }

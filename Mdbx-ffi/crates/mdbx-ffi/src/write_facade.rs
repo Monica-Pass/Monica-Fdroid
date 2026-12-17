@@ -268,9 +268,19 @@ impl From<MdbxWriteCommand> for StorageWriteCommand {
                 parent_project_id,
             },
             MdbxWriteCommand::CreateObject {
-                object_id, collection_id, object_type_id, title, payload_json, payload_schema_version,
+                object_id,
+                collection_id,
+                object_type_id,
+                title,
+                payload_json,
+                payload_schema_version,
             } => Self::CreateObject {
-                object_id, collection_id, object_type_id, title, payload_json, payload_schema_version,
+                object_id,
+                collection_id,
+                object_type_id,
+                title,
+                payload_json,
+                payload_schema_version,
             },
             MdbxWriteCommand::CreateEntry {
                 entry_id,
@@ -603,34 +613,37 @@ pub(crate) fn execute_native_write_operation_reported_with_storage(
         operation = operation.with_branch_id(branch);
     }
     let conn = vault.conn.lock().map_err(|error| {
-        let mut failure = super::operation_outcome::NativeWriteFailure::from(MdbxFfiError::from(error));
+        let mut failure =
+            super::operation_outcome::NativeWriteFailure::from(MdbxFfiError::from(error));
         failure.not_applied = false;
         failure
     })?;
     let ctx = CommitContext::new(vault.device_id.clone());
-    let execution = ctx.run_operation_reported(&conn, operation, |scoped| {
-        if let Some(guard) = &guard {
-            guard.check(&conn)?;
-        }
-        if let Some(prepared) = &prepared {
-            prepared.apply(&conn, scoped)?;
-        }
-        if !attachment_commands.is_empty() {
-            super::attachment_facade::execute_attachment_batch_commands_with_storage(
-                &conn,
-                scoped,
-                attachment_commands,
-                chunk_size,
-                &attachment_ids,
-                external_content,
-            )?;
-        }
-        Ok(())
-    }).map_err(|error| {
-        let mut failure = super::operation_outcome::NativeWriteFailure::from(error.error);
-        failure.not_applied = error.not_applied;
-        failure
-    })?;
+    let execution = ctx
+        .run_operation_reported(&conn, operation, |scoped| {
+            if let Some(guard) = &guard {
+                guard.check(&conn)?;
+            }
+            if let Some(prepared) = &prepared {
+                prepared.apply(&conn, scoped)?;
+            }
+            if !attachment_commands.is_empty() {
+                super::attachment_facade::execute_attachment_batch_commands_with_storage(
+                    &conn,
+                    scoped,
+                    attachment_commands,
+                    chunk_size,
+                    &attachment_ids,
+                    external_content,
+                )?;
+            }
+            Ok(())
+        })
+        .map_err(|error| {
+            let mut failure = super::operation_outcome::NativeWriteFailure::from(error.error);
+            failure.not_applied = error.not_applied;
+            failure
+        })?;
     let (commit_id, already_committed) = match execution {
         OperationExecution::Applied { commit_id, .. } => (commit_id, false),
         OperationExecution::AlreadyCommitted { commit_id } => (commit_id, true),
@@ -689,6 +702,19 @@ pub(crate) fn write_operation_result(
 
 #[uniffi::export]
 impl MdbxVault {
+    /// Reuse the group UUID for all parts of one operation and the part number on retry.
+    pub fn execute_grouped_write_operation(
+        &self,
+        group_id: String,
+        part: u32,
+        operation_kind: String,
+        commands: Vec<MdbxWriteCommand>,
+    ) -> Result<MdbxWriteOperationResult, MdbxFfiError> {
+        let operation_id =
+            mdbx_storage::repo::history_group::grouped_operation_id(&group_id, part)?;
+        self.execute_write_operation(operation_id, operation_kind, commands)
+    }
+
     pub fn execute_write_operation(
         &self,
         operation_id: String,
