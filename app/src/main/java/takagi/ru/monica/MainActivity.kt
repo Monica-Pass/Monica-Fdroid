@@ -4413,6 +4413,7 @@ fun MonicaContent(
                     // 目前保持空实现
                 },
                 onNavigateToAccount = { vaultId -> navController.navigate("bitwarden/account/$vaultId") },
+                onNavigateToItem = { route -> navController.navigate(route) { launchSingleTop = true } },
                 onNavigateToSyncQueue = {
                     navController.navigate(Screen.SyncQueue.route)
                 }
@@ -4446,7 +4447,8 @@ fun MonicaContent(
         ) {
             val queueViewModel: takagi.ru.monica.bitwarden.viewmodel.BitwardenViewModel =
                 androidx.lifecycle.viewmodel.compose.viewModel()
-            takagi.ru.monica.bitwarden.ui.BitwardenSyncQueueScreen(queueViewModel) {
+            takagi.ru.monica.bitwarden.ui.BitwardenSyncQueueScreen(queueViewModel,
+                onNavigateToItem = { route -> navController.navigate(route) { launchSingleTop = true } }) {
                 navController.popBackStack()
             }
             }
