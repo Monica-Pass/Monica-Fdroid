@@ -1,13 +1,3 @@
-# Monica for Android (F-Droid) · 未发布 / Unreleased
-
-## 中文
-
-- 修复部分新注册的 Bitwarden 账号登录时提示「未能完成账号操作」的问题。若服务器要求更高的客户端版本，Monica 会提示更新后重试。
-
-## English
-
-- Fixed a sign-in failure affecting some newly created Bitwarden accounts. If the server requires a newer client, Monica now prompts you to update and try again.
-
 # Monica for Android (F-Droid) 1.0.335 · Ononoki Yotsugi
 
 发布日期 / Released: 2026-12-17
@@ -23,6 +13,7 @@
 
 ### Bitwarden 同步与冲突处理
 
+- 修复部分新注册的 Bitwarden 账号登录时提示「未能完成账号操作」的问题。若服务器要求更高的客户端版本，Monica 会提示更新后重试。
 - 在「**同步队列**」或「**同步问题**」中逐项比较冲突，可保留本机版本、使用服务器版本或稍后处理。点按问题卡片或比较页标题可打开对应项目，也可直接编辑。比较记录无法读取时，可在原处重新同步。
 - 修复个人库中选择版本后仍反复冲突、同一项目删除一条凭据后仍报冲突的问题。比较时会识别自定义图标，队列只列出仍需处理的冲突。同步结果分别统计冲突、失败和已完成的更新。
 - 支持登录和同步新版 Bitwarden 账号。Monica 用 ML-DSA-44 验证账号安全状态和公钥，为个人库每个新条目分配独立的 XAES-256-GCM 密钥。美区和欧区官方服务新注册账号使用 Argon2id，已有账号保留原设置。
@@ -118,6 +109,7 @@ F-Droid 版由 F-Droid 构建、签名和上架，实际可更新时间以 F-Dro
 
 ### Bitwarden sync and conflict resolution
 
+- Fixed a sign-in failure affecting some newly created Bitwarden accounts. If the server requires a newer client, Monica now prompts you to update and try again.
 - Compare conflicts in the **sync queue** or **sync issues**. Keep the local version, use the server version, or decide later. Tap the issue card or comparison title to open the matching item, or choose **Edit**. If the comparison cannot be read, you can sync again from the same screen.
 - Fixed recurring conflicts after choosing a version in a personal vault or deleting one credential from a multi-credential item. Comparisons now recognize custom icons. The queue shows only conflicts that still need a decision. Sync results count conflicts, failures and completed updates separately.
 - Sign in and sync with Bitwarden v2 accounts. Monica verifies account security status and public keys with ML-DSA-44 and assigns each new personal item its own XAES-256-GCM key. New US and EU cloud accounts use Argon2id. Existing accounts keep their settings.
