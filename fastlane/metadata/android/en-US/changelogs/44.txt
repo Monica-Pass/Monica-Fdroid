@@ -1,3 +1,4 @@
 WebDAV retries include recovered passkeys and ask for confirmation on new failures.
 In Settings → Dock & FAB, preview the bottom bar, drag to reorder pages, and choose two shortcuts per page. You can also add Passkeys directly to the Dock.
 On pages with a search bar, add the Search shortcut. Tap the magnifying glass to open search at the top, then tap the X to clear your query and close the bar.
+Faster MDBX saves and multi-login details. Imports check access and handle legacy UUIDs.
