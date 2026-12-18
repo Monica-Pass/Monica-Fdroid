@@ -1,4 +1,5 @@
+Unlock Monica after updating to encrypt local Bitwarden and Vaultwarden keys and tokens with AES-GCM.
 WebDAV retries include recovered passkeys and ask for confirmation on new failures.
-In Settings → Dock & FAB, preview the bottom bar, drag to reorder pages, and choose two shortcuts per page. You can also add Passkeys directly to the Dock.
+In Dock & FAB, preview the bar, reorder pages, choose two shortcuts per page and add Passkeys to the Dock.
 Add a Search shortcut to open the search bar. Tap the X to clear and close it.
 MDBX saves and imports are faster. The selected login appears first. Imports check access and handle legacy UUIDs.
