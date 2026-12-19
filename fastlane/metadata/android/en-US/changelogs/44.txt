@@ -1,5 +1,6 @@
-Unlock Monica after updating to encrypt local Bitwarden and Vaultwarden keys and tokens with AES-GCM.
-WebDAV retries include recovered passkeys and ask for confirmation on new failures.
-Dock & FAB has a lighter dark theme. Preview and reorder tabs, add Passkeys and set two shortcuts per page.
-Search slides to the right above the keyboard. Tap to open, then X to clear and close.
-MDBX saves and import retries are faster. See the selected login first. Imports check access and handle legacy UUIDs.
+Unlock after updating for AES-GCM protection of local Bitwarden/Vaultwarden keys and tokens.
+WebDAV retries include recovered passkeys. Confirm any new failures.
+Dock & FAB has a lighter dark theme. Preview/reorder tabs, add Passkeys and set two shortcuts per page.
+Search slides right above the keyboard. X clears and closes it.
+Android 17 controls sit below keys on a matching background.
+Faster MDBX saves and import retries. Selected login first. Imports check access and handle legacy UUIDs.
