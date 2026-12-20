@@ -623,18 +623,23 @@ object BackupRestoreApplier {
                 secureItemFailed++
                 val detail = "${exportItem.title} (${exportItem.itemType}): ${e.message}"
                 failedSecureItemDetails.add(detail)
-                android.util.Log.e(logTag, "Failed to import secure item: ${e.message}")
+                android.util.Log.e(logTag, "Failed to import secure item: ${e.javaClass.simpleName}")
             }
         }
 
         // Publish only the successfully mapped NOTE into the newly inserted password. Until
         // this point cancellation or a failed note write leaves an independent, unbound row.
         ordinaryBoundPasswords.forEach { (id, source) ->
+            val noteId = secureItemIdMap[requireNotNull(source.boundNoteId)]
+            if (noteId == null) {
+                currentCoroutineContext().ensureActive()
+                val reason = "Bound note was not restored; the new password remains unbound"
+                check(!restoreResult.overwriteLocal) { reason }
+                passwordFailed++
+                failedPasswordDetails.add("${source.title} (${source.username}): $reason")
+                return@forEach
+            }
             try {
-                val sourceNoteId = requireNotNull(source.boundNoteId)
-                val noteId = requireNotNull(secureItemIdMap[sourceNoteId]) {
-                    "Bound note was not restored; the new password remains unbound"
-                }
                 database.withTransaction {
                     val importingContext = currentCoroutineContext()
                     importingContext.ensureActive()
@@ -675,7 +680,7 @@ object BackupRestoreApplier {
                 if (error is CancellationException || restoreResult.overwriteLocal) throw error
                 passwordFailed++
                 failedPasswordDetails.add("${source.title} (${source.username}): ${error.message}")
-                android.util.Log.w(logTag, "Failed to restore password note binding: ${error.message}")
+                android.util.Log.w(logTag, "Failed to restore password note binding: ${error.javaClass.simpleName}")
             }
         }
 

@@ -1,6 +1,7 @@
 Unlock to migrate Bitwarden/Vaultwarden keys and tokens to AES-GCM.
 WebDAV retries recovered passkeys and flags new failures.
-Dock & FAB: lighter dark editor, reorder tabs, add Passkeys or two shortcuts per page. Search slides right. X clears and closes.
-Android 17 controls match the keyboard and sit below it.
-Faster MDBX saves, groups and retries. Import checks access and handles old UUIDs.
-Updated Bitwarden login and sync, passkey selection and themed editor sheets with screenshot controls.
+Dock & FAB: brighter dark mode, tab reorder, Passkeys and dual shortcuts. Search slides right. X clears it.
+Android 17 controls sit below and match the keyboard.
+Faster MDBX saves and retries. Import checks access and old UUIDs.
+Updated Bitwarden, passkey selection and themed, capture-aware sheets.
+Fixed synced OTP backups, missing images and note duplicates.

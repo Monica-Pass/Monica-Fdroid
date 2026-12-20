@@ -18,6 +18,11 @@
 
 - 重试时会重新检查通行密钥，已恢复可读的密钥会一并备份。新出现的失败项需要再次确认。
 
+### 局域网同步与备份恢复
+
+- 修复部分 Steam 和其他验证器同步到新设备后无法再次备份的问题。接收前会检查旧同步包中的设备专属密文，遇到无法读取的字段时保留原记录。已同步到本机且无法解密的旧记录仍需从可读取的原设备或有效备份恢复。
+- 补齐验证器自定义图标和回收站图片的备份。缺少所需文件时，WebDAV 会在上传前停止。修复已归档密码的时间识别，并减少重复恢复和回同步产生的重复笔记与文件夹。
+
 ### 编辑与同步界面
 
 - Bitwarden 登录页将服务器和账号信息分组显示，注册和密码提示可在底部面板完成。同步问题可以展开查看，冲突详情分别显示本地和云端版本。
@@ -58,6 +63,11 @@
 ### WebDAV backups
 
 - WebDAV rechecks passkeys on retry. Recovered keys are included, and new failures require confirmation.
+
+### Nearby sync and backup restore
+
+- Fixed a problem that prevented some Steam and other authenticator entries from being backed up after sync. Monica checks older transfers for device-specific encrypted fields before merging and preserves unreadable records. Previously synced records that cannot be decrypted still require a readable source device or a valid backup.
+- Backups now include uploaded authenticator icons and images in the trash. WebDAV stops before upload if required files are missing. Fixed timestamp handling for archived passwords and reduced duplicate notes and folders after repeated restores and syncs.
 
 ### Editing and sync
 
