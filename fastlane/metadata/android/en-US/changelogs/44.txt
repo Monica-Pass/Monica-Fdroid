@@ -1,6 +1,6 @@
-Unlock after updating for AES-GCM protection of local Bitwarden/Vaultwarden keys and tokens.
-WebDAV retries include recovered passkeys. Confirm any new failures.
-Dock & FAB has a lighter dark theme. Preview/reorder tabs, add Passkeys and set two shortcuts per page.
-Search slides right above the keyboard. X clears and closes it.
-Android 17 controls sit below keys on a matching background.
-Faster MDBX saves, group views and import retries. Imports check access and handle legacy UUIDs.
+Unlock to migrate Bitwarden/Vaultwarden keys and tokens to AES-GCM.
+WebDAV retries recovered passkeys and flags new failures.
+Dock & FAB: lighter dark editor, reorder tabs, add Passkeys or two shortcuts per page. Search slides right. X clears and closes.
+Android 17 controls match the keyboard and sit below it.
+Faster MDBX saves, groups and retries. Import checks access and handles old UUIDs.
+Updated Bitwarden login and sync, passkey selection and themed editor sheets with screenshot controls.
