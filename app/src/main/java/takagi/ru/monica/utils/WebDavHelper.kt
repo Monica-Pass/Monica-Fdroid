@@ -1,5 +1,6 @@
 package takagi.ru.monica.utils
 
+import takagi.ru.monica.security.ServerTransport
 import androidx.room.withTransaction
 import takagi.ru.monica.data.isBitwardenLinkedCategory
 import takagi.ru.monica.data.isMonicaLocalCategory
@@ -733,23 +734,14 @@ class WebDavHelper(
         private const val KEY_BACKUP_SUBFOLDER_NAME = "backup_subfolder_name"
         private const val STEAM_MAFILE_BACKUP_DIR = "steam/mafiles"
         private const val STEAM_MAFILE_BACKUP_TYPE = "Steam maFile"
-        private const val KEY_ALLOW_INSECURE_HTTP = "allow_insecure_http"
 
-        /**
-         * F-Droid 加固：明文 HTTP 连接的全局开关（默认关闭）。
-         * 由 [takagi.ru.monica.webdav.WebDavGateway] 的守卫拦截器在每次请求前读取。
-         */
-        fun isInsecureHttpAllowed(context: Context): Boolean {
-            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getBoolean(KEY_ALLOW_INSECURE_HTTP, false)
-        }
+        internal fun savedServerAddress(context: Context): String? =
+            SecurityManager(context).getProtectedString(SECURE_KEY_SERVER_URL)?.takeIf { it.isNotBlank() }
+                ?: context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_SERVER_URL, null)
 
-        fun setInsecureHttpAllowed(context: Context, allowed: Boolean) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_ALLOW_INSECURE_HTTP, allowed)
-                .apply()
-        }
+        fun isInsecureHttpAllowed(context: Context) = ServerTransport.httpAllowed(context)
+        fun setInsecureHttpAllowed(context: Context, allowed: Boolean) = ServerTransport.setHttp(context, allowed)
+
     }
     
     // 
@@ -1755,7 +1747,8 @@ class WebDavHelper(
                         )
                         lastClassified = classified
                         // 终止条件：被速率限制、鉴权失败、方法不被支持时立即 fail-fast
-                        if (classified.kind == takagi.ru.monica.webdav.WebDavErrorKind.RateLimited ||
+                        if (classified.kind == takagi.ru.monica.webdav.WebDavErrorKind.CertificateUntrusted ||
+                            classified.kind == takagi.ru.monica.webdav.WebDavErrorKind.RateLimited ||
                             classified.kind == takagi.ru.monica.webdav.WebDavErrorKind.AuthFailed ||
                             classified.kind == takagi.ru.monica.webdav.WebDavErrorKind.MethodNotAllowed
                         ) {

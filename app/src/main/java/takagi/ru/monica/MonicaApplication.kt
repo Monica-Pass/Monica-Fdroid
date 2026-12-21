@@ -89,7 +89,6 @@ class MonicaApplication : Application() {
         MdbxDiagLogger.initialize(this)
         WebDavBackoffState.attachPersistence(this)
         WebDavCertificateTrustStore.attach(this)
-        // F-Droid cleartext protection reads the current opt-in setting for every request.
         WebDavGateway.attach(this)
 
         startMdbxAutoSyncRecovery()
@@ -107,6 +106,7 @@ class MonicaApplication : Application() {
             delay(POST_LAUNCH_DELAY_MS)
             MainThreadStallMonitor.start()
             takagi.ru.monica.security.SecureStorageStartup.awaitReadyForMaintenance(this@MonicaApplication)
+            takagi.ru.monica.security.ServerTransport.migrate(this@MonicaApplication)
             scheduleKeePassRemoteUploadRecovery()
             syncLauncherEntryPointsWithSettings()
             startChangeTriggeredBackupObserver()

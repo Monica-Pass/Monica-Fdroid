@@ -1,17 +1,16 @@
 package takagi.ru.monica.webdav
 
+import takagi.ru.monica.security.ServerCertificateGuard
+import takagi.ru.monica.security.ServerTransport
 import android.content.Context
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import takagi.ru.monica.utils.WebDavHelper
-import java.io.IOException
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.X509TrustManager
 import java.util.concurrent.TimeUnit
-import javax.net.ssl.HttpsURLConnection
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * WebDAV 客户端工厂。
@@ -23,18 +22,13 @@ import javax.net.ssl.HttpsURLConnection
  */
 object WebDavGateway {
 
+    fun attach(context: Context) = ServerTransport.attach(context)
+
+    private val verifier by lazy { OkHttpClient().hostnameVerifier }
     private const val CONNECT_TIMEOUT_SECONDS: Long = 10L
     private const val READ_TIMEOUT_SECONDS: Long = 12L
     private const val WRITE_TIMEOUT_SECONDS: Long = 12L
     private const val CALL_TIMEOUT_SECONDS: Long = 15L
-
-    @Volatile
-    private var appContext: Context? = null
-
-    /** 由 [takagi.ru.monica.MonicaApplication.onCreate] 注入，用于读取用户明文连接偏好。 */
-    fun attach(context: Context) {
-        appContext = context.applicationContext
-    }
 
     /**
      * 构造一个已配置好 OkHttp 拦截器链的 sardine 客户端。
@@ -52,45 +46,46 @@ object WebDavGateway {
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .addInterceptor(cleartextGuardInterceptor())
             .addInterceptor(PreemptiveBasicAuthInterceptor(credentials))
             .addInterceptor(RateLimitInterceptor())
             .addInterceptor(UserAgentInterceptor())
-        val host = serverUrl?.let(WebDavUrlBuilder::authorityOf)?.takeIf { it.isNotBlank() }
-        if (host != null) {
-            val trustManager = webDavTrustManager(host)
+        return secureBuilder(builder, serverUrl).build()
+    }
+
+    /** KeePass retains its challenge-based authentication and conditional write headers. */
+    internal fun secureBuilder(builder: OkHttpClient.Builder, serverUrl: String?): OkHttpClient.Builder {
+        val origin = serverUrl?.let(WebDavUrlBuilder::normalizeServer)?.toHttpUrlOrNull()
+        val guard = ServerCertificateGuard(bitwarden = false)
+        builder.followSslRedirects(false).addInterceptor { chain ->
+            ServerTransport.checkHttp(chain.request().url)
+            chain.proceed(chain.request())
+        }.addNetworkInterceptor { chain ->
+            val url = chain.request().url
+            if (origin != null && (origin.host != url.host || origin.port != url.port || origin.scheme != url.scheme)) {
+                throw java.io.IOException("WebDAV destination changed")
+            }
+            guard.intercept(chain)
+        }
+        if (origin?.isHttps == true) {
+            val authority = takagi.ru.monica.security.serverAuthority(origin.host, origin.port)
+            val trustManager = webDavTrustManager(authority, guard)
             val sslContext = SSLContext.getInstance("TLS").apply {
                 init(null, arrayOf(trustManager), SecureRandom())
             }
             builder.sslSocketFactory(sslContext.socketFactory, trustManager)
-            // Keep Android's normal hostname verification by default. If a self-hosted
-            // certificate is valid but issued for another name (for example fnOS),
-            // require the same explicit per-host fingerprint confirmation as the trust
-            // manager instead of silently disabling hostname verification globally.
             builder.hostnameVerifier { requestedHost, session ->
-                val verifier = HttpsURLConnection.getDefaultHostnameVerifier()
-                if (verifier.verify(requestedHost, session)) {
+                if (requestedHost != origin.host) return@hostnameVerifier false
+                if (verifier.verify(requestedHost, session)) return@hostnameVerifier true
+                val leaf = session.peerCertificates.firstOrNull() as? X509Certificate ?: return@hostnameVerifier false
+                try {
+                    guard.verify(authority, leaf)
                     true
-                } else {
-                    val certificate = session.peerCertificates
-                        .firstOrNull() as? X509Certificate
-                        ?: return@hostnameVerifier false
-                    val fingerprint = WebDavCertificateTrustStore.fingerprint(certificate)
-                    if (WebDavCertificateTrustStore.isTrusted(host, fingerprint)) {
-                        true
-                    } else {
-                        throw WebDavUntrustedCertificateException(
-                            host,
-                            fingerprint,
-                            javax.net.ssl.SSLPeerUnverifiedException(
-                                "Hostname $requestedHost is not verified by the certificate"
-                            )
-                        )
-                    }
+                } catch (error: java.security.cert.CertificateException) {
+                    throw javax.net.ssl.SSLPeerUnverifiedException("WebDAV hostname mismatch").apply { initCause(error) }
                 }
             }
         }
-        return builder.build()
+        return builder
     }
 
     fun buildClient(credentials: WebDavCredentials): OkHttpSardine =
@@ -102,27 +97,7 @@ object WebDavGateway {
     /** 从任意 URL 字符串中提取 host；若无法解析返回空串。 */
     fun hostOf(url: String): String = WebDavUrlBuilder.hostOf(url)
 
-    /**
-     * F-Droid 加固：默认拒绝一切明文 HTTP 请求，仅当用户在 WebDAV 设置中
-     * 显式开启"允许不安全 HTTP 连接"后放行（用于局域网自建服务器等场景）。
-     * Manifest 的 usesCleartextTraffic 保持 true 以支持该用户选择，
-     * 实际安全策略由此拦截器执行。
-     */
-    private fun cleartextGuardInterceptor(): Interceptor = Interceptor { chain ->
-        val request = chain.request()
-        if (request.url.scheme.equals("http", ignoreCase = true)) {
-            val allowed = appContext?.let { WebDavHelper.isInsecureHttpAllowed(it) } ?: false
-            if (!allowed) {
-                throw IOException(
-                    "Cleartext HTTP traffic to ${request.url.host} is blocked. " +
-                        "Use HTTPS, or explicitly enable insecure HTTP in the WebDAV settings."
-                )
-            }
-        }
-        chain.proceed(request)
-    }
-
-    private fun webDavTrustManager(host: String): X509TrustManager {
+    private fun webDavTrustManager(host: String, guard: ServerCertificateGuard): X509TrustManager {
         val defaults = javax.net.ssl.TrustManagerFactory.getInstance(
             javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm()
         ).apply { init(null as java.security.KeyStore?) }
@@ -137,10 +112,7 @@ object WebDavGateway {
                 } catch (error: java.security.cert.CertificateException) {
                     val certificate = chain.firstOrNull()
                         ?: throw error
-                    val fingerprint = WebDavCertificateTrustStore.fingerprint(certificate)
-                    if (!WebDavCertificateTrustStore.isTrusted(host, fingerprint)) {
-                        throw WebDavUntrustedCertificateException(host, fingerprint, error)
-                    }
+                    guard.verify(host, certificate)
                 }
             }
         }

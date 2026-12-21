@@ -79,9 +79,7 @@
         </intent>
     </queries>
 
-    <!-- F-Droid note: cleartext stays enabled only so users can reach plain-HTTP
-         self-hosted WebDAV (e.g. LAN NAS). WebDavGateway's cleartextGuardInterceptor
-         denies every http:// request unless the user explicitly opts in per app settings. -->
+    <!-- WebDAV and self-hosted Bitwarden enforce the developer HTTP preference in ServerTransport. -->
     <application
         android:name=".MonicaApplication"
         android:allowBackup="false"
