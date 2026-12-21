@@ -19,6 +19,7 @@
 
 ### WebDAV 备份
 
+- [#221](https://github.com/Monica-Pass/Monica/issues/221) · [PR #222](https://github.com/Monica-Pass/Monica/pull/222) 修复部分 Seafile 服务器为目录补斜杠时导致的 WebDAV 云备份连接失败。保留目录末尾的斜杠，在原 HTTPS 站点完成目录探测，鉴权失败时显示 HTTP 状态码。
 - 重试时会重新检查通行密钥，已恢复可读的密钥会一并备份。新出现的失败项需要再次确认。
 
 ### 局域网同步与备份恢复
@@ -77,6 +78,7 @@
 
 ### WebDAV backups
 
+- [#221](https://github.com/Monica-Pass/Monica/issues/221) · [PR #222](https://github.com/Monica-Pass/Monica/pull/222) Fixed WebDAV backup connection failures when a Seafile proxy redirects a directory to add a trailing slash. Directory requests preserve the slash and stay on the original HTTPS site. Authentication errors now show the HTTP status code.
 - WebDAV rechecks passkeys on retry. Recovered keys are included, and new failures require confirmation.
 
 ### Nearby sync and backup restore
