@@ -173,7 +173,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class MdbxManagerInitialPage {
     HOME,
@@ -254,14 +258,14 @@ fun MdbxManagerScreen(
     LaunchedEffect(Unit) {
         viewModel.pruneMissingLocalVaults()
     }
-    LaunchedEffect(databasesLoaded, databases) {
-        val databasePage = page as? MdbxManagerPage.DatabasePage
-        if (
-            databasesLoaded &&
-            databasePage != null &&
-            databases.none { it.id == databasePage.databaseId }
-        ) {
-            page = MdbxManagerPage.Hub
+    LaunchedEffect(databasesLoaded, databases, page) {
+        val databasePage = page as? MdbxManagerPage.DatabasePage ?: return@LaunchedEffect
+        if (!databasesLoaded || selectedDatabase != null) return@LaunchedEffect
+        // The loaded flag can reach Compose before the first list. Confirm removal
+        // before abandoning a history shortcut on that transient empty frame.
+        val registered = viewModel.findRegisteredDatabase(databasePage.databaseId)
+        if (registered == null || (registered.sourceTypeEnum == MdbxSourceType.REMOTE_ONEDRIVE && !ONEDRIVE_ENTRY_ENABLED)) {
+            if (page == databasePage) page = MdbxManagerPage.Hub
         }
     }
     LaunchedEffect(selectedDatabase?.id) {
@@ -369,9 +373,9 @@ fun MdbxManagerScreen(
                     viewModel.closeCommitDiff()
                     current
                 } else if (openedFromCommitHistoryShortcut) {
-                    viewModel.dismissDeltaDialog()
+                    // NavHost still draws this destination throughout the pop transition.
                     onNavigateBack()
-                    MdbxManagerPage.Hub
+                    current
                 } else {
                     viewModel.dismissDeltaDialog()
                     MdbxManagerPage.Detail(current.databaseId, current.source)
@@ -383,7 +387,18 @@ fun MdbxManagerScreen(
             is MdbxManagerPage.Maintenance -> MdbxManagerPage.Detail(current.databaseId, current.source)
         }
     }
-    BackHandler(onBack = goBack)
+    val exitsHistoryRoute = openedFromCommitHistoryShortcut && page is MdbxManagerPage.CommitHistory &&
+        deltaState?.selectedDiffCommitId == null
+    // Let NavHost own the system back gesture when no inner page needs popping.
+    BackHandler(enabled = !exitsHistoryRoute, onBack = goBack)
+    if (openedFromCommitHistoryShortcut) {
+        DisposableEffect(viewModel, initialDatabaseId) {
+            onDispose {
+                val history = viewModel.deltaDialogState.value as? MdbxViewModel.MdbxDeltaDialogState.Visible
+                if (history?.databaseId == initialDatabaseId) viewModel.dismissDeltaDialog()
+            }
+        }
+    }
 
     LaunchedEffect(operationState) {
         when (val state = operationState) {
@@ -2740,6 +2755,8 @@ private fun MdbxSyncOverview(
     val context = LocalContext.current
     val preferences = remember(context) { MdbxAutoSyncPreferences(context) }
     var automatic by remember(database.id) { mutableStateOf(preferences.isEnabled(database.id)) }
+    var savingPreference by remember(database.id) { mutableStateOf(false) }
+    val syncScope = rememberCoroutineScope()
     val status = database.lastSyncStatus
     val syncing = status == MdbxSyncStatus.SYNCING.name
     val syncProblem = status == MdbxSyncStatus.FAILED.name || status == MdbxSyncStatus.CONFLICT.name
@@ -2929,10 +2946,22 @@ private fun MdbxSyncOverview(
                 icon = Icons.Default.CloudSync,
                 supporting = strings.get(if (automatic) R.string.mdbx_auto_sync_enabled_hint else R.string.mdbx_auto_sync_manual_hint),
                 checked = automatic,
+                enabled = !savingPreference,
                 onCheckedChange = { enabled ->
-                    preferences.setEnabled(database.id, enabled)
-                    automatic = enabled
-                    if (enabled) MdbxAutoSyncWorker.enqueue(context, database.id, pull = true)
+                    savingPreference = true
+                    syncScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        val saved = withContext(NonCancellable + Dispatchers.IO) {
+                            val committed = preferences.setEnabled(database.id, enabled)
+                            if (committed && enabled) MdbxAutoSyncWorker.recover(context, database, visible = true)
+                            committed
+                        }
+                        savingPreference = false
+                        if (saved) {
+                            automatic = enabled
+                        } else {
+                            android.widget.Toast.makeText(context, R.string.save_failed, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 },
             )
         }
