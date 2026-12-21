@@ -28,6 +28,7 @@
 
 ### 编辑与同步界面
 
+- [#220](https://github.com/Monica-Pass/Monica/issues/220) 在 KDBX 密码库列表和详情显示原生标签，支持按标签搜索。新建通行密钥自动添加 Passkey 标签，可在自动填充设置中自定义或清空标题后缀。编辑已有通行密钥时保留原条目的标题和标签。
 - Bitwarden 登录页将服务器和账号信息分组显示，注册和密码提示可在底部面板完成。同步问题可以展开查看，冲突详情分别显示本地和云端版本。
 - 选择密码和绑定验证器时，可以按来源、数据库和分组筛选。添加内容可直接滚动查看全部选项。新建 KeePass 分组时，可在高级设置中填写自动输入序列。
 - 通行密钥进入和退出多选时，卡片保持原有高度。新面板跟随应用配色与全局截屏保护设置。
@@ -85,6 +86,7 @@
 
 ### Editing and sync
 
+- [#220](https://github.com/Monica-Pass/Monica/issues/220) KDBX vault lists and details now show native tags, and vault searches match tags. New passkeys receive the Passkey tag and a title suffix you can change or clear in Autofill settings. Editing a passkey preserves the original entry title and tags.
 - Bitwarden groups server and account fields on the sign-in screen. Register or request a password hint in a bottom sheet. Expand sync issues and compare local and cloud versions in separate sections.
 - Filter passwords and authenticators by source, database and group. Scroll through all Add content options. Set a default auto-type sequence under advanced options when creating a KeePass group.
 - Passkey cards keep their height when entering and leaving multi-select. The new sheets follow the app palette and screenshot protection setting.
