@@ -20,6 +20,7 @@
 ### WebDAV 备份
 
 - 修复部分 maFile 使用占位 SteamID 时不同账号被识别为同一账号的问题。导入前检查标识与令牌冲突，避免覆盖原账号或丢失会话。
+- [#223](https://github.com/Monica-Pass/Monica/issues/223) 修复 Android 自动填充在不同高校之间误推荐账号的问题。主域名匹配按公共后缀区分站点，同一学校的子域名仍可共享候选。
 - [#215](https://github.com/Monica-Pass/Monica/issues/215#issuecomment-7813324659) 在 Steam 账号详情的登录批准区点击刷新，可验证当前账号的登录状态。区分网络故障和登录过期，防止并发刷新覆盖新会话。库存刷新失败时标明旧数据，并显示 Steam 提供的物品磨损等级。
 - [#221](https://github.com/Monica-Pass/Monica/issues/221) · [PR #222](https://github.com/Monica-Pass/Monica/pull/222) 修复部分 Seafile 服务器为目录补斜杠时导致的 WebDAV 云备份连接失败。保留目录末尾的斜杠，在原 HTTPS 站点完成目录探测，鉴权失败时显示 HTTP 状态码。
 - 重试时会重新检查通行密钥，已恢复可读的密钥会一并备份。新出现的失败项需要再次确认。
@@ -81,6 +82,7 @@
 ### WebDAV backups
 
 - Fixed maFile imports that could treat different accounts as one when a placeholder SteamID was present. Import checks for conflicting identities and tokens before replacing an account or losing its session.
+- [#223](https://github.com/Monica-Pass/Monica/issues/223) Fixed Android autofill suggesting accounts from unrelated universities. Base-domain matching now uses the Public Suffix List while retaining suggestions across subdomains of the same institution.
 - [#215](https://github.com/Monica-Pass/Monica/issues/215#issuecomment-7813324659) Refresh Login Approvals in Steam account details to verify the current session. Network failures are distinguished from expired sessions, and concurrent refreshes cannot overwrite newer local credentials. Inventory now flags stale data after a failed refresh and displays exterior grades supplied by Steam.
 - [#221](https://github.com/Monica-Pass/Monica/issues/221) · [PR #222](https://github.com/Monica-Pass/Monica/pull/222) Fixed WebDAV backup connection failures when a Seafile proxy redirects a directory to add a trailing slash. Directory requests preserve the slash and stay on the original HTTPS site. Authentication errors now show the HTTP status code.
 - WebDAV rechecks passkeys on retry. Recovered keys are included, and new failures require confirmation.
