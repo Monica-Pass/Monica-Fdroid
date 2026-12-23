@@ -4,6 +4,10 @@
 
 ## 中文
 
+- 可在「受信任的浏览器与应用」中为第三方浏览器和应用分别授权使用软件通行密钥和 USB/NFC 物理密钥。创建和登录时显示调用应用与网站，确认后重新核对授权。已有授权仅沿用物理密钥权限。 [#225](https://github.com/Monica-Pass/Monica/pull/225)
+
+- 修复 Android 15 及以上版本中解锁和自动填充调用系统生物识别弹窗时，因设置需要系统权限的图标而可能闪退的问题。 [#226](https://github.com/Monica-Pass/Monica/pull/226)
+
 - 针对 [F-Droid 1.0.335 更新请求 !63233](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63233) 中的 Kotlin 编译栈溢出，将自动填充的表单解析与凭据匹配拆成两个协程方法，并为编译器增加线程栈空间。
 
 - 密码页菜单重新加入时间线（[#217](https://github.com/Monica-Pass/Monica/issues/217)）。可按列表、月历或周历查看记录，用名称、数据库、变更类型和日期时间筛选。新版开始加密记录本地登录备注的变更，可核对前后内容并单独恢复备注。
@@ -79,6 +83,10 @@
 - 从 Bitwarden CSV 等来源导入密码前，Monica 会检查当前设备能否读取目标库和文件夹中的密码，避免导入后只能看到列表、无法查看详情或自动填充。若已有条目受限，详情页会提示使用符合要求的设备，或将原始文件导入新建的 Sky 或 Multi 库。
 
 ## English
+
+- In Trusted browsers and apps, grant third-party browsers and apps separate access to software passkeys and USB/NFC security keys. Registration and sign-in show the calling app and website and recheck access after confirmation. Existing grants apply only to security keys. [#225](https://github.com/Monica-Pass/Monica/pull/225)
+
+- Fixed a crash on Android 15 and later when unlocking Monica or confirming autofill with biometrics. The prompt now uses the system-provided icon without requesting privileged branding. [#226](https://github.com/Monica-Pass/Monica/pull/226)
 
 - Split autofill form parsing and credential matching into separate coroutine methods and increased compiler thread stack space to address the Kotlin stack overflow in [F-Droid's 1.0.335 update !63233](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63233).
 
