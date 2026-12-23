@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
+import android.service.autofill.FillContext
 import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
 import android.service.autofill.SaveCallback
@@ -580,6 +581,52 @@ class MonicaAutofillServiceNg : AutofillService() {
                 }.joinToString(separator = ","),
             )
         )
+        val form = ResolvedFillForm(
+            fillContext = fillContext,
+            parsed = parsed,
+            packageName = packageName,
+            webDomain = webDomain,
+            fillableTargets = fillableTargets,
+            exclusions = exclusions,
+            legacyKey = legacyKey,
+            allowPackageMatch = allowPackageMatch,
+            allowExactPackageMatch = allowExactPackageMatch,
+            identityEnhancementEnabled = identityEnhancementEnabled,
+            isCompatMode = isCompatMode,
+            parseElapsed = parseElapsed,
+        )
+        return form.buildMatchedResponse(
+            request, cancellationSignal, requestId, requestReadEpoch, requestGeneration, onLiveFill,
+        )
+    }
+
+    // Keep parsing and matching in separate coroutine state machines. Combining
+    // them exhausted the Kotlin backend's stack during F-Droid release builds.
+    private class ResolvedFillForm(
+        val fillContext: FillContext,
+        val parsed: EnhancedAutofillStructureParserV2.ParsedStructure,
+        val packageName: String,
+        val webDomain: String?,
+        val fillableTargets: List<ParsedItem>,
+        val exclusions: AutofillFieldExclusions,
+        val legacyKey: String?,
+        val allowPackageMatch: Boolean,
+        val allowExactPackageMatch: Boolean,
+        val identityEnhancementEnabled: Boolean,
+        val isCompatMode: Boolean,
+        val parseElapsed: Long,
+    )
+
+    private suspend fun ResolvedFillForm.buildMatchedResponse(
+        request: FillRequest,
+        cancellationSignal: CancellationSignal,
+        requestId: Long,
+        requestReadEpoch: Long,
+        requestGeneration: Long,
+        onLiveFill: (LiveFillRequest) -> Unit,
+    ): FillResponse? {
+        val structure = fillContext.structure
+        val fieldSignatureKey = exclusions.signatureKey
         val effectiveScheme = parsed.webScheme?.takeIf { it.isNotBlank() } ?: "https"
         val requestUri = webDomain?.let { AutofillHostPolicy.origin(effectiveScheme, it) } ?: "androidapp://$packageName"
         // Reuse the package lookup already needed for matching; never load a drawable on the suggestion path.

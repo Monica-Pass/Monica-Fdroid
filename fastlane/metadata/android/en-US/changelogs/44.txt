@@ -1,7 +1,8 @@
+Fixed Kotlin stack overflow.
 Unlock to migrate Bitwarden/Vaultwarden keys and tokens to AES-GCM.
-WebDAV retries recovered passkeys and flags new failures.
-Dock & FAB: brighter dark mode, tab reorder, Passkeys and dual shortcuts. Search slides right. X clears it.
+WebDAV retries recovered passkeys, flags new failures.
+Dock & FAB: lighter dark UI, tab order, Passkeys, dual shortcuts. Search slides right. X clears it.
 Android 17 controls sit below and match the keyboard.
-Faster MDBX saves and retries. Import checks access and old UUIDs.
-Updated Bitwarden, passkey selection and themed, capture-aware sheets.
-Fixed synced OTP backups, missing images and note duplicates.
+Faster MDBX saves/retries. Import checks access and old UUIDs.
+New Bitwarden UI, passkey picker and capture-aware themed sheets.
+Fixed synced OTP backups, missing images and duplicate notes.
