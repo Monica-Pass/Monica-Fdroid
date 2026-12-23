@@ -1656,6 +1656,7 @@ fun MonicaContent(
                 onNavigateToExtensions = {
                     navController.navigate(Screen.Extensions.route)
                 },
+                onNavigateToTimeline = { navController.navigate(Screen.Timeline.route) },
                 onNavigateToCommonAccountTemplates = {
                     navController.navigate(Screen.CommonAccountTemplates.route)
                 },
@@ -3979,6 +3980,24 @@ fun MonicaContent(
                 }
             )
             }
+        }
+
+        composable(
+            route = Screen.Timeline.route,
+            enterTransition = { easyNotesScreenEnter() },
+            exitTransition = { easyNotesScreenExit() },
+            popEnterTransition = { easyNotesScreenEnter() },
+            popExitTransition = { easyNotesScreenExit() }
+        ) {
+            takagi.ru.monica.ui.timeline.TimelineRoute(
+                database, viewModel, bitwardenViewModel, localKeePassViewModel, mdbxViewModel,
+                onMdbxHistory = { id ->
+                    navController.navigate(Screen.MdbxManager.createRoute(
+                        databaseId = id, page = Screen.MdbxManager.PAGE_COMMIT_HISTORY
+                    ))
+                },
+                onBack = { navController.popBackStack() },
+            )
         }
 
         composable(
