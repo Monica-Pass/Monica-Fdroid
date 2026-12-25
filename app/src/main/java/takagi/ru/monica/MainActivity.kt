@@ -2066,7 +2066,6 @@ fun MonicaContent(
             AddEditRouteContent {
             val totpId = backStackEntry.arguments?.getString("totpId")?.toLongOrNull() ?: 0L
             val currentTotpFilter by totpViewModel.categoryFilter.collectAsState()
-            val displayTotpItems by totpViewModel.allTotpItems.collectAsState()
             val pendingStorageDefaults = rememberInitialAddStorage(backStackEntry, totpId) {
                 if (totpId != 0L) {
                     navController.previousBackStackEntry?.savedStateHandle?.clearPendingAddStorageDefaults()
@@ -2097,14 +2096,24 @@ fun MonicaContent(
             val externalQrResult = externalTotpImport?.uri?.takeIf { qrResult == null }
             val pendingTotpImportResult = qrResult ?: externalQrResult
 
-            LaunchedEffect(totpId, displayTotpItems) {
+            LaunchedEffect(totpId) {
                 val item = when {
                     totpId > 0 -> totpViewModel.loadTotpForEditor(totpId) ?: run {
                         navController.popBackStack()
                         return@LaunchedEffect
                     }
-                    totpId < 0 -> displayTotpItems.firstOrNull { it.id == totpId }
+                    totpId < 0 -> totpViewModel.getTotpItemById(totpId)
                     else -> null
+                }
+                if (totpId < 0 && item == null) {
+                    navController.popBackStack()
+                    return@LaunchedEffect
+                }
+                if (totpId < 0 && item?.bitwardenVaultId != null) {
+                    navController.navigate(Screen.AddEditPassword.createRoute(-totpId)) {
+                        popUpTo(backStackEntry.destination.id) { inclusive = true }
+                    }
+                    return@LaunchedEffect
                 }
                 if (item != null) {
                     initialTitle = item.title

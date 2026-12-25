@@ -5,6 +5,7 @@
 ## 中文
 
 - 新建或打开 KeePass、MDBX 数据库时，可选择复用全量备份的 WebDAV 服务器和登录凭据，数据库目录和主密码仍可单独设置。
+- 修复 Bitwarden 登录项保存两步验证码时可能多出本地副本、同步误报失败的问题。编辑绑定的验证码会打开所属登录项，网页端修改或清空验证码后，验证器列表会按同一保险库内的条目修订时间更新。
 
 - 移除「Dock 与 FAB」中长按排序时只覆盖部分卡片的白色高亮。
 
@@ -111,6 +112,7 @@
 ## English
 
 - When creating or opening a KeePass or MDBX database, you can reuse the WebDAV server and sign-in credentials from full backups. The database location and master password stay separate.
+- Fixed duplicate local authenticators and spurious sync failures when saving a Bitwarden login with a two-step verification code. Editing a bound code opens its login. After a web edit or removal, the authenticator list uses the latest synced revision of that item in the same vault.
 
 - Removed the partial white highlight when pressing and holding a Dock row to reorder it in Dock & FAB.
 
