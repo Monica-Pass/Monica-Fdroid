@@ -4,6 +4,9 @@
 
 ## 中文
 
+- 修复 MDBX 验证器在设备无权读取时仍写入、同步后编辑或删除闪退的问题。旧版遗留条目经核对后可移入回收站。
+- 在发起同步的页面显示 KDBX 冲突。远端只有版本号变化时核对内容并按新版本写回，双方都修改时保留冲突。WebDAV 新建文件时防止覆盖同名文件，上传 KDBX 工作副本前核对文件内容，避免服务器复用版本标记时覆盖他人的修改。取消本地固定五分钟封锁，按服务器和账号遵守明确的等待时间。
+
 - 密码页新增「按账号堆叠」。不同网站或应用的密码可按相同的邮箱或手机号堆叠，支持从用户名、邮箱和手机号字段匹配。手动堆叠和「不堆叠」优先。
 
 - 启用统一进度条时，验证器标准卡片会收起验证码下方多余的空隙。修复大字号下同时显示发行方和账号时，账号文字底部被裁切的问题。双列磁贴收紧底部留白，当前码和下一组码分行对齐，大字号下也能看到下一组码。设置预览同步显示所选布局。 [#227](https://github.com/Monica-Pass/Monica/pull/227)
@@ -95,6 +98,9 @@
 - 从 Bitwarden CSV 等来源导入密码前，Monica 会检查当前设备能否读取目标库和文件夹中的密码，避免导入后只能看到列表、无法查看详情或自动填充。若已有条目受限，详情页会提示使用符合要求的设备，或将原始文件导入新建的 Sky 或 Multi 库。
 
 ## English
+
+- Check MDBX read access before saving an authenticator. Editing or deleting an inaccessible authenticator no longer crashes the app. Verified entries left by an earlier save can be moved to trash.
+- Show KDBX conflicts where sync was requested. Check file contents before retrying a metadata-only version change and preserve conflicting edits. WebDAV creates use a no-overwrite condition. Check remote contents before uploading a KDBX working copy to detect edits even when the server reuses a version tag. Retry delays now follow server instructions per account and origin, removing the fixed five-minute lockout.
 
 - The password page can now stack passwords across sites and apps by matching email addresses or phone numbers in the username, email and phone fields. Manual stacks and Never stack take priority.
 

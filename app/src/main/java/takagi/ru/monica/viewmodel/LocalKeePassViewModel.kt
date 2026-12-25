@@ -99,6 +99,7 @@ import takagi.ru.monica.sync.SyncTaskRunner
 import takagi.ru.monica.sync.SyncTrigger
 import takagi.ru.monica.utils.AppLocaleStringResolver
 import takagi.ru.monica.utils.FileSourceEntry
+import takagi.ru.monica.utils.readStable
 import takagi.ru.monica.utils.GoogleDriveKeePassFileSource
 import takagi.ru.monica.utils.GoogleDriveKeePassSupport
 import takagi.ru.monica.utils.KeePassCodecSupport
@@ -2209,12 +2210,13 @@ class LocalKeePassViewModel(
     }
 
     fun syncRemoteDatabase(databaseId: Long, silent: Boolean = false) {
+        val reviewGeneration = if (silent) null else conflictResolution.generation
         val taskId = SyncDiagnostics.nextTaskId("kp-sync")
         val targetLog = "keepass:$databaseId"
         val triggerLog = if (silent) "REMOTE_SYNC_SILENT" else "REMOTE_SYNC_MANUAL"
         SyncDiagnostics.queued(taskId, targetLog, triggerLog, detail = "silent=$silent")
         viewModelScope.launch {
-            if (!silent && openRemoteConflictIfNeeded(databaseId)) {
+            if (!silent && openRemoteConflictIfNeeded(databaseId, reviewGeneration)) {
                 SyncDiagnostics.skipped(taskId, targetLog, triggerLog, "conflict_review")
                 return@launch
             }
@@ -2316,16 +2318,18 @@ class LocalKeePassViewModel(
                 }
             }
             if (!silent && (result is SyncTaskAwaitResult.Failed || result is SyncTaskAwaitResult.Blocked)) {
-                openRemoteConflictIfNeeded(databaseId)
+                openRemoteConflictIfNeeded(databaseId, reviewGeneration)
             }
         }
     }
 
-    private suspend fun openRemoteConflictIfNeeded(databaseId: Long): Boolean {
+    private suspend fun openRemoteConflictIfNeeded(databaseId: Long, reviewGeneration: Long?): Boolean {
         val database = dao.getDatabaseById(databaseId) ?: return false
         if (!database.isRemoteSource() || database.lastSyncStatus != KeePassSyncStatus.CONFLICT) return false
         _operationState.value = OperationState.Idle
-        conflictResolution.open(database.id, database.name)
+        if (reviewGeneration == conflictResolution.generation) {
+            conflictResolution.open(database.id, database.name)
+        }
         return true
     }
 
@@ -3442,8 +3446,8 @@ class LocalKeePassViewModel(
             val fileSource = OneDriveKeePassSupport.createFileSource(context, remoteSource)
             fileSource.testConnection().getOrThrow()
 
-            val remoteBytes = fileSource.read()
-            val remoteStat = runCatching { fileSource.stat() }.getOrDefault(takagi.ru.monica.utils.FileSourceStat())
+            val remoteStat = fileSource.stat()
+            val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
             if ((remoteSource.itemId.isNullOrBlank() || remoteSource.driveId.isNullOrBlank()) &&
                 (!remoteStat.remoteId.isNullOrBlank() || !remoteStat.driveId.isNullOrBlank())
             ) {
@@ -3629,8 +3633,8 @@ class LocalKeePassViewModel(
             val fileSource = GoogleDriveKeePassSupport.createFileSource(context, remoteSource)
             fileSource.testConnection().getOrThrow()
 
-            val remoteBytes = fileSource.read()
-            val remoteStat = runCatching { fileSource.stat() }.getOrDefault(takagi.ru.monica.utils.FileSourceStat())
+            val remoteStat = fileSource.stat()
+            val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
             val mirrorPaths = GoogleDriveKeePassSupport.buildLocalMirrorPaths(
                 sourceId = remoteSourceId,
                 remotePath = normalizedRemotePath,
@@ -3794,8 +3798,8 @@ class LocalKeePassViewModel(
             val fileSource = WebDavKeePassSupport.createFileSource(remoteSource, securityManager, strings = strings)
             fileSource.testConnection().getOrThrow()
 
-            val remoteBytes = fileSource.read()
-            val remoteStat = runCatching { fileSource.stat() }.getOrDefault(takagi.ru.monica.utils.FileSourceStat())
+            val remoteStat = fileSource.stat()
+            val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
             val mirrorPaths = WebDavKeePassSupport.buildLocalMirrorPaths(
                 sourceId = remoteSourceId,
                 remotePath = normalizedRemotePath,

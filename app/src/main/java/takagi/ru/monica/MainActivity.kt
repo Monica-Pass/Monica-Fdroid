@@ -1020,6 +1020,25 @@ fun MonicaContent(
     // Preserve the explicit developer bypass while revoking ordinary UI admission on lock.
     val isAuthenticated = viewModelAuthenticated && (developerBypassEnabled || mainSessionUnlocked)
     val lifecycleOwner = LocalLifecycleOwner.current
+    val conflicts = localKeePassViewModel.conflictResolution
+    if (isAuthenticated) {
+        DisposableEffect(conflicts, mainSessionLockGeneration, lifecycleOwner) {
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) conflicts.invalidate()
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+                conflicts.invalidate()
+            }
+        }
+        val review by conflicts.state.collectAsState()
+        review?.let { state ->
+            takagi.ru.monica.ui.screens.KeePassConflictResolutionSheet(
+                state, conflicts::dismiss, conflicts::refresh, conflicts::submit
+            )
+        }
+    }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(navController) {
         takagi.ru.monica.ui.screens.DatabaseManagerNavigation.requests.collect { key ->
@@ -2080,7 +2099,10 @@ fun MonicaContent(
 
             LaunchedEffect(totpId, displayTotpItems) {
                 val item = when {
-                    totpId > 0 -> totpViewModel.getTotpItemById(totpId)
+                    totpId > 0 -> totpViewModel.loadTotpForEditor(totpId) ?: run {
+                        navController.popBackStack()
+                        return@LaunchedEffect
+                    }
                     totpId < 0 -> displayTotpItems.firstOrNull { it.id == totpId }
                     else -> null
                 }
@@ -2215,6 +2237,7 @@ fun MonicaContent(
                     onSave = { title, notes, totpData, isFavorite, targets, onComplete ->
                         totpViewModel.saveTotpAcrossTargets(
                             expectedMdbxRef = initialMdbxRef,
+                            onFailure = totpViewModel::showEditorFailure,
                             id = if (totpId > 0) totpId else null,
                             title = title,
                             notes = notes,
