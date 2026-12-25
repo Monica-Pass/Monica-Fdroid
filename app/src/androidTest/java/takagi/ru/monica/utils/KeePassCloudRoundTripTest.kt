@@ -17,14 +17,16 @@ class KeePassCloudRoundTripTest {
     @Test fun webDavKdbxRoundTripRejectsStaleWriter() = runBlocking {
         val endpoint = requireNotNull(InstrumentationRegistry.getArguments().getString("mdbxWebDavUrl"))
         val path = "kdbx-roundtrip-${UUID.randomUUID()}.kdbx"
+        val restore = takagi.ru.monica.repository.Mdbx2RealWebDavInstrumentedTest()
+            .configureLoopbackHttpFixture(context, endpoint, UUID.randomUUID().toString())
         val source = WebDavKeePassFileSource(endpoint, "synthetic-fixture", "synthetic-fixture", path,
             AppLocaleStringResolver(context))
-        try { exercise(source) } finally {
-            com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine().delete("$endpoint/$path")
+        try { exercise(source, path) } finally {
+            try { com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine().delete("$endpoint/$path") } finally { restore() }
         }
     }
 
-    private suspend fun exercise(source: KeePassFileSource) {
+    private suspend fun exercise(source: WebDavKeePassFileSource, path: String) {
         val credentials = Credentials.from(EncryptedValue.fromString("synthetic-kdbx-password"))
         val created = KeePassDatabase.Ver3x.create("Root", Meta(name = "Cloud fixture"), credentials)
         val base = created.copy(header = created.header.copy(transformRounds = 100U))
@@ -41,12 +43,23 @@ class KeePassCloudRoundTripTest {
             return ByteArrayOutputStream().also { db.encode(it) }.toByteArray()
         }
         val original = payload("original")
-        source.write(original, null)
+        source.createFileInDirectory("", path, original)
         assertArrayEquals(original, source.read())
-        val oldVersion = requireNotNull(source.stat().versionToken)
+        val before = source.stat()
+        val oldVersion = requireNotNull(before.versionToken)
+        val baseHash = WebDavKeePassSupport.sha256Hex(original)
+        suspend fun upload(bytes: ByteArray) = source.writeWorkingCopy(
+            bytes, WebDavKeePassSupport.sha256Hex(bytes), baseHash, oldVersion, before.remoteId,
+            AppLocaleStringResolver(context)
+        )
         val edited = payload("edited")
-        source.write(edited, oldVersion)
-        assertTrue("Stale writer must be rejected", runCatching { source.write(payload("stale"), oldVersion) }.isFailure)
+        val receipt = upload(edited)
+        val stale = payload("stale")
+        val conflict = runCatching { upload(stale) }.exceptionOrNull()
+        assertTrue("Stale working copy must be rejected", conflict is takagi.ru.monica.keepass.KeePassSourceChangedException)
+        if (receipt.versionToken != oldVersion) {
+            assertTrue("Stale version must be rejected", runCatching { source.write(stale, oldVersion) }.isFailure)
+        }
         val downloaded = source.read()
         assertArrayEquals(edited, downloaded)
         val entry = KeePassDatabase.decode(downloaded.inputStream(), credentials).content.group.entries.single()

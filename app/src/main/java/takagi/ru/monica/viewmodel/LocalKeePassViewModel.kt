@@ -99,6 +99,7 @@ import takagi.ru.monica.sync.SyncTaskRunner
 import takagi.ru.monica.sync.SyncTrigger
 import takagi.ru.monica.utils.AppLocaleStringResolver
 import takagi.ru.monica.utils.FileSourceEntry
+import takagi.ru.monica.utils.readStable
 import takagi.ru.monica.utils.GoogleDriveKeePassFileSource
 import takagi.ru.monica.utils.GoogleDriveKeePassSupport
 import takagi.ru.monica.utils.KeePassCodecSupport
@@ -927,13 +928,9 @@ class LocalKeePassViewModel(
                 withContext(Dispatchers.IO) {
                     val database = dao.getDatabaseById(databaseId)
                         ?: throw IllegalArgumentException(strings.get(R.string.keepass_connection_status_missing))
-                    workspaceRepository.inspectDatabase(
-                        databaseId = databaseId,
-                        keyFileUriOverride = sourceUri,
-                    ).getOrElse { throw it }
-
-                    context.contentResolver.persistKeePassKeyFileReadPermission(sourceUri)
-                    val stored = keyFileStore.copyFromUri(sourceUri, sourceUri.lastPathSegment)
+                    val keyBytes = requireNotNull(readKeyFileBytes(sourceUri))
+                    kdbxService.inspectCredentialChange(database, passwordOverride = null, keyFileBytesOverride = keyBytes)
+                    val stored = keyFileStore.copyBytes(keyBytes, sourceUri.lastPathSegment)
                     dao.updateDatabase(
                         database.copy(
                             keyFileUri = sourceUri.toString(),
@@ -1136,10 +1133,10 @@ class LocalKeePassViewModel(
                         throw SecurityException(strings.get(R.string.keepass_operation_write_permission_missing))
                     }
                     val password = database.encryptedPassword?.let { securityManager.decryptData(it) } ?: ""
-                    workspaceRepository.inspectExternalDatabase(
+                    kdbxService.inspectExternalDatabase(
                         fileUri = uri,
                         password = password,
-                        keyFileUri = database.keyFileUri?.let(Uri::parse)
+                        keyFileBytes = keyFileStore.read(database)
                     ).getOrThrow()
                     dao.updateDatabase(
                         database.copy(
@@ -1180,7 +1177,7 @@ class LocalKeePassViewModel(
                 var verifyElapsedMs = 0L
                 withContext(Dispatchers.IO) {
                     val database = dao.getDatabaseById(databaseId) ?: throw Exception(strings.get(R.string.keepass_connection_status_missing))
-                    val passwordToUse = if (password.isNotBlank()) {
+                    val passwordToUse = if (password.isNotEmpty()) {
                         password
                     } else {
                         database.encryptedPassword?.let { securityManager.decryptData(it) } ?: ""
@@ -1191,19 +1188,13 @@ class LocalKeePassViewModel(
                     // optional Monica-private copy.  The private copy must never
                     // remain the preferred credential after the user selects a
                     // different key file.
-                    val selectedKeyFileFingerprint = keyFileUri?.let { uri ->
-                        context.contentResolver.readKeePassKeyFileBytes(
-                            uri = uri,
-                            unavailableMessage = context.getString(
-                                takagi.ru.monica.R.string.local_keepass_key_file_unavailable_error
-                            ),
-                        ).let(KeePassKeyFileStore::fingerprint)
-                    }
+                    val selectedKeyBytes = readKeyFileBytes(keyFileUri)
+                    val selectedKeyFileFingerprint = selectedKeyBytes?.let(KeePassKeyFileStore::fingerprint)
                     val verifyStart = SystemClock.elapsedRealtime()
                     val verified = kdbxService.inspectCredentialChange(
                         database = database,
                         passwordOverride = passwordToUse,
-                        keyFileUriOverride = keyFileUri
+                        keyFileBytesOverride = selectedKeyBytes
                     )
                     verifyElapsedMs = SystemClock.elapsedRealtime() - verifyStart
                     val diagnostics = verified.diagnostics
@@ -1465,12 +1456,12 @@ class LocalKeePassViewModel(
             try {
                 var createdDatabaseId: Long? = null
                 withContext(Dispatchers.IO) {
-                    val encryptedPassword = if (password.isNotBlank()) securityManager.encryptData(password) else null
+                    val encryptedPassword = if (password.isNotEmpty()) securityManager.encryptData(password) else null
                     
                     // 密钥文件只需要持久读取权限，部分提供器不会授予写权限。
                     val keyFileBytes = readKeyFileBytes(keyFileUri)
                     val storedKeyFile = keyFileUri?.takeIf { keepKeyFileCopy }?.let { uri ->
-                        keyFileStore.copyFromUri(uri, uri.lastPathSegment)
+                        keyFileStore.copyBytes(requireNotNull(keyFileBytes), uri.lastPathSegment)
                     }
                     
                     // 生成文件名
@@ -1646,17 +1637,18 @@ class LocalKeePassViewModel(
                         ?: throw Exception(strings.get(R.string.keepass_operation_file_unavailable))
 
                     val verifyStart = SystemClock.elapsedRealtime()
-                    val verifyResult = workspaceRepository.inspectExternalDatabase(
+                    val keyFileBytes = readKeyFileBytes(keyFileUri)
+                    val verifyResult = kdbxService.inspectExternalDatabase(
                         fileUri = uri,
                         password = password,
-                        keyFileUri = keyFileUri
+                        keyFileBytes = keyFileBytes
                     )
                     verifyElapsedMs = SystemClock.elapsedRealtime() - verifyStart
                     val diagnostics = verifyResult.getOrElse { throw it }
                     val entryCount = diagnostics.entryCount
                     val options = diagnostics.creationOptions
                     
-                    val encryptedPassword = if (password.isNotBlank()) securityManager.encryptData(password) else null
+                    val encryptedPassword = if (password.isNotEmpty()) securityManager.encryptData(password) else null
                     
                     // 获取持久化 URI 权限
                     runCatching {
@@ -1668,42 +1660,16 @@ class LocalKeePassViewModel(
                         Log.w(TAG, "Persistable READ/WRITE permission not granted for imported DB", error)
                     }
                     
-                    if (keyFileUri != null) {
-                        runCatching {
-                            context.contentResolver.takePersistableUriPermission(
-                                keyFileUri,
-                                Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            )
-                        }
-                        context.contentResolver.openInputStream(keyFileUri)?.close()
-                            ?: throw Exception(strings.get(R.string.local_keepass_key_file_access_unavailable))
-                    }
                     val uriPath = uri.toString()
                     val existing = dao.getAllDatabasesSync().firstOrNull { it.filePath == uriPath }
                     val storedKeyFile = keyFileUri?.takeIf { keepKeyFileCopy }?.let { selectedUri ->
-                        keyFileStore.copyFromUri(selectedUri, selectedUri.lastPathSegment)
+                        keyFileStore.copyBytes(requireNotNull(keyFileBytes), selectedUri.lastPathSegment)
                     }
                     if (existing != null) {
-                        val keyFileChanged = keyFileUri != null &&
-                            keyFileUri.toString() != existing.keyFileUri
-                        val updated = existing.copy(
+                        val updated = keyFileStore.rebindVerifiedKeyFile(
+                            existing, keyFileUri, keyFileBytes, storedKeyFile
+                        ).copy(
                             name = importedDatabaseName,
-                            keyFileUri = keyFileUri?.toString() ?: existing.keyFileUri,
-                            keyFileInternalPath = when {
-                                storedKeyFile != null -> storedKeyFile.relativePath
-                                keyFileChanged -> null
-                                else -> existing.keyFileInternalPath
-                            },
-                            keyFileName = when {
-                                storedKeyFile != null -> storedKeyFile.fileName
-                                keyFileChanged -> keyFileUri?.lastPathSegment?.substringAfterLast('/')
-                                else -> existing.keyFileName
-                            },
-                            keyFileFingerprint = when {
-                                storedKeyFile != null -> storedKeyFile.fingerprint
-                                keyFileChanged -> null
-                                else -> existing.keyFileFingerprint
-                            },
                             storageLocation = KeePassStorageLocation.EXTERNAL,
                             encryptedPassword = encryptedPassword,
                             description = description ?: existing.description,
@@ -1847,6 +1813,7 @@ class LocalKeePassViewModel(
                         username = username,
                         webDavPassword = webDavPassword,
                         remotePath = createdFile.path,
+                        expectedBytes = bytes,
                         databasePassword = databasePassword,
                         keyFileUri = keyFileUri,
                         description = description,
@@ -2209,12 +2176,13 @@ class LocalKeePassViewModel(
     }
 
     fun syncRemoteDatabase(databaseId: Long, silent: Boolean = false) {
+        val reviewGeneration = if (silent) null else conflictResolution.generation
         val taskId = SyncDiagnostics.nextTaskId("kp-sync")
         val targetLog = "keepass:$databaseId"
         val triggerLog = if (silent) "REMOTE_SYNC_SILENT" else "REMOTE_SYNC_MANUAL"
         SyncDiagnostics.queued(taskId, targetLog, triggerLog, detail = "silent=$silent")
         viewModelScope.launch {
-            if (!silent && openRemoteConflictIfNeeded(databaseId)) {
+            if (!silent && openRemoteConflictIfNeeded(databaseId, reviewGeneration)) {
                 SyncDiagnostics.skipped(taskId, targetLog, triggerLog, "conflict_review")
                 return@launch
             }
@@ -2316,16 +2284,18 @@ class LocalKeePassViewModel(
                 }
             }
             if (!silent && (result is SyncTaskAwaitResult.Failed || result is SyncTaskAwaitResult.Blocked)) {
-                openRemoteConflictIfNeeded(databaseId)
+                openRemoteConflictIfNeeded(databaseId, reviewGeneration)
             }
         }
     }
 
-    private suspend fun openRemoteConflictIfNeeded(databaseId: Long): Boolean {
+    private suspend fun openRemoteConflictIfNeeded(databaseId: Long, reviewGeneration: Long?): Boolean {
         val database = dao.getDatabaseById(databaseId) ?: return false
         if (!database.isRemoteSource() || database.lastSyncStatus != KeePassSyncStatus.CONFLICT) return false
         _operationState.value = OperationState.Idle
-        conflictResolution.open(database.id, database.name)
+        if (reviewGeneration == conflictResolution.generation) {
+            conflictResolution.open(database.id, database.name)
+        }
         return true
     }
 
@@ -3389,7 +3359,7 @@ class LocalKeePassViewModel(
         val remoteSourceDao = appDatabase.keepassRemoteSourceDao()
         val syncStateDao = appDatabase.keepassRemoteSyncStateDao()
 
-        readKeyFileBytes(keyFileUri)
+        val selectedKeyBytes = readKeyFileBytes(keyFileUri)
 
         val existingSource = remoteSourceDao
             .getAllSourcesSync()
@@ -3442,8 +3412,8 @@ class LocalKeePassViewModel(
             val fileSource = OneDriveKeePassSupport.createFileSource(context, remoteSource)
             fileSource.testConnection().getOrThrow()
 
-            val remoteBytes = fileSource.read()
-            val remoteStat = runCatching { fileSource.stat() }.getOrDefault(takagi.ru.monica.utils.FileSourceStat())
+            val remoteStat = fileSource.stat()
+            val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
             if ((remoteSource.itemId.isNullOrBlank() || remoteSource.driveId.isNullOrBlank()) &&
                 (!remoteStat.remoteId.isNullOrBlank() || !remoteStat.driveId.isNullOrBlank())
             ) {
@@ -3468,10 +3438,10 @@ class LocalKeePassViewModel(
             // Delay the private copy until duplicate/network checks have passed,
             // so failed attachment attempts do not leave needless secret files.
             val storedKeyFile = keyFileUri?.takeIf { keepKeyFileCopy }?.let { uri ->
-                keyFileStore.copyFromUri(uri, uri.lastPathSegment)
+                keyFileStore.copyBytes(requireNotNull(selectedKeyBytes), uri.lastPathSegment)
             }
 
-            val encryptedPassword = if (databasePassword.isNotBlank()) {
+            val encryptedPassword = if (databasePassword.isNotEmpty()) {
                 securityManager.encryptData(databasePassword)
             } else {
                 null
@@ -3500,11 +3470,8 @@ class LocalKeePassViewModel(
             val databaseId = dao.insertDatabase(localDatabase)
 
             try {
-                val diagnostics = workspaceRepository.inspectDatabase(
-                    databaseId = databaseId,
-                    passwordOverride = databasePassword,
-                    keyFileUriOverride = keyFileUri
-                ).getOrElse { throw it }
+                // Reopen using the persisted registration, including any encrypted key copy.
+                val diagnostics = workspaceRepository.inspectDatabase(databaseId).getOrThrow()
                 val now = System.currentTimeMillis()
                 dao.updateDatabase(
                     localDatabase.copy(
@@ -3629,8 +3596,8 @@ class LocalKeePassViewModel(
             val fileSource = GoogleDriveKeePassSupport.createFileSource(context, remoteSource)
             fileSource.testConnection().getOrThrow()
 
-            val remoteBytes = fileSource.read()
-            val remoteStat = runCatching { fileSource.stat() }.getOrDefault(takagi.ru.monica.utils.FileSourceStat())
+            val remoteStat = fileSource.stat()
+            val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
             val mirrorPaths = GoogleDriveKeePassSupport.buildLocalMirrorPaths(
                 sourceId = remoteSourceId,
                 remotePath = normalizedRemotePath,
@@ -3641,7 +3608,7 @@ class LocalKeePassViewModel(
             GoogleDriveKeePassSupport.writeRelativeFile(context, mirrorPaths.workingCopyPath, remoteBytes)
             GoogleDriveKeePassSupport.writeRelativeFile(context, mirrorPaths.cacheCopyPath, remoteBytes)
 
-            val encryptedPassword = if (databasePassword.isNotBlank()) {
+            val encryptedPassword = if (databasePassword.isNotEmpty()) {
                 securityManager.encryptData(databasePassword)
             } else {
                 null
@@ -3666,11 +3633,8 @@ class LocalKeePassViewModel(
             val databaseId = dao.insertDatabase(localDatabase)
 
             try {
-                val diagnostics = workspaceRepository.inspectDatabase(
-                    databaseId = databaseId,
-                    passwordOverride = databasePassword,
-                    keyFileUriOverride = keyFileUri
-                ).getOrElse { throw it }
+                // Reopen using the persisted registration, including any encrypted key copy.
+                val diagnostics = workspaceRepository.inspectDatabase(databaseId).getOrThrow()
                 val now = System.currentTimeMillis()
                 dao.updateDatabase(
                     localDatabase.copy(
@@ -3728,7 +3692,8 @@ class LocalKeePassViewModel(
         databasePassword: String,
         keyFileUri: Uri?,
         description: String?,
-        keepKeyFileCopy: Boolean
+        keepKeyFileCopy: Boolean,
+        expectedBytes: ByteArray? = null,
     ): WebDavAttachResult {
         val normalizedBaseUrl = serverUrl.trim().trimEnd('/')
         val normalizedRemotePath = WebDavKeePassFileSource.normalizeRemotePath(remotePath, strings = strings)
@@ -3739,7 +3704,7 @@ class LocalKeePassViewModel(
         val remoteSourceDao = appDatabase.keepassRemoteSourceDao()
         val syncStateDao = appDatabase.keepassRemoteSyncStateDao()
 
-        readKeyFileBytes(keyFileUri)
+        val selectedKeyBytes = readKeyFileBytes(keyFileUri)
 
         val existingSource = remoteSourceDao
             .getAllSourcesSync()
@@ -3794,8 +3759,8 @@ class LocalKeePassViewModel(
             val fileSource = WebDavKeePassSupport.createFileSource(remoteSource, securityManager, strings = strings)
             fileSource.testConnection().getOrThrow()
 
-            val remoteBytes = fileSource.read()
-            val remoteStat = runCatching { fileSource.stat() }.getOrDefault(takagi.ru.monica.utils.FileSourceStat())
+            val remoteStat = fileSource.stat()
+            val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings, expectedBytes)
             val mirrorPaths = WebDavKeePassSupport.buildLocalMirrorPaths(
                 sourceId = remoteSourceId,
                 remotePath = normalizedRemotePath,
@@ -3809,10 +3774,10 @@ class LocalKeePassViewModel(
             // Delay the private copy until duplicate/network checks have passed,
             // so failed attachment attempts do not leave needless secret files.
             val storedKeyFile = keyFileUri?.takeIf { keepKeyFileCopy }?.let { uri ->
-                keyFileStore.copyFromUri(uri, uri.lastPathSegment)
+                keyFileStore.copyBytes(requireNotNull(selectedKeyBytes), uri.lastPathSegment)
             }
 
-            val encryptedPassword = if (databasePassword.isNotBlank()) {
+            val encryptedPassword = if (databasePassword.isNotEmpty()) {
                 securityManager.encryptData(databasePassword)
             } else {
                 null
@@ -3841,11 +3806,8 @@ class LocalKeePassViewModel(
             val databaseId = dao.insertDatabase(localDatabase)
 
             try {
-                val diagnostics = workspaceRepository.inspectDatabase(
-                    databaseId = databaseId,
-                    passwordOverride = databasePassword,
-                    keyFileUriOverride = keyFileUri
-                ).getOrElse { throw it }
+                // Reopen using the persisted registration, including any encrypted key copy.
+                val diagnostics = workspaceRepository.inspectDatabase(databaseId).getOrThrow()
                 val now = System.currentTimeMillis()
                 dao.updateDatabase(
                     localDatabase.copy(

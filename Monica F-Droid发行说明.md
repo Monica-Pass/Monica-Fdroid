@@ -10,6 +10,13 @@
 
 - Steam 的确认、库存和市场页现在可从右上角菜单直接返回令牌页、添加账号。使用本地存储且已配对设备时，也可手动发起 Wi-Fi 同步。
 
+- 解锁 Monica 后，已接入的 KDBX 库可用保存的凭据重新打开。应用运行期间主动锁定的库仍需验证。重新接入同一路径时核对密钥文件内容，避免沿用旧副本。
+- 锁定 Monica 后，之前打开的 KDBX 编辑页和冲突处理页不能继续写入。解锁后重试有本地改动的失败上传，保留待处理的冲突。
+- 在 WebDAV 新建 KDBX 后核对读回的文件内容，防止误接入被其他设备替换的同名文件。
+- 修复 MDBX 验证器在设备无权读取时仍写入、同步后编辑或删除闪退的问题。旧版遗留条目经核对后可移入回收站。
+- 在发起同步的页面显示 KDBX 冲突。远端只有版本号变化时核对内容并按新版本写回，双方都修改时保留冲突。WebDAV 新建文件时防止覆盖同名文件，上传 KDBX 工作副本前核对文件内容，避免服务器复用版本标记时覆盖他人的修改。取消本地固定五分钟封锁，按服务器和账号遵守明确的等待时间。
+- WebDAV 返回 403 时提示服务器拒绝操作或目录权限不足，区分 HTTP 401 的凭据认证失败。
+
 - 密码页新增「按账号堆叠」。不同网站或应用的密码可按相同的邮箱或手机号堆叠，支持从用户名、邮箱和手机号字段匹配。手动堆叠和「不堆叠」优先。
 
 - 启用统一进度条时，验证器标准卡片会收起验证码下方多余的空隙。修复大字号下同时显示发行方和账号时，账号文字底部被裁切的问题。双列磁贴收紧底部留白，当前码和下一组码分行对齐，大字号下也能看到下一组码。设置预览同步显示所选布局。 [#227](https://github.com/Monica-Pass/Monica/pull/227)
@@ -108,6 +115,13 @@
 - Removed the partial white highlight when pressing and holding a Dock row to reorder it in Dock & FAB.
 
 - The Steam confirmations, inventory and market menus now let you return to codes and add an account. With local storage and a paired device, you can also start a manual Wi-Fi sync.
+
+- After you unlock Monica, registered KDBX databases reopen with saved credentials. A database you manually lock still requires verification during that app session. Reconnecting to the same path checks the key file contents before reusing a saved copy.
+- Locking Monica stops earlier KDBX editors and conflict reviews from writing changes. Unlocking retries failed uploads with local changes and leaves conflicts for review.
+- Verify newly created KDBX files on WebDAV before connecting them so a replacement at the same path cannot be registered by mistake.
+- Check MDBX read access before saving an authenticator. Editing or deleting an inaccessible authenticator no longer crashes the app. Verified entries left by an earlier save can be moved to trash.
+- Show KDBX conflicts where sync was requested. Check file contents before retrying a metadata-only version change and preserve conflicting edits. WebDAV creates use a no-overwrite condition. Check remote contents before uploading a KDBX working copy to detect edits even when the server reuses a version tag. Retry delays now follow server instructions per account and origin, removing the fixed five-minute lockout.
+- Treat WebDAV 403 as a rejected operation or insufficient resource permission, separate from HTTP 401 credential failures.
 
 - The password page can now stack passwords across sites and apps by matching email addresses or phone numbers in the username, email and phone fields. Manual stacks and Never stack take priority.
 
