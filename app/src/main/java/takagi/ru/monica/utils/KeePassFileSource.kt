@@ -52,11 +52,12 @@ internal val FileSourceStat.writeVersion: String?
 
 /** Bind downloaded bytes to the exact revision used for the next conditional write. */
 internal suspend fun KeePassFileSource.readStable(
-    before: FileSourceStat, expectedId: String?, strings: StringResolver
+    before: FileSourceStat, expectedId: String?, strings: StringResolver, expectedBytes: ByteArray? = null,
 ): ByteArray {
     val bytes = read()
     val after = stat()
     if (before.writeVersion == null || before.writeVersion != after.writeVersion ||
+        (expectedBytes != null && !bytes.contentEquals(expectedBytes)) ||
         before.remoteId != after.remoteId || before.driveId != after.driveId ||
         (!expectedId.isNullOrBlank() && before.remoteId != expectedId) ||
         before.isDirectory || after.isDirectory || listOf(before, after).any {
@@ -70,13 +71,14 @@ internal suspend fun KeePassFileSource.readStable(
 /** Only retry a rejected precondition if the contents still match our common ancestor. */
 internal suspend fun KeePassFileSource.writeWorkingCopy(
     bytes: ByteArray, workingHash: String, baseHash: String?, expectedVersion: String?,
-    expectedId: String?, strings: StringResolver
+    expectedId: String?, strings: StringResolver, beforeWrite: suspend () -> Unit = {},
 ): FileSourceWriteResult {
     // Some DAV servers derive even strong-looking tags from whole seconds and file size.
     // A cached tag alone cannot distinguish two same-sized edits within one second.
     val attemptedWrite = this !is WebDavKeePassFileSource && !expectedVersion.isNullOrBlank() && !baseHash.isNullOrBlank()
     if (attemptedWrite) {
         try {
+            beforeWrite()
             return write(bytes, expectedVersion)
         } catch (changed: KeePassSourceChangedException) {
             // A metadata-only change or a lost response can advance the version.
@@ -90,5 +92,6 @@ internal suspend fun KeePassFileSource.writeWorkingCopy(
     if (hash != baseHash || (attemptedWrite && current.writeVersion == expectedVersion)) {
         throw KeePassSourceChangedException(strings.get(R.string.cloud_message_remote_changed))
     }
+    beforeWrite()
     return write(bytes, requireNotNull(current.writeVersion))
 }
