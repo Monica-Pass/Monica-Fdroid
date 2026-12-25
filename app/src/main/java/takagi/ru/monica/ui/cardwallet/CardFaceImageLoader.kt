@@ -38,6 +38,11 @@ object CardFaceImageLoader {
         override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount / 1024
     }
 
+    private fun cacheKey(attachment: Attachment, dimension: Int) = "${attachment.id}:${attachment.updatedAt}:$dimension"
+
+    internal fun cached(attachment: Attachment, maxDimension: Int): Bitmap? =
+        cache.get(cacheKey(attachment, maxDimension))?.takeUnless(Bitmap::isRecycled)
+
     suspend fun load(
         context: Context,
         item: SecureItem,
@@ -45,7 +50,7 @@ object CardFaceImageLoader {
         maxDimension: Int
     ): Bitmap? = withContext(Dispatchers.IO) {
         val boundedDimension = maxDimension.coerceIn(160, 1600)
-        val cacheKey = "${attachment.id}:${attachment.updatedAt}:$boundedDimension"
+        val cacheKey = cacheKey(attachment, boundedDimension)
         cache.get(cacheKey)?.takeUnless(Bitmap::isRecycled)?.let { return@withContext it }
 
         decodeSlots.withPermit {
@@ -174,6 +179,8 @@ fun rememberCardFaceBitmap(
             null
         }
     }
-    loaded
+    loaded ?: if (attachment != null && maxDimension > 640 && LocalWalletDetailMotion.current != null) {
+        CardFaceImageLoader.cached(attachment, 640)
+    } else null
     }
 }
