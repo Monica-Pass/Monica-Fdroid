@@ -4,6 +4,7 @@
 
 ## 中文
 
+- 点击自定义的 Dock 小 FAB 或设置页预览中的小 FAB 时，会按应用的触觉反馈设置轻振。
 - 开启自动匹配时也可直接点选内置卡面。点选后会关闭自动匹配、立即更新预览并提供触觉反馈。连续切换卡面时只在保存时处理最终选中的图片，避免按钮闪烁和页面跳动。
 - 从订阅中选择卡面或图标时，即使图片仍在加载或订阅正在刷新，也可用左上角箭头或系统返回键取消请求并回到订阅列表。
 - 新建或打开 KeePass、MDBX 数据库时，可选择复用全量备份的 WebDAV 服务器和登录凭据，数据库目录和主密码仍可单独设置。
@@ -113,6 +114,7 @@
 
 ## English
 
+- Custom Dock FABs and their previews now follow the app’s haptic feedback settings when tapped.
 - Tapping a built-in card face turns off automatic matching, updates the preview immediately and gives haptic feedback. Only the final selection is encoded when you save, so switching designs no longer makes the controls flash or shift.
 - When choosing a card face or icon from a subscription, use the back arrow or system Back to cancel a pending download or refresh and return to the subscription list.
 - When creating or opening a KeePass or MDBX database, you can reuse the WebDAV server and sign-in credentials from full backups. The database location and master password stay separate.
