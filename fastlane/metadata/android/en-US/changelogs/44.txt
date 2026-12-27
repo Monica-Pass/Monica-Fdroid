@@ -1,3 +1,3 @@
-Damaged legacy backups stop before replacing local data. You can still merge readable records. Steam Guard verifies the encrypted token locally before activation. You can move it afterward.
-Password Timeline returns, with account stacks and tag filters. Wallet adds a layered view and fixes stalled artwork selection. MDBX saves, sync and imports are faster.
-Fixed pending Vaultwarden codes, Android 17 local network prompts and keyboard overlap, and a Kotlin compiler stack overflow.
+Damaged legacy backups stop before replacing local data. Merge can still recover readable data. Steam Guard verifies the encrypted token locally before activation. Move it afterward.
+Timeline returns with account stacks and tag filters. Smoother multi-select. Wallet adds layers and fixes artwork taps and scrolling on deselect. MDBX saves, sync and imports are faster.
+Fixed pending Vaultwarden codes, Android 17 local network prompts and keyboard overlap, and a Kotlin stack overflow.

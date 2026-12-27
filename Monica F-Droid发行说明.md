@@ -23,6 +23,7 @@
 ### 卡包、Steam 与验证器
 
 - **卡包新增层叠视图和六种卡面排版。** 层叠视图支持长按排序，快捷筛选会记住上次选择。可选内置图案或自选图片并调整样式。内置卡面可连续点选，手动点选会关闭自动匹配并立即更新预览。订阅图片加载时仍可返回。卡面编辑器的数值跟随当前语言格式。已有银行卡、证件和账单地址的卡面可单独保存。
+- 在密码、验证器和卡包等列表中，进入多选时，原按钮会像通行密钥页的箭头一样原地旋转成复选框。卡叠右上角的操作区会平滑展开和收起，反复取消多选后卡片仍留在原位。
 - 修复数字海报卡面在卡叠中被裁切，以及账单地址在本地库与 MDBX 之间移动失败的问题。移动时会核对目标记录及卡面附件。
 - **Steam Guard 激活前先加密保存并回读令牌。** 在线新建或迁入令牌只保存到本地库，以免目标库写入失败；完成后可手动移到其他库。激活结果不明确时，可在本地库找到「待确认激活」的令牌。导入 maFile 会检查账号和令牌冲突，避免占位 SteamID 导致账号被覆盖。
 - Steam 支持从令牌页或账号详情刷新登录状态，区分网络故障与登录过期。扫码和待批准登录共用核对界面，「记住此设备」默认关闭。确认请求支持预览、筛选和批量处理；库存可筛选可交易、可上架物品，并显示 Steam 提供的 CS2 磨损信息；市场分开显示买家支付和卖家实收。三个页面可切换账号、返回令牌页或添加账号。本地库配对后可手动发起 Wi-Fi 同步。 [#215](https://github.com/Monica-Pass/Monica/issues/215#issuecomment-7813324659) · [#224](https://github.com/Monica-Pass/Monica/issues/224)
@@ -65,6 +66,7 @@
 ### Wallet, Steam and authenticators
 
 - **Wallet adds a layered view and six card face layouts.** Long-press to reorder cards in the layered view. Wallet remembers your quick filter. Choose built-in artwork or a photo and adjust the style. You can tap through built-in designs without interruption. A manual choice turns off automatic matching and updates the preview immediately. You can leave the subscription picker while images load and save card face changes separately for existing bank cards, IDs and billing addresses. The card editor formats numbers in the current language.
+- Action icons in Passwords, Authenticator, Wallet and other lists rotate into checkboxes just as they do in Passkeys. Wallet stack controls expand and shrink smoothly, and cards stay in place when you leave multi-select.
 - Fixed clipped number poster artwork in card stacks and failed moves of billing addresses between the local vault and MDBX. Moves verify the destination record and card face attachment.
 - **Steam Guard saves and verifies the encrypted authenticator before activation.** Online enrollment and transfers save to the local vault to avoid write failures in other vaults. You can move the authenticator afterward. If activation is uncertain, look for **Pending activation** in the local vault. maFile import checks for account and token conflicts so a placeholder SteamID cannot overwrite another account.
 - Check Steam sign-in status from the authenticator or account details, with separate messages for network failures and expired sessions. QR and pending sign-ins share a review screen, with **Remember this device** off by default. Confirmations support previews, filters and batch actions. Inventory filters tradable and marketable items and shows CS2 wear when Steam provides it. Market lists show what buyers pay and sellers receive. All three pages can switch accounts, return to the authenticator or add an account. Paired devices can trigger manual Wi-Fi sync for the local vault. [#215](https://github.com/Monica-Pass/Monica/issues/215#issuecomment-7813324659) · [#224](https://github.com/Monica-Pass/Monica/issues/224)
