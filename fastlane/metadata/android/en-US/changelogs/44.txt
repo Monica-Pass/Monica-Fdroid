@@ -1,8 +1,3 @@
-Fixed Kotlin stack overflow.
-Unlock to migrate Bitwarden/Vaultwarden keys and tokens to AES-GCM.
-WebDAV retries recovered passkeys, flags new failures.
-Dock & FAB: lighter dark UI, tab order, Passkeys, dual shortcuts. Search slides right. X clears it.
-Android 17 controls sit below and match the keyboard.
-Faster MDBX saves/retries. Import checks access and old UUIDs.
-New Bitwarden UI, passkey picker and capture-aware themed sheets.
-Fixed synced OTP backups, missing images and duplicate notes.
+Damaged legacy backups stop before replacing local data. You can still merge readable records. Steam Guard verifies the encrypted token locally before activation. You can move it afterward.
+Password Timeline returns, with account stacks and tag filters. Wallet adds a layered view and fixes stalled artwork selection. MDBX saves, sync and imports are faster.
+Fixed pending Vaultwarden codes, Android 17 local network prompts and keyboard overlap, and a Kotlin compiler stack overflow.
