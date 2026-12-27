@@ -72,7 +72,11 @@ jobs:
           # Match metadata/takagi.ru.monica.fdroid.yml in fdroiddata.
           rm -f app/src/androidTest/assets/mdbx-cli-contract-v1.zip
           sed -i '/jvmToolchain/d' kotpass/build.gradle
-          sdkmanager 'ndk;26.1.10909125'
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          fi
+          "$sdkmanager" 'ndk;26.1.10909125'
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
