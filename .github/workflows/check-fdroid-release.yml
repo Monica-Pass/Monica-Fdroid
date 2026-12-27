@@ -4,17 +4,11 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    paths:
-      - app/build.gradle
-      - app/src/main/res/values/strings_version_codename.xml
-      - 'Monica F-Droid发行说明.md'
-      - fastlane/metadata/android/**/changelogs/*.txt
-      - scripts/check-fdroid-release.py
-      - scripts/test_fdroid_release.py
-      - .github/workflows/check-fdroid-release.yml
   pull_request:
     paths:
       - app/build.gradle
+      - gradle.properties
+      - app/src/main/java/takagi/ru/monica/autofill_ng/MonicaAutofillServiceNg.kt
       - app/src/main/res/values/strings_version_codename.xml
       - 'Monica F-Droid发行说明.md'
       - fastlane/metadata/android/**/changelogs/*.txt
@@ -24,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Proposed tag to check only (optional; example: v1.0.313)'
+        description: 'Leave blank to build a development snapshot, or check a proposed release tag'
         required: false
         type: string
 
@@ -37,8 +31,8 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -55,6 +49,43 @@ jobs:
       - name: Test release validation gates
         run: python3 scripts/test_fdroid_release.py
       - name: Check version, tag and F-Droid release notes
+        id: metadata
         env:
           EXPECTED_TAG: ${{ inputs.tag }}
         run: python3 scripts/check-fdroid-release.py
+      - name: Select commits for universal release compilation
+        id: build
+        env:
+          BEFORE: ${{ github.event.before }}
+          FINALIZED: ${{ steps.metadata.outputs.finalized }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != push || "$FINALIZED" == true ]] ||
+             ! git diff --quiet "$BEFORE" HEAD -- gradle.properties gradle/ '*.gradle' \
+                app/src/main/java/takagi/ru/monica/autofill_ng/MonicaAutofillServiceNg.kt \
+                .github/workflows/check-fdroid-release.yml scripts/check-fdroid-release.py; then
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare F-Droid toolchain and source
+        if: steps.build.outputs.required == 'true'
+        run: |
+          git sparse-checkout disable
+          # Match metadata/takagi.ru.monica.fdroid.yml in fdroiddata.
+          rm -f app/src/androidTest/assets/mdbx-cli-contract-v1.zip
+          sed -i '/jvmToolchain/d' kotpass/build.gradle
+          sdkmanager 'ndk;26.1.10909125'
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
+          for var in ANDROID_NDK ANDROID_NDK_ROOT ANDROID_NDK_HOME; do
+            echo "$var=$ANDROID_HOME/ndk/26.1.10909125" >> "$GITHUB_ENV"
+          done
+          rustup default 1.98.0
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Compile and shrink the universal release with JDK 21
+        if: steps.build.outputs.required == 'true'
+        working-directory: app
+        run: bash ../gradlew --console=plain -PfdroidUniversal=true assembleRelease
+      - name: Verify the universal APK and native libraries
+        if: steps.build.outputs.required == 'true'
+        run: python3 scripts/check-fdroid-release.py --apk-dir app/build/outputs/apk/release

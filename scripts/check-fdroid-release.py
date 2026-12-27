@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only checks for F-Droid release metadata; never build or create a tag."""
+"""Validate F-Droid release metadata and optionally the assembled universal APK."""
 
 import argparse
 import os
@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,9 +38,39 @@ def literal(pattern, source, label):
     return matches[0]
 
 
+def verify_apk(directory, app_id, version, code):
+    apks = list(directory.glob("*.apk"))
+    if len(apks) != 1:
+        fail(f"Expected exactly one universal APK in {directory}, found {len(apks)}.")
+    apk = apks[0]
+    badging = subprocess.check_output(["aapt2", "dump", "badging", apk], encoding="utf-8")
+    package = next((line for line in badging.splitlines() if line.startswith("package:")), "")
+    fields = dict(re.findall(r"(\w+)='([^']*)'", package))
+    for key, expected in {"name": app_id, "versionName": version, "versionCode": str(code)}.items():
+        if fields.get(key) != expected:
+            fail(f"APK {key} must be {expected}, found {fields.get(key)!r}.")
+
+    with ZipFile(apk) as archive:
+        libraries = {entry.filename for entry in archive.infolist()
+                     if entry.filename.startswith("lib/") and entry.filename.endswith(".so") and entry.file_size}
+        abis = {name.split("/")[1] for name in libraries}
+        if abis != {"arm64-v8a", "armeabi-v7a", "x86_64"}:
+            fail(f"Unexpected universal APK architectures: {sorted(abis)}.")
+        for abi in abis:
+            for library in ("libmonica_rust_jni.so", "libmdbx_ffi.so"):
+                path = f"lib/{abi}/{library}"
+                if path not in libraries:
+                    fail(f"Missing or empty {path} in {apk.name}.")
+        damaged = archive.testzip()
+        if damaged:
+            fail(f"Corrupt APK entry: {damaged}.")
+    return f"Universal APK verified: `{apk.name}` ({', '.join(sorted(abis))})."
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="Validate this proposed tag without creating it.")
+    parser.add_argument("--apk-dir", type=Path, help="Verify release output using aapt2 on PATH.")
     args = parser.parse_args()
     source = (ROOT / GRADLE_PATH).read_text(encoding="utf-8")
     version = literal(VERSION_NAME, source, "versionName")
@@ -86,7 +117,10 @@ def main():
     headings = (version_heading, f"{version_heading} · {codename}")
     if not any(heading in notes.splitlines() for heading in headings):
         fail("Update the root F-Droid release notes to match versionName.")
-    if release_check and not notes.startswith(tuple(heading + "\n" for heading in headings)):
+    finalized = notes.startswith(tuple(heading + "\n" for heading in headings)) and not re.search(
+        r"未发布|\bunreleased\b", notes.split("\n## ", 1)[0], re.IGNORECASE
+    )
+    if release_check and not finalized:
         fail("Finalize the unreleased notes under the new version heading before tagging.")
 
     changelog_root = ROOT / "fastlane/metadata/android"
@@ -124,12 +158,12 @@ def main():
         "prepare a new version and finalize release notes before the next tag."
         if published_version else f"Metadata checked: `{expected_tag}` / `{app_id}`, versionCode `{code}`."
     )
-    summary = (
-        status + "\n\n"
-        "Static version fields, existing tags and F-Droid changelog files checked. "
-        "No APK build, tag creation or Release publication was performed. "
-        "F-Droid builds and publication are handled separately by F-Droid.\n"
-    )
+    if args.apk_dir:
+        status = verify_apk(args.apk_dir, app_id, version, code)
+    elif os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            output.write(f"finalized={str(finalized).lower()}\n")
+    summary = status + "\n"
     print(summary)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:

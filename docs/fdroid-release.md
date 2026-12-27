@@ -2,14 +2,14 @@
 
 F-Droid 官方已启用 Monica 的标签自动更新。常规版本发布在本仓库完成，无需每次向 fdroiddata 提交 MR。
 
-2026-09-16 核对的[官方配置](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/takagi.ru.monica.fdroid.yml)：
+2026-12-27 核对的[官方配置](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/takagi.ru.monica.fdroid.yml)
 
 ```yaml
 Repo: https://github.com/Monica-Pass/Monica-Fdroid
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.311
-CurrentVersionCode: 18
+CurrentVersion: 1.0.334
+CurrentVersionCode: 42
 ```
 
 审核员在 [MR !48681](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/48681) 合并后建议使用这条现成的自动更新流程。无需添加 GitLab Token、Webhook 或自动提交 MR 的机器人。
@@ -22,7 +22,7 @@ CurrentVersionCode: 18
 
 准备阶段可建立 GitHub Release 草稿，不创建公开标签或发布 Release。草稿 Target 固定到已验证的提交 SHA，正式发布前再次核对。
 
-1. 在已验证源码中运行 `python3 scripts/check-fdroid-release.py`，并确认同一提交的 [F-Droid release readiness](https://github.com/Monica-Pass/Monica-Fdroid/actions/workflows/check-fdroid-release.yml) 检查通过。输出中的标签名称来自当前静态版本配置。
+1. 将根目录发行说明中的未发布状态改为发布日期，提交后在 [F-Droid release readiness](https://github.com/Monica-Pass/Monica-Fdroid/actions/workflows/check-fdroid-release.yml) 选择 `main`，填写拟用标签运行检查。核对提交 SHA，确认摘要出现 `Universal APK verified` 后再打标签。若目标提交有变化，在新提交上重新检查。
 2. 获得正式发布授权后，打开 [Releases → Draft a new release](https://github.com/Monica-Pass/Monica-Fdroid/releases/new)，确认仓库为 `Monica-Pass/Monica-Fdroid`。
 3. **Choose a tag** 使用检查输出中的标签名称，**Target** 选择已验证提交；标题与正文使用同一提交的根目录发行说明。
 4. 发布 Release 后，F-Droid 从标签源码自行构建、签名和分发，无需上传 APK。只提交开发源码或修改说明不会触发正式发行。
@@ -40,13 +40,17 @@ F-Droid 直接扫描 Git 标签；GitHub Release 的正文、是否标记为 Pre
 
 ## 检查与边界
 
-仓库的只读检查会验证版本字段一致、标签匹配、版本代码递增及摘要文件完整性。它在相关文件变动、`v*` 标签推送时自动运行，也支持手动运行：
+1.0.335 的标签已被识别，但自动更新合并请求 [!63233](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63233) 在 [Kotlin Release 编译](https://gitlab.com/fdroid/checkupdates-bot-fdroiddata/-/jobs/19154510628) 时发生栈溢出。请保留 Gradle 和 Kotlin 编译进程的栈设置，使用通用 Release 构建验证自动填充等大型协程的改动。
+
+本地检查版本字段、标签、版本代码递增和摘要文件
 
 ```sh
 python3 scripts/check-fdroid-release.py
 ```
 
-此命令检查当前版本元数据；发布前可追加 `--tag` 和拟发布标签核对名称，不会创建标签。工作流只有源码读取权限，不修改版本、不发布 Release、不构建 APK。标签推送后的检查无法阻止 F-Droid 已经看到该标签，所以发布前先检查待发布提交。
+追加 `--tag` 和拟用标签可检查发行说明是否定稿。手动运行工作流时留空标签即可在开发阶段测试通用包。工作流也会在发行说明定稿后的主分支推送、构建配置和自动填充服务等关键文件变动时编译。工作流仅有读取权限，APK 仅在临时运行器上校验。
+
+Linux 构建使用 JDK 21，按官方配方准备 Rust、NDK 和源码，在 `app` 目录执行 `bash ../gradlew -PfdroidUniversal=true assembleRelease`。本地复查时，将 Android SDK 的 `aapt2` 加入 PATH，在仓库根目录运行 `python3 scripts/check-fdroid-release.py --apk-dir app/build/outputs/apk/release`。检查要求单个 APK，包名和版本与源码一致，且 arm64-v8a、armeabi-v7a、x86_64 均包含 Monica 和 MDBX 原生库。
 
 自动更新沿用官方配置中最新的构建配方。普通源码和版本更新无需 MR；若以后更换仓库地址、模块路径、Rust/NDK 工具链或需要额外构建步骤，仍可能需要一次 MR 调整配方。检查通过也不等于 F-Droid 官方构建已通过。
 
