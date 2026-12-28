@@ -1,4 +1,4 @@
-Damaged backups block replacement. Merge keeps readable items. Steam Guard checks local saves before activation. Move later.
-Trash for local passkeys and Steam Guard. More timeline types, stacks, tags, smoother selection, wallet layers and faster MDBX. One light tap per TOTP tick.
+Bad backups block replacement. Merge keeps valid items. Steam Guard checks saves locally before activation. Move later.
+Trash for local passkeys and Steam Guard. More timeline events, stacks, tags, smoother selection, wallet layers. Faster MDBX. One tap per TOTP tick. Menu & search haptics.
 Fixed stuck Vaultwarden codes, Android 17 LAN prompts, keyboard overlap and Kotlin builds.
-Nearby sync skips blob passkeys, bad archive dates and missing files. #234 https://github.com/Monica-Pass/Monica/issues/234
+Nearby sync skips blob passkeys, bad dates and missing files. #234 https://github.com/Monica-Pass/Monica/issues/234

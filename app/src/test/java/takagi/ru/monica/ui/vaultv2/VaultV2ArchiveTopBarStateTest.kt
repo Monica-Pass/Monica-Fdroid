@@ -21,7 +21,7 @@ class VaultV2ArchiveTopBarStateTest {
         assertTrue(pane.contains("state.overviewListOpen || appSettings.vaultOverviewEnabled -> closeOverviewList()"))
         assertTrue(pane.contains("if (state.isArchiveView) state.closeArchiveView(scrollToTop = false)"))
         val archiveActionIndex = topBar.indexOf("if (state.isArchiveView && !appSettings.vaultOverviewEnabled)")
-        val searchActionIndex = topBar.indexOf("IconButton(onClick = { isSearchExpanded = true })")
+        val searchActionIndex = topBar.indexOf("IconButton(onClick = hapticClick { isSearchExpanded = true })")
         assertTrue(archiveActionIndex >= 0)
         assertTrue(searchActionIndex > archiveActionIndex)
         assertTrue(topBar.contains("IconButton(onClick = state::closeArchiveView)"))
