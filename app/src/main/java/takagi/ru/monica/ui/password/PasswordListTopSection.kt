@@ -234,7 +234,7 @@ internal fun PasswordListTopSection(
                     selectedMdbxDatabase?.sourceTypeEnum != MdbxSourceType.REMOTE_ONEDRIVE &&
                     selectedMdbxDatabase?.supports(MdbxCapability.REMOTE_SYNC) == true && mdbxViewModel != null
                 ) {
-                    IconButton(onClick = {
+                    IconButton(onClick = hapticClick {
                         if (selectedMdbxDatabase.mdbxPathShouldFlushPendingUpload()) {
                             mdbxViewModel.flushPendingVaultUpload(selectedMdbxDatabase.id)
                         } else {

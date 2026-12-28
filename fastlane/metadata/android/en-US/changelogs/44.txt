@@ -1,4 +1,4 @@
 Damaged backups block replacement. Merge keeps valid items. Steam Guard verifies a local save before activation.
-Recover local passkeys and Steam Guard from Trash. New timeline events, stacks, filters, inline sync, KDBX folder icons, wallet layers and faster MDBX. Refined haptics.
+Recover local passkeys and Steam Guard from Trash. New timeline events, stacks, filters, inline sync, KDBX folder icons, wallet layers and faster MDBX. Path, sync and icon haptics.
 Fixed Vaultwarden codes, Android 17 LAN prompts, keyboard overlap and Kotlin builds.
 Nearby sync skips blob passkeys, bad dates and missing files. #234 https://github.com/Monica-Pass/Monica/issues/234
