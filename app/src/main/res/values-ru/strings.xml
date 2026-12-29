@@ -4639,4 +4639,5 @@
     <string name="wallet_rewards_card">Бонусная карта</string>
     <string name="wallet_travel_pass">Проездной билет</string>
     <string name="wallet_work_contact">Рабочий контакт</string>
+    <string name="wallet_empty_description">Нет элементов для отображения</string>
 </resources>
