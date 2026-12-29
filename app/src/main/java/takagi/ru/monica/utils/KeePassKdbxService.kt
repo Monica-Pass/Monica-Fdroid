@@ -1,5 +1,8 @@
 package takagi.ru.monica.utils
 
+import takagi.ru.monica.sync.VaultSyncReporter
+import takagi.ru.monica.sync.VaultSyncStep
+import takagi.ru.monica.sync.SyncTarget
 import takagi.ru.monica.keepass.KeePassPasskeyNaming
 import takagi.ru.monica.keepass.KeePassPasswordEntryWriter
 import takagi.ru.monica.keepass.KeePassSecureItemFieldCodec
@@ -1056,6 +1059,8 @@ class KeePassKdbxService(
             )
             val remoteSource = remoteSourceDao.getSourceById(database.sourceId)
                 ?: throw IllegalStateException(strings.get(R.string.keepass_error_remote_source_missing))
+            val progress = VaultSyncReporter.forTarget(SyncTarget.KeePassDatabase(databaseId))
+            progress?.report(VaultSyncStep.CONNECT)
             val fileSource = createRemoteFileSource(database, remoteSource)
             val workingPath = database.workingCopyPath ?: throw IllegalStateException(strings.get(R.string.keepass_error_working_copy_missing))
             val workingFile = File(context.filesDir, workingPath)
@@ -1070,9 +1075,11 @@ class KeePassKdbxService(
             syncService.markComparing(databaseId, workingHash)
 
             val remoteStat = fileSource.stat()
+            progress?.report(VaultSyncStep.DOWNLOAD)
             val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
             checkSyncRegistration(scope, database)
             updateOneDriveRemoteSourceBindingIfNeeded(database, FileSourceWriteResult(remoteId = remoteStat.remoteId, driveId = remoteStat.driveId))
+            progress?.report(VaultSyncStep.COMPARE)
             val remoteHash = GoogleDriveKeePassSupport.sha256Hex(remoteBytes)
             val localHasChanges = workingHash != remoteHash && baseHash != workingHash
             val remoteHasChanges = workingHash != remoteHash && baseHash != remoteHash
@@ -1085,8 +1092,10 @@ class KeePassKdbxService(
             if (remoteHasChanges) {
                 syncService.markDownloading(databaseId, workingHash)
                 if (!localHasChanges) {
+                    progress?.report(VaultSyncStep.VERIFY)
                     decodeDatabase(remoteBytes, loadDatabase(databaseId).credentials, sourceName = "remote-sync")
                     checkSyncRegistration(scope, database)
+                    progress?.report(VaultSyncStep.SAVE)
                     writeInternalRelative(workingPath, remoteBytes)
                     database.cacheCopyPath?.let { writeInternalRelative(it, remoteBytes) }
                     syncService.markSynchronized(
@@ -1123,9 +1132,11 @@ class KeePassKdbxService(
                 return Result.success(KeePassRemoteSyncResult(syncedDatabaseName, strings.get(R.string.keepass_sync_up_to_date)))
             }
 
+            progress?.report(VaultSyncStep.VERIFY)
             val (_, verifiedCredentials) = decodeDatabaseWithFallback(
                 workingBytes, buildCredentials(database), "service-sync-local"
             )
+            progress?.report(VaultSyncStep.UPLOAD)
             syncService.markUploadInProgress(databaseId, workingHash)
             val writeResult = try {
                 checkSyncRegistration(scope, database)
@@ -1139,6 +1150,7 @@ class KeePassKdbxService(
                 }
                 throw error
             }
+            progress?.report(VaultSyncStep.VERIFY)
             val verifiedRemote = verifyRemoteKdbxWrite(
                 database = database,
                 fileSource = fileSource,
@@ -7756,6 +7768,8 @@ class KeePassKdbxService(
         var conflictFileSource: KeePassFileSource? = null
         var boundItemId: String? = null
         try {
+            val progress = VaultSyncReporter.forTarget(SyncTarget.KeePassDatabase(databaseId))
+            progress?.report(VaultSyncStep.CONNECT)
             syncService.markUploadInProgress(databaseId, workingHash)
             val remoteSource = remoteSourceDao.getSourceById(database.sourceId)
                 ?: throw IllegalStateException(strings.get(R.string.keepass_error_remote_source_missing))
@@ -7765,10 +7779,12 @@ class KeePassKdbxService(
             val (_, credentials) = decodeDatabaseWithFallback(
                 workingBytes, buildCredentials(database), "worker-local"
             )
+            progress?.report(VaultSyncStep.UPLOAD)
             val writeResult = fileSource.writeWorkingCopy(
                 workingBytes, workingHash, syncState?.baseHash, syncState?.remoteEtag ?: syncState?.remoteVersionToken,
                 remoteSource.itemId, strings, beforeWrite = { checkSyncRegistration(scope, database) }
             )
+            progress?.report(VaultSyncStep.VERIFY)
             val verifiedRemote = verifyRemoteKdbxWrite(
                 database = database,
                 fileSource = fileSource,
@@ -7910,6 +7926,8 @@ class KeePassKdbxService(
             return null
         }
         KeePassRemoteRebase.requireNoBlockedChanges(pendingPlan)
+        val progress = VaultSyncReporter.forTarget(SyncTarget.KeePassDatabase(database.id))
+        progress?.report(VaultSyncStep.COMPARE)
         val remoteStat = fileSource.stat()
         val currentRemoteVersion = remoteStat.etag ?: remoteStat.versionToken
         if (currentRemoteVersion.isNullOrBlank()) {
@@ -7918,20 +7936,24 @@ class KeePassKdbxService(
 
         syncService.markDownloading(database.id, originalWorkingHash)
         val credentials = loadDatabase(database.id).credentials
+        progress?.report(VaultSyncStep.DOWNLOAD)
         val remoteBytes = fileSource.readStable(remoteStat, boundItemId, strings)
         val remoteDatabase = decodeDatabase(
             bytes = remoteBytes,
             credentials = credentials,
             sourceName = "databaseId=${database.id}:pending-rebase"
         )
+        progress?.report(VaultSyncStep.MERGE)
         val rebaseResult = KeePassRemoteRebase.applyReadyChanges(remoteDatabase, pendingPlan)
             ?: return null
         val rebasedBytes = encodeDatabase(rebaseResult.updatedDatabase)
         checkRegistration()
+        progress?.report(VaultSyncStep.UPLOAD)
         val writeResult = fileSource.write(
             bytes = rebasedBytes,
             expectedVersion = currentRemoteVersion
         )
+        progress?.report(VaultSyncStep.VERIFY)
         val verifiedRemote = verifyRemoteKdbxWrite(
             database = database,
             fileSource = fileSource,
@@ -7945,6 +7967,7 @@ class KeePassKdbxService(
             writeResult = writeResult
         )
 
+        progress?.report(VaultSyncStep.SAVE)
         database.cacheCopyPath?.let { cachePath ->
             writeInternalRelative(cachePath, verifiedRemote.bytes)
         }
