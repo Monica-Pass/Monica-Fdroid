@@ -428,7 +428,7 @@ private fun EditFilters(
     val reorder = rememberReorderableLazyGridState(
         grid,
         // Keep the center of the first visible row outside the auto-scroll zone for horizontal drags.
-        scrollThreshold = 20.dp,
+        scrollThreshold = 16.dp,
         scroller = rememberDirectReorderScroller(grid),
     ) { from, to ->
         val source = draft.indexOfFirst { it.key == from.key }
@@ -476,14 +476,15 @@ private fun EditFilters(
                     color = if (dragging) colors.secondaryContainer else colors.surfaceContainerLow,
                     shadowElevation = if (dragging) 3.dp else 0.dp,
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Icon(filter.icon, null, Modifier.size(20.dp), tint = colors.primary)
-                            Icon(Icons.Rounded.DragIndicator, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
-                        }
-                        Text(filter.name, style = MaterialTheme.typography.labelLarge,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(filter.icon, null, Modifier.size(18.dp), tint = colors.primary)
+                        Text(filter.name, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                            autoSize = TextAutoSize.StepBased(11.sp, 14.sp),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

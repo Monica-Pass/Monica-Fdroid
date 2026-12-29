@@ -162,13 +162,14 @@ class PasswordFilterPanelTest {
         if (compose.activity.resources.configuration.screenHeightDp < 450) scale.value = 0.6f
         show(compact = true)
         val row = compose.onNodeWithTag("compact_database_row")
-        val header = compose.onNodeWithText(context.getString(R.string.password_picker_filter_database))
+        // Tap the title itself. The merged row also contains both paging buttons.
+        val header = compose.onNodeWithText(context.getString(R.string.password_picker_filter_database), useUnmergedTree = true)
         row.assertIsDisplayed()
         snapshot("database-row")
         row.performScrollToIndex(15)
         compose.onNodeWithText("Vault 14").performClick()
         compose.runOnIdle { assertEquals(CategoryFilter.KeePassDatabase(14L), filter.value) }
-        header.performTouchInput { click(percentOffset(0.92f, 0.5f)) }
+        header.performTouchInput { click() }
         row.assertDoesNotExist()
         compose.onNodeWithText("Vault 14").assertIsSelected()
         compose.onNodeWithContentDescription(context.getString(R.string.qs_previous)).performClick()
@@ -178,7 +179,8 @@ class PasswordFilterPanelTest {
         compose.mainClock.advanceTimeBy(500)
         snapshot("database-five-rows")
         compose.onNodeWithText("Vault 8").performClick()
-        header.performTouchInput { click(percentOffset(0.92f, 0.5f)) }
+        compose.runOnIdle { assertEquals(CategoryFilter.KeePassDatabase(8L), filter.value) }
+        header.performScrollTo().performTouchInput { click() }
         row.assertIsDisplayed()
         compose.onNodeWithText("Vault 8").assertIsDisplayed().assertIsSelected()
         snapshot("database-selected-row")
@@ -215,7 +217,12 @@ class PasswordFilterPanelTest {
         compose.onNodeWithText("Vault 14").performScrollTo().assertIsDisplayed()
         snapshot("design-databases")
         compose.onNodeWithContentDescription(context.getString(R.string.qs_previous)).performClick()
-        choose("Vault 7")
+        // The pager handles horizontal scrolling. Reveal its last row in the outer menu first.
+        val vault = compose.onNodeWithText("Vault 7")
+        if (!vault.isDisplayed()) {
+            compose.onNodeWithTag("filter_scroll_body").performTouchInput { swipeUp() }
+        }
+        vault.assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(CategoryFilter.KeePassDatabase(7L), filter.value) }
         header(R.string.keepass_native_groups)
         choose("Work")
@@ -271,6 +278,8 @@ class PasswordFilterPanelTest {
             moving.performTouchInput { up() }
             compose.waitForIdle()
         }
+        moving.assertHeightIsEqualTo(48.dp)
+        compose.onNodeWithTag("edit_quick_filter_ATTACHMENTS").assertIsDisplayed().assertHeightIsEqualTo(48.dp)
         assertEquals(moving.bounds().top, neighbor.bounds().top, 1f)
         assertTrue(moving.bounds().center.x != neighbor.bounds().center.x)
         assertTrue(below.bounds().top >= neighbor.bounds().bottom)
