@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Shared compact tile layout. Existing vault pages retain their two-column defaults. */
@@ -17,6 +18,7 @@ fun MonicaTileGrid(
     modifier: Modifier = Modifier,
     columns: GridCells = GridCells.Fixed(2),
     contentPadding: PaddingValues = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 96.dp),
+    verticalSpacing: Dp = 8.dp,
     content: LazyGridScope.() -> Unit
 ) {
     LazyVerticalGrid(
@@ -24,7 +26,7 @@ fun MonicaTileGrid(
         state = state,
         modifier = modifier,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content
     )

@@ -24,6 +24,8 @@ import org.junit.runner.RunWith
 import java.io.File
 import takagi.ru.monica.R
 import takagi.ru.monica.data.*
+import takagi.ru.monica.ui.components.UnifiedMoveAction
+import takagi.ru.monica.ui.components.UnifiedMoveCategoryTarget
 import takagi.ru.monica.ui.theme.MonicaTheme
 import takagi.ru.monica.viewmodel.CategoryFilter
 
@@ -49,7 +51,11 @@ class PasswordFilterPanelTest {
         restoreMenu?.invoke()
     }
 
-    private fun show(compact: Boolean = false) {
+    private fun show(
+        compact: Boolean = false,
+        categories: List<Category> = listOf(Category(id = 81, name = "Work")),
+        onTransferCategory: ((Category, UnifiedMoveCategoryTarget, UnifiedMoveAction) -> Unit)? = null,
+    ) {
         if (compact) {
             val preferences = context.getSharedPreferences(FilterMenuPreferences, android.content.Context.MODE_PRIVATE)
             val previous = preferences.getString(OpenFilterGroupKey, null)
@@ -63,7 +69,11 @@ class PasswordFilterPanelTest {
         }
         compose.setContent {
             val base = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(base.density * scale.value, base.fontScale * fontScale.value)) {
+            CompositionLocalProvider(
+                LocalDensity provides Density(base.density * scale.value, base.fontScale * fontScale.value),
+                // The main activity disables shared transitions even when local motion is enabled.
+                LocalReduceAnimations provides compact,
+            ) {
             MonicaTheme(darkTheme = dark.value) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
                 Box(Modifier.size(48.dp)) {
@@ -111,7 +121,10 @@ class PasswordFilterPanelTest {
                     launchAnchorBounds = null,
                     onDismiss = { open.value = false },
                     onSelectFilter = { filter.value = it },
-                    categories = listOf(Category(id = 81, name = "Work")),
+                    categories = categories,
+                    onMoveCategory = { _, _ -> fail("Expected the unified folder picker") },
+                    onMoveCategoryToStorageTarget = { _, _ -> fail("Expected the unified folder picker") },
+                    onTransferCategory = onTransferCategory,
                     onRenameCategory = { _, _ -> },
                     onCreateCategory = {},
                 )
@@ -126,6 +139,57 @@ class PasswordFilterPanelTest {
             compose.onNodeWithText(context.getString(R.string.category_selection_menu_quick_filters)).performClick()
         }
     }
+
+    @Test fun moveLocalFolderToSibling() =
+        checkFolderTransfer("Work", "Personal", UnifiedMoveAction.MOVE)
+
+    @Test fun moveNestedLocalFolderToSibling() =
+        checkFolderTransfer("Team/Work", "Team/Personal", UnifiedMoveAction.MOVE)
+
+    @Test fun copyLocalFolderToAnotherLevel() =
+        checkFolderTransfer("Work", "Team/Personal", UnifiedMoveAction.COPY)
+
+    private fun checkFolderTransfer(sourcePath: String, destinationPath: String, action: UnifiedMoveAction) {
+        val source = Category(81, sourcePath)
+        val destination = Category(82, destinationPath)
+        val categories = listOf(
+            source, destination, Category(84, "Team"),
+            Category(85, "$sourcePath/Child"), Category(86, "$sourcePath/Child/Leaf"),
+        )
+        val transfers = mutableListOf<Triple<Category, UnifiedMoveCategoryTarget, UnifiedMoveAction>>()
+        if ('/' in sourcePath) filter.value = CategoryFilter.Custom(84)
+        show(compact = true, categories = categories) { folder, target, operation ->
+            transfers.add(Triple(folder, target, operation))
+        }
+        compose.onNodeWithText(context.getString(R.string.edit)).performClick()
+        compose.onAllNodesWithContentDescription(context.getString(R.string.rename_category)).onFirst().performClick()
+        val label = if (action == UnifiedMoveAction.MOVE) R.string.move else R.string.copy
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(context.getString(label)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(hasText(sourcePath) and hasAnyAncestor(isDialog())).assertExists()
+        compose.onNodeWithText(context.getString(label)).performClick()
+
+        val list = hasTestTag("storage_picker_list")
+        compose.waitUntil(5_000) { compose.onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(list).assertIsDisplayed()
+        // Search also matches parent paths, so this checks the entire subtree, even off screen.
+        val search = compose.onNodeWithTag("storage_picker_search")
+        search.performTextReplacement("Work")
+        compose.onNode(hasText(context.getString(R.string.no_results)) and hasAnyAncestor(list)).assertExists()
+        search.performTextReplacement("")
+        search.performImeAction()
+        val peer = hasText("Personal") and hasClickAction()
+        compose.onNode(list).performScrollToNode(peer)
+        compose.onNode(peer and hasAnyAncestor(list)).assertIsDisplayed().performClick()
+        compose.onNodeWithTag("transfer_confirm").assertIsEnabled().performClick()
+        compose.runOnIdle {
+            val expected = Triple(source, UnifiedMoveCategoryTarget.MonicaCategory(destination.id), action)
+            assertEquals(listOf(expected), transfers)
+            assertFalse(open.value)
+        }
+    }
+
     @Test fun compactMenuRestoresEachGroupAndAllCollapsedAfterDismissal() {
         databases = listOf(LocalKeePassDatabase(id = 1L, name = "Vault 1", filePath = "test-1"))
         show(compact = true)
@@ -245,6 +309,40 @@ class PasswordFilterPanelTest {
             assertTrue(actions.single().action())
         }
         compose.runOnIdle { assertEquals(PasswordListQuickFilterItem.TWO_FA, order.value.first()) }
+    }
+
+    @Test fun compactShortcutNeighborMovesBeforeDrop() {
+        org.junit.Assume.assumeTrue(android.animation.ValueAnimator.areAnimatorsEnabled())
+        dark.value = true
+        show(compact = true, categories = listOf(Category(81, "Work"), Category(82, "Personal")))
+        compose.onNodeWithText(context.getString(R.string.edit)).performClick()
+        compose.onNodeWithText("Personal").assertIsDisplayed()
+        snapshot("edit-folders")
+        compose.onNodeWithTag("filter_scroll_body").performScrollToKey("FAVORITE")
+        val tile = compose.onNodeWithTag("edit_quick_filter_FAVORITE")
+        val neighbor = compose.onNodeWithTag("edit_quick_filter_TWO_FA")
+        val destination = tile.fetchSemanticsNode().boundsInRoot.center
+        val start = neighbor.fetchSemanticsNode().boundsInRoot.center
+        compose.mainClock.autoAdvance = false
+        try {
+            tile.performTouchInput {
+                down(center)
+                advanceEventTime(650)
+                moveBy(start - destination, 400)
+            }
+            val positions = List(12) {
+                compose.mainClock.advanceTimeByFrame()
+                neighbor.fetchSemanticsNode().boundsInRoot.center.x
+            }
+            assertTrue("Expected an intermediate position during drag: $positions", positions.any {
+                it > minOf(start.x, destination.x) + 1 && it < maxOf(start.x, destination.x) - 1
+            })
+        } finally {
+            tile.performTouchInput { up() }
+            compose.mainClock.autoAdvance = true
+        }
+        compose.waitForIdle()
+        assertEquals(destination.x, neighbor.fetchSemanticsNode().boundsInRoot.center.x, 1f)
     }
 
     @Test fun compactMenuLongPressReordersOnlyVisibleShortcuts() {
