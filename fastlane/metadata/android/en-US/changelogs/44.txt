@@ -1,4 +1,4 @@
 Damaged backups block replacement. Merge saves valid items. Steam Guard checks saves before activation.
-Restore passkeys and Steam Guard from Trash. Timeline, stacks, saved filter group, drag sort, inline sync, KDBX icons, wallet layers, haptics, faster MDBX.
+Restore passkeys and Steam Guard from Trash. Timeline, stacks, saved group, 2-column sorting, inline sync, KDBX icons, wallet layers, haptics, faster MDBX.
 Bitwarden fingerprint unlock, batch transfer fixes. Fixed Vaultwarden codes, Android 17 LAN, keyboard overlap, Kotlin builds.
 Nearby sync skips blob passkeys, bad dates, missing files. #234 https://github.com/Monica-Pass/Monica/issues/234

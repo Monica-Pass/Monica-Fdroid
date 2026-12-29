@@ -3,7 +3,6 @@ package takagi.ru.monica.ui
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -225,20 +224,32 @@ class PasswordFilterPanelTest {
         compose.onNodeWithContentDescription(context.getString(R.string.move_up)).assertDoesNotExist()
         compose.onNodeWithContentDescription(context.getString(R.string.move_down)).assertDoesNotExist()
         val moving = compose.onNodeWithTag("edit_quick_filter_FAVORITE")
-        val target = compose.onNodeWithTag("edit_quick_filter_NOTES")
+        val neighbor = compose.onNodeWithTag("edit_quick_filter_TWO_FA")
+        val below = compose.onNodeWithTag("edit_quick_filter_PASSKEY")
+        fun SemanticsNodeInteraction.bounds() = fetchSemanticsNode().boundsInRoot
+        fun dragTo(target: SemanticsNodeInteraction) {
+            val before = order.value
+            val distance = target.bounds().center - moving.bounds().center
+            moving.performTouchInput {
+                down(center)
+                advanceEventTime(650)
+                moveBy(distance, 400)
+            }
+            compose.mainClock.advanceTimeBy(300)
+            compose.runOnIdle { assertEquals(before, order.value) }
+            moving.performTouchInput { up() }
+            compose.waitForIdle()
+        }
+        assertEquals(moving.bounds().top, neighbor.bounds().top, 1f)
+        assertTrue(moving.bounds().center.x != neighbor.bounds().center.x)
+        assertTrue(below.bounds().top >= neighbor.bounds().bottom)
         moving.performTouchInput { click() }
         compose.runOnIdle { assertEquals(initial, order.value) }
-        val distance = target.fetchSemanticsNode().boundsInRoot.center.y -
-            moving.fetchSemanticsNode().boundsInRoot.center.y
-        moving.performTouchInput {
-            down(center)
-            advanceEventTime(650)
-            moveBy(Offset(0f, distance), 400)
-        }
-        compose.mainClock.advanceTimeBy(300)
-        compose.runOnIdle { assertEquals(initial, order.value) }
-        moving.performTouchInput { up() }
-        val expected = listOf(initial[2], initial[1], initial[3], initial[0], initial[4], initial[5])
+        dragTo(neighbor)
+        assertEquals(listOf(initial[2], initial[1], initial[0]) + initial.drop(3), order.value)
+        assertEquals(below.bounds().center.x, moving.bounds().center.x, 1f)
+        dragTo(below)
+        val expected = listOf(initial[2], initial[1], initial[3], initial[4], initial[0], initial[5])
         compose.runOnIdle {
             assertEquals(expected, order.value)
             assertFalse(favorite.value)
@@ -249,7 +260,9 @@ class PasswordFilterPanelTest {
         compose.runOnIdle { open.value = true }
         edit()
         compose.onNodeWithTag("filter_scroll_body").performScrollToKey("TWO_FA")
-        assertTrue(target.fetchSemanticsNode().boundsInRoot.top < moving.fetchSemanticsNode().boundsInRoot.top)
+        assertTrue(neighbor.bounds().top < moving.bounds().top)
+        assertEquals(below.bounds().top, moving.bounds().top, 1f)
+        assertEquals(neighbor.bounds().center.x, below.bounds().center.x, 1f)
         snapshot("drag-sorted")
     }
 
