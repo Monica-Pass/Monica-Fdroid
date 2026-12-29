@@ -438,7 +438,13 @@ private fun EditFilters(
             haptic.performSliderTick()
         }
     }
-    MonicaTileGrid(state = grid, modifier = modifier, contentPadding = PaddingValues(0.dp), verticalSpacing = 2.dp) {
+    MonicaTileGrid(
+        state = grid,
+        modifier = modifier,
+        contentPadding = PaddingValues(0.dp),
+        verticalSpacing = 2.dp,
+        horizontalSpacing = 4.dp,
+    ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(stringResource(FilterGroup.Folders.title), Modifier.padding(start = 10.dp, top = 10.dp, bottom = 6.dp),
                 style = MaterialTheme.typography.titleSmall, color = colors.primary)
@@ -459,7 +465,7 @@ private fun EditFilters(
         itemsIndexed(draft, key = { _, filter -> filter.key }) { index, filter ->
             ReorderableItem(
                 reorder, filter.key,
-                modifier = Modifier.padding(vertical = 3.dp),
+                modifier = Modifier.padding(vertical = 1.dp),
                 animateItemModifier = if (animatePlacement) {
                     Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                 } else Modifier,

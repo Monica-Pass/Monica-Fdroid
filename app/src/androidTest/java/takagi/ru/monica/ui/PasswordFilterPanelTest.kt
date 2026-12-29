@@ -379,8 +379,11 @@ class PasswordFilterPanelTest {
         moving.assertHeightIsEqualTo(48.dp)
         compose.onNodeWithTag("edit_quick_filter_ATTACHMENTS").assertIsDisplayed().assertHeightIsEqualTo(48.dp)
         assertEquals(moving.bounds().top, neighbor.bounds().top, 1f)
-        assertTrue(moving.bounds().center.x != neighbor.bounds().center.x)
-        assertTrue(below.bounds().top >= neighbor.bounds().bottom)
+        val gap = with(compose.density) { 4.dp.toPx() }
+        val horizontalGap = maxOf(moving.bounds().left, neighbor.bounds().left) -
+            minOf(moving.bounds().right, neighbor.bounds().right)
+        assertEquals(gap, horizontalGap, 1f)
+        assertEquals(gap, below.bounds().top - neighbor.bounds().bottom, 2f)
         moving.performTouchInput { click() }
         compose.runOnIdle { assertEquals(initial, order.value) }
         dragTo(neighbor)

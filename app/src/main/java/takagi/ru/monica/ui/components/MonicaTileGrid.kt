@@ -19,6 +19,7 @@ fun MonicaTileGrid(
     columns: GridCells = GridCells.Fixed(2),
     contentPadding: PaddingValues = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 96.dp),
     verticalSpacing: Dp = 8.dp,
+    horizontalSpacing: Dp = 8.dp,
     content: LazyGridScope.() -> Unit
 ) {
     LazyVerticalGrid(
@@ -27,7 +28,7 @@ fun MonicaTileGrid(
         modifier = modifier,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(verticalSpacing),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
         content = content
     )
 }
