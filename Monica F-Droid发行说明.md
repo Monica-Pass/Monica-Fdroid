@@ -45,6 +45,7 @@
 
 ### 数据库同步与性能
 
+- **远程 KDBX 密码保存。** 新建或编辑密码后，Monica 先写入本机的加密 KDBX 文件并记录待上传的修改，随后返回列表，在后台同步。上传中可以继续编辑。连接中断后会保留待同步内容，重新解锁时会检查未完成的保存。打开列表时复用当前已解锁库的条目和堆叠信息。
 - 选择存储位置、移动或复制条目时，可以逐级展开文件夹，也可以用完整路径搜索折叠目录中的子文件夹。搜索结果显示上级路径，展开、收起和选择文件夹时提供触觉反馈。 [#237](https://github.com/Monica-Pass/Monica/pull/237)
 - 新建分类或文件夹时，可先填写名称，再从底部面板选择数据库和上级目录。面板支持展开目录树、按完整路径搜索，切换数据库时会保留已填名称。深色模式下，存储位置和文件夹卡片的底色已调亮。
 - **在路径栏查看云同步进度。** MDBX 和 KDBX 连接 WebDAV 时，单行状态栏显示当前操作。长按可查看详情，包括 MDBX 分段收发、附件恢复和 KDBX 版本比对、写入验证。手动解决 KDBX 冲突后，状态栏会显示最新同步结果。
@@ -110,6 +111,7 @@
 
 ### Database sync and performance
 
+- **Saving passwords in remote KDBX files.** Monica writes a new or edited password to the encrypted KDBX file on this device and records the pending change before returning to the list. You can keep editing during upload. Pending changes survive connection failures, and Monica checks for interrupted saves at unlock. The list reuses entries and stack information from the current unlocked database.
 - Expand folders in the storage, move and copy pickers or search by full path, even inside collapsed branches. Results show the parent path. Expanding, collapsing and selecting folders now give haptic feedback. [#237](https://github.com/Monica-Pass/Monica/pull/237)
 - Enter a name first when creating a category or folder, then pick a database and parent folder from the storage bottom sheet. Expand the folder tree or search by full path. Switching databases keeps the name you entered. Storage location and folder cards now have a lighter background in dark mode.
 - **Follow cloud sync in the breadcrumb bar.** For MDBX and KDBX on WebDAV, the single-line indicator shows the current operation. Long-press for details about MDBX segment transfers and attachment recovery or KDBX version comparisons and write verification. After you resolve a KDBX conflict manually, the bar shows the latest sync result.

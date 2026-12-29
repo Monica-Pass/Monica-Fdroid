@@ -101,6 +101,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -124,6 +126,8 @@ import takagi.ru.monica.data.PasswordEntry
 import takagi.ru.monica.data.model.PasswordTags
 import takagi.ru.monica.data.SecureItem
 import takagi.ru.monica.data.isRemoteSource
+import takagi.ru.monica.data.KeepassRemoteSyncState
+import takagi.ru.monica.data.passwordWriteAvailability
 import takagi.ru.monica.data.resolvedActiveFilePath
 import takagi.ru.monica.data.resolvedActiveStorageLocation
 import takagi.ru.monica.data.model.SshKeyData
@@ -185,6 +189,7 @@ import takagi.ru.monica.keepass.KeePassNativeEntryTransferPayload
 import takagi.ru.monica.keepass.KeePassRecycleBinPolicy
 import takagi.ru.monica.keepass.KeePassRecoveryStore
 import takagi.ru.monica.keepass.KeePassRecoveryRecord
+import takagi.ru.monica.keepass.KeePassRecoveryCopy
 import takagi.ru.monica.keepass.KeePassSourceRevision
 import takagi.ru.monica.keepass.KeePassSourceChangedException
 import takagi.ru.monica.keepass.KeePassSourceSafety
@@ -350,7 +355,7 @@ internal fun encodeKeePassDatabaseArtifactFile(
     destination: File,
 ): KeePassSourceRevision {
     FileOutputStream(destination).use { output ->
-        KeePassCodecSupport.encode(keePassDatabase, output)
+        KeePassCodecSupport.encodeArtifact(keePassDatabase, output)
     }
     return KeePassSourceSafety.revisionOf(destination)
 }
@@ -512,6 +517,7 @@ class KeePassKdbxService(
     private val accessPolicy: KeePassDatabaseAccessPolicy by lazy {
         SharedPreferencesKeePassDatabaseAccessPolicy(context.applicationContext)
     }
+    private val workingJournal = KeePassWorkingCopyJournal(context, securityManager)
     private val nativeMutation = KeePassNativeMutation()
     private val treeEditor = KeePassTreeEditor(strings, nativeMutation)
     private val passwordEntryWriter = KeePassPasswordEntryWriter(
@@ -685,21 +691,6 @@ class KeePassKdbxService(
             return synchronized(remoteUploadMutexes) {
                 remoteUploadMutexes.getOrPut(databaseId) { Mutex() }
             }
-        }
-
-        private suspend fun <T> withDatabaseMutationLocks(
-            databaseIds: List<Long>,
-            block: suspend () -> T
-        ): T {
-            val mutexes = databaseIds.distinct().sorted().map { mutationMutexForDatabase(it) }
-            suspend fun lockAt(index: Int): T {
-                return if (index >= mutexes.size) {
-                    block()
-                } else {
-                    mutexes[index].withLock { lockAt(index + 1) }
-                }
-            }
-            return lockAt(0)
         }
 
         @Synchronized
@@ -884,6 +875,7 @@ class KeePassKdbxService(
         val updatedDatabase: KeePassDatabase,
         val result: T,
         val beforeRemoteUpload: (suspend (LocalKeePassDatabase, KeePassSourceRevision) -> Unit)? = null,
+        val deferredChanges: List<KeePassChangeSet>? = null,
         val afterWrite: (suspend (LocalKeePassDatabase, KeePassDatabase) -> Unit)? = null
     )
 
@@ -1016,9 +1008,34 @@ class KeePassKdbxService(
         }
     }
 
+    private suspend fun <T> withDatabaseMutationLocks(
+        databaseIds: List<Long>,
+        localOnly: Boolean = false,
+        block: suspend () -> T
+    ): T {
+        // Always acquire the network gate before the file lock. A working-copy
+        // edit only needs the file lock, even while a previous upload is in flight.
+        val ids = databaseIds.distinct().sorted()
+        val mutexes = ids.flatMap { id ->
+            if (localOnly) listOf(mutationMutexForDatabase(id))
+            else listOf(remoteUploadMutex(id), mutationMutexForDatabase(id))
+        }
+        suspend fun lockAt(index: Int): T {
+            return if (index >= mutexes.size) {
+                for (id in ids) {
+                    recoverWorkingCopyLocked(id, nativeRecordCountCache.capture(id))
+                }
+                block()
+            } else {
+                mutexes[index].withLock { lockAt(index + 1) }
+            }
+        }
+        return lockAt(0)
+    }
+
     suspend fun syncRemoteDatabase(databaseId: Long): Result<KeePassRemoteSyncResult> = withContext(Dispatchers.IO) {
         val scope = nativeRecordCountCache.capture(databaseId)
-        withRemoteDatabaseLocks(databaseId) { syncRemoteDatabaseLocked(databaseId, scope) }
+        remoteUploadMutex(databaseId).withLock { syncRemoteDatabaseLocked(databaseId, scope) }
     }
 
     private fun checkSyncSession(scope: KeePassRecordCountCache.Scope) {
@@ -1064,80 +1081,96 @@ class KeePassKdbxService(
             val fileSource = createRemoteFileSource(database, remoteSource)
             val workingPath = database.workingCopyPath ?: throw IllegalStateException(strings.get(R.string.keepass_error_working_copy_missing))
             val workingFile = File(context.filesDir, workingPath)
-            if (!workingFile.exists()) {
-                throw IllegalStateException(strings.get(R.string.keepass_error_working_copy_missing))
+            val fileLock = mutationMutexForDatabase(databaseId)
+            fileLock.withLock {
+                checkSyncRegistration(scope, database)
+                recoverWorkingCopyLocked(databaseId, scope)
+                if (!workingFile.isFile) throw IOException(strings.get(R.string.keepass_error_working_copy_missing))
+                // A network failure during another refresh must leave the conflict reviewable.
+                if (database.lastSyncStatus != KeePassSyncStatus.CONFLICT &&
+                    syncStateDao.getState(databaseId)?.syncPhase != KeePassSyncPhase.CONFLICT) {
+                    syncService.markComparing(databaseId, null)
+                }
             }
-
-            val workingBytes = workingFile.readBytes()
-            val workingHash = GoogleDriveKeePassSupport.sha256Hex(workingBytes)
-            val syncState = syncStateDao.getState(databaseId)
-            val baseHash = syncState?.baseHash
-            syncService.markComparing(databaseId, workingHash)
-
             val remoteStat = fileSource.stat()
             progress?.report(VaultSyncStep.DOWNLOAD)
             val remoteBytes = fileSource.readStable(remoteStat, remoteSource.itemId, strings)
-            checkSyncRegistration(scope, database)
-            updateOneDriveRemoteSourceBindingIfNeeded(database, FileSourceWriteResult(remoteId = remoteStat.remoteId, driveId = remoteStat.driveId))
+            // A password may have been saved while the remote snapshot was downloading.
             progress?.report(VaultSyncStep.COMPARE)
-            val remoteHash = GoogleDriveKeePassSupport.sha256Hex(remoteBytes)
-            val localHasChanges = workingHash != remoteHash && baseHash != workingHash
-            val remoteHasChanges = workingHash != remoteHash && baseHash != remoteHash
+            val (workingBytes, pendingIds) = fileLock.withLock {
+                checkSyncRegistration(scope, database)
+                recoverWorkingCopyLocked(databaseId, scope)
+                updateOneDriveRemoteSourceBindingIfNeeded(database, FileSourceWriteResult(remoteId = remoteStat.remoteId, driveId = remoteStat.driveId))
+                val workingBytes = workingFile.readBytes()
+                val workingHash = GoogleDriveKeePassSupport.sha256Hex(workingBytes)
+                val state = syncStateDao.getState(databaseId)
+                val baseHash = state?.baseHash
+                val remoteHash = GoogleDriveKeePassSupport.sha256Hex(remoteBytes)
+                val localHasChanges = workingHash != remoteHash && baseHash != workingHash
+                val remoteHasChanges = workingHash != remoteHash && baseHash != remoteHash
 
-            Log.i(
-                TAG,
-                "KeePass remote sync compare databaseId=$databaseId source=${database.sourceType} localHash=${workingHash.take(12)} remoteHash=${remoteHash.take(12)} baseHash=${baseHash?.take(12)} localChanged=$localHasChanges remoteChanged=$remoteHasChanges remoteVersion=${(remoteStat.etag ?: remoteStat.versionToken).orEmpty()}"
-            )
+                Log.i(
+                    TAG,
+                    "KeePass remote sync compare databaseId=$databaseId source=${database.sourceType} localHash=${workingHash.take(12)} remoteHash=${remoteHash.take(12)} baseHash=${baseHash?.take(12)} localChanged=$localHasChanges remoteChanged=$remoteHasChanges remoteVersion=${(remoteStat.etag ?: remoteStat.versionToken).orEmpty()}"
+                )
 
-            if (remoteHasChanges) {
-                syncService.markDownloading(databaseId, workingHash)
-                if (!localHasChanges) {
-                    progress?.report(VaultSyncStep.VERIFY)
-                    decodeDatabase(remoteBytes, loadDatabase(databaseId).credentials, sourceName = "remote-sync")
-                    checkSyncRegistration(scope, database)
-                    progress?.report(VaultSyncStep.SAVE)
-                    writeInternalRelative(workingPath, remoteBytes)
-                    database.cacheCopyPath?.let { writeInternalRelative(it, remoteBytes) }
-                    syncService.markSynchronized(
+                if (remoteHasChanges) {
+                    if (!localHasChanges) {
+                        syncService.markDownloading(databaseId, workingHash)
+                        progress?.report(VaultSyncStep.VERIFY)
+                        decodeDatabase(remoteBytes, loadDatabase(databaseId).credentials, sourceName = "remote-sync")
+                        checkSyncRegistration(scope, database)
+                        progress?.report(VaultSyncStep.SAVE)
+                        writeInternalRelative(workingPath, remoteBytes)
+                        database.cacheCopyPath?.let { writeInternalRelative(it, remoteBytes) }
+                        syncService.markSynchronized(
+                            databaseId = databaseId,
+                            versionToken = remoteStat.versionToken,
+                            etag = remoteStat.etag,
+                            baseHash = remoteHash,
+                            workingHash = remoteHash
+                        )
+                        invalidateProcessCache(databaseId)
+                        return Result.success(
+                            KeePassRemoteSyncResult(syncedDatabaseName, strings.get(R.string.keepass_sync_pulled))
+                        )
+                    }
+
+                    val conflictMessage = strings.get(R.string.keepass_sync_both_changed)
+                    syncService.markConflict(
                         databaseId = databaseId,
-                        versionToken = remoteStat.versionToken,
-                        etag = remoteStat.etag,
-                        baseHash = remoteHash,
-                        workingHash = remoteHash
+                        workingHash = workingHash,
+                        failureMessage = conflictMessage
                     )
-                    invalidateProcessCache(databaseId)
-                    return Result.success(
-                        KeePassRemoteSyncResult(syncedDatabaseName, strings.get(R.string.keepass_sync_pulled))
-                    )
+                    throw IllegalStateException(conflictMessage)
                 }
 
-                val conflictMessage = strings.get(R.string.keepass_sync_both_changed)
-                syncService.markConflict(
-                    databaseId = databaseId,
-                    workingHash = workingHash,
-                    failureMessage = conflictMessage
-                )
-                throw IllegalStateException(conflictMessage)
-            }
+                if (!localHasChanges) {
+                    // A previous PUT may have succeeded even though its readback failed.
+                    // Only acknowledge the queue after decoding this matching remote copy.
+                    val pending = keePassPendingChangeRepository()
+                    val ids = if (state?.hasLocalChanges == true && state.workingHash == workingHash) {
+                        decodeDatabaseWithFallback(remoteBytes, buildCredentials(database), "service-sync-recovery")
+                        checkSyncRegistration(scope, database)
+                        pending.getUnfinishedChangesByDatabase(databaseId).map { it.id }
+                    } else emptyList()
+                    if (baseHash != remoteHash) database.cacheCopyPath?.let { writeInternalRelative(it, remoteBytes) }
+                    remoteDb.withTransaction {
+                        syncService.markSynchronized(databaseId, remoteStat.versionToken, remoteStat.etag,
+                            baseHash = remoteHash, workingHash = workingHash)
+                        pending.settleConflictChanges(databaseId, ids, discardLocalChanges = false)
+                    }
+                    return Result.success(KeePassRemoteSyncResult(syncedDatabaseName, strings.get(R.string.keepass_sync_up_to_date)))
+                }
 
-            if (!localHasChanges) {
-                if (baseHash != remoteHash) database.cacheCopyPath?.let { writeInternalRelative(it, remoteBytes) }
-                syncService.markSynchronized(
-                    databaseId = databaseId,
-                    versionToken = remoteStat.versionToken,
-                    etag = remoteStat.etag,
-                    baseHash = remoteHash,
-                    workingHash = workingHash
-                )
-                return Result.success(KeePassRemoteSyncResult(syncedDatabaseName, strings.get(R.string.keepass_sync_up_to_date)))
+                syncService.markUploadInProgress(databaseId, workingHash)
+                workingBytes to keePassPendingChangeRepository().getUnfinishedChangesByDatabase(databaseId).map { it.id }
             }
-
             progress?.report(VaultSyncStep.VERIFY)
             val (_, verifiedCredentials) = decodeDatabaseWithFallback(
                 workingBytes, buildCredentials(database), "service-sync-local"
             )
             progress?.report(VaultSyncStep.UPLOAD)
-            syncService.markUploadInProgress(databaseId, workingHash)
             val writeResult = try {
                 checkSyncRegistration(scope, database)
                 fileSource.write(
@@ -1146,7 +1179,12 @@ class KeePassKdbxService(
                 )
             } catch (error: Exception) {
                 if (isRemoteVersionConflict(error)) {
-                    syncService.markConflict(databaseId, workingHash, error.message ?: strings.get(R.string.keepass_sync_remote_changed))
+                    fileLock.withLock {
+                        checkSyncRegistration(scope, database)
+                        recoverWorkingCopyLocked(databaseId, scope)
+                        syncService.markConflict(databaseId, KeePassSourceSafety.revisionOf(workingFile).sha256,
+                            error.message ?: strings.get(R.string.keepass_sync_remote_changed))
+                    }
                 }
                 throw error
             }
@@ -1158,18 +1196,11 @@ class KeePassKdbxService(
                 expectedBytes = workingBytes,
                 sourceLabel = "service-sync-upload"
             )
-            checkSyncRegistration(scope, database)
-            database.cacheCopyPath?.let { cachePath ->
-                writeInternalRelative(cachePath, verifiedRemote.bytes)
+            fileLock.withLock {
+                checkSyncRegistration(scope, database)
+                recoverWorkingCopyLocked(databaseId, scope)
+                finishVerifiedUpload(database, syncService, writeResult, verifiedRemote, pendingIds)
             }
-            syncService.markSynchronized(
-                databaseId = databaseId,
-                versionToken = writeResult.versionToken,
-                etag = writeResult.etag,
-                baseHash = verifiedRemote.hash,
-                workingHash = verifiedRemote.hash
-            )
-            invalidateProcessCache(databaseId)
             Result.success(KeePassRemoteSyncResult(syncedDatabaseName, strings.get(R.string.keepass_sync_complete)))
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -2536,7 +2567,7 @@ class KeePassKdbxService(
             require(drafts.map { it.uuid }.distinct().size == drafts.size)
             require(drafts.none { it.uuid in removedUuids }) { "An edited credential cannot also be removed" }
             drafts.forEach { validateNativeFieldNames(it.fields) }
-            mutateDatabase(databaseId) { loaded ->
+            mutateDatabase(databaseId, deferRemoteUpload = true) { loaded ->
                 assertNativeRevision(expectedRevisionToken, loaded.nativeSession.value.revisionToken)
                 removedUuids.forEach { requireUniqueNativeEntry(loaded.nativeSession.value, it) }
                 var staged = loaded.keePassDatabase
@@ -2588,8 +2619,7 @@ class KeePassKdbxService(
                     staged = deleted.database
                     pending += deleted.changeSets
                 }
-                MutationPlan(updatedDatabase = staged, result = Unit,
-                    beforeRemoteUpload = { database, revision -> enqueuePendingChangeSetsIfRemote(database, pending, revision) })
+                MutationPlan(updatedDatabase = staged, result = Unit, deferredChanges = pending)
             }
             Result.success(Unit)
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled
@@ -3736,7 +3766,7 @@ class KeePassKdbxService(
 
     /** Hash the encrypted source; unchanged files require no KDF or projection work. */
     internal suspend fun currentNativeSourceRevision(databaseId: Long): KeePassSourceRevision = withContext(Dispatchers.IO) {
-        withDatabaseMutationLocks(listOf(databaseId)) {
+        mutationMutexForDatabase(databaseId).withLock {
             check(isDatabaseUnlocked(databaseId)) { "KeePass database is locked" }
             val registration = requireNotNull(dao.getDatabaseById(databaseId))
             openDatabaseStreamSource(registration).use { it.revision }
@@ -3782,7 +3812,7 @@ class KeePassKdbxService(
     /** Like KeePassDX's merge-current command: reread this source with the open session's key. */
     internal suspend fun synchronizeCurrentNativeDatabase(databaseId: Long, expectedRevision: String): Int =
         withContext(Dispatchers.IO) {
-            withRemoteDatabaseLocks(databaseId) {
+            withDatabaseMutationLocks(listOf(databaseId)) {
                 // Do not call loadDatabase here: its expiry/signature check can discard the
                 // very in-memory version that must be merged with another client's write.
                 val previous = synchronized(loadedDatabaseCache) { loadedDatabaseCache[databaseId] }
@@ -3898,9 +3928,19 @@ class KeePassKdbxService(
     private fun sameNativeSourceConfiguration(a: LocalKeePassDatabase, b: LocalKeePassDatabase): Boolean =
         registrationFields(a) == registrationFields(b)
 
-    private fun registrationDigest(database: LocalKeePassDatabase): String {
+    private fun registrationDigest(database: LocalKeePassDatabase): String = fieldsDigest(registrationFields(database))
+
+    internal suspend fun workingBinding(database: LocalKeePassDatabase): String {
+        val source = requireNotNull(PasswordDatabase.getDatabase(context).keepassRemoteSourceDao()
+            .getSourceById(requireNotNull(database.sourceId)))
+        return fieldsDigest(registrationFields(database) + with(source) {
+            listOf(id, providerType, baseUrl, accountId, driveId, itemId, remotePath, remoteParentPath, usernameEncrypted, tokenRef)
+        })
+    }
+
+    private fun fieldsDigest(fields: List<Any?>): String {
         val digest = java.security.MessageDigest.getInstance("SHA-256")
-        for (field in registrationFields(database)) {
+        for (field in fields) {
             val bytes = field?.toString()?.toByteArray(Charsets.UTF_8)
             digest.update(java.nio.ByteBuffer.allocate(4).putInt(bytes?.size ?: -1).array())
             if (bytes != null) digest.update(bytes)
@@ -6967,16 +7007,19 @@ class KeePassKdbxService(
     private suspend fun <T> mutateDatabase(
         databaseId: Long,
         forceSyncWrite: Boolean = false,
+        deferRemoteUpload: Boolean = false,
         checkWriteAuthorization: (() -> Unit)? = null,
         verifySourceBeforeWrite: Boolean = false,
         mutation: (LoadedDatabase) -> MutationPlan<T>
     ): T {
         val request = nativeRecordCountCache.capture(databaseId)
+        val mutationContext = currentCoroutineContext()
         val checkMutation: () -> Unit = {
+            mutationContext.ensureActive()
             if (request.authorized) checkSyncSession(request)
             checkWriteAuthorization?.invoke()
         }
-        return withDatabaseMutationLocks(listOf(databaseId)) {
+        return withDatabaseMutationLocks(listOf(databaseId), localOnly = deferRemoteUpload) {
             try {
                 checkMutation()
                 if (forceSyncWrite && shouldForceReloadForWrite(databaseId)) {
@@ -6993,6 +7036,7 @@ class KeePassKdbxService(
                     sourceLastModified = loaded.sourceLastModified,
                     expectedSourceRevision = loaded.sourceRevision,
                     beforeRemoteUpload = plan.beforeRemoteUpload,
+                    deferredChanges = if (deferRemoteUpload) requireNotNull(plan.deferredChanges) else null,
                     checkWriteAuthorization = checkMutation,
                     verifySourceBeforeWrite = verifySourceBeforeWrite,
                 )
@@ -7000,6 +7044,7 @@ class KeePassKdbxService(
                 plan.result
             } catch (e: Exception) {
                 invalidateLoadedDatabaseCache(databaseId)
+                if (e is CancellationException) throw e
                 throw logMutationFailure("mutateDatabase", databaseId, e)
             }
         }
@@ -7320,8 +7365,9 @@ class KeePassKdbxService(
     private fun openUriStreamSource(uri: Uri, missingMessage: String): DatabaseStreamSource {
         val temporary = File.createTempFile("keepass-source-", ".kdbx", context.cacheDir)
         try {
-            val input = openExternalInputStream(uri) ?: throw FileNotFoundException(missingMessage)
-            val revision = copyStreamAndRevision(input, temporary.outputStream())
+            val revision = openExternalInputStream(uri)?.use { input ->
+                temporary.outputStream().use { output -> KeePassSourceSafety.copyAndRevision(input, output) }
+            } ?: throw FileNotFoundException(missingMessage)
             return DatabaseStreamSource(
                 openStream = { temporary.inputStream() },
                 header = readFileHeader(temporary),
@@ -7369,32 +7415,6 @@ class KeePassKdbxService(
             val count = input.read(buffer)
             return if (count <= 0) ByteArray(0) else buffer.copyOf(count)
         }
-    }
-
-    /** Streams a source to a destination while hashing both sides. */
-    private fun copyStreamAndRevision(input: InputStream, output: OutputStream): KeePassSourceRevision {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var size = 0L
-        input.use { source ->
-            output.use { target ->
-                while (true) {
-                    val read = source.read(buffer)
-                    if (read < 0) break
-                    if (read == 0) continue
-                    target.write(buffer, 0, read)
-                    digest.update(buffer, 0, read)
-                    size += read
-                }
-                target.flush()
-            }
-        }
-        return KeePassSourceRevision(
-            sha256 = digest.digest().joinToString(separator = "") { byte ->
-                "%02x".format(byte.toInt() and 0xff)
-            },
-            sizeBytes = size
-        )
     }
 
     private fun resolveCredentials(password: String, keyFileBytes: ByteArray?): CredentialsResolution {
@@ -7492,6 +7512,7 @@ class KeePassKdbxService(
         sourceLastModified: String? = null,
         expectedSourceRevision: KeePassSourceRevision? = null,
         beforeRemoteUpload: (suspend (LocalKeePassDatabase, KeePassSourceRevision) -> Unit)? = null,
+        deferredChanges: List<KeePassChangeSet>? = null,
         checkWriteAuthorization: (() -> Unit)? = null,
         verifySourceBeforeWrite: Boolean = false,
     ) {
@@ -7525,7 +7546,11 @@ class KeePassKdbxService(
                     accessPolicy.requireWritable(database.id)
                 }
             } else null
-            if (database.resolvedActiveStorageLocation() == KeePassStorageLocation.INTERNAL) {
+            val queueUpload = deferredChanges != null && database.isRemoteSource()
+            if (queueUpload) {
+                commitPasswordWorkingCopy(database, artifact, recordCountScope, requireNotNull(expectedSourceRevision),
+                    requireNotNull(deferredChanges), requireNotNull(checkBeforeCommit))
+            } else if (database.resolvedActiveStorageLocation() == KeePassStorageLocation.INTERNAL) {
                 writeInternal(database, artifact.file, checkBeforeCommit)
             } else {
                 writeExternal(
@@ -7534,13 +7559,14 @@ class KeePassKdbxService(
                     targetRevision = encodedRevision,
                     expectedSourceRevision = expectedSourceRevision,
                     checkBeforeCommit = checkBeforeCommit,
+                    preflightSource = verifySourceBeforeWrite,
                 )
             }
             var resolvedSourceEtag = sourceEtag
             var resolvedSourceLastModified = sourceLastModified
             var resolvedDatabase = keePassDatabase
             var persistedRevision = encodedRevision
-            if (database.isRemoteSource()) {
+            if (database.isRemoteSource() && !queueUpload) {
                 beforeRemoteUpload?.invoke(database, encodedRevision)
                 val bytes = artifact.readBytes()
                 val syncOutcome = syncRemoteWorkingCopy(
@@ -7566,6 +7592,92 @@ class KeePassKdbxService(
                 sourceLastModified = resolvedSourceLastModified,
                 recordCountScope = recordCountScope,
             )
+        }
+    }
+
+    private fun clearWorkingJournal(databaseId: Long) {
+        try {
+            workingJournal.complete(databaseId)
+        } catch (error: Exception) {
+            Log.w(TAG, "KeePass commit journal cleanup deferred", error)
+        }
+    }
+
+    internal suspend fun recoverWorkingCopy(databaseId: Long) = withContext(Dispatchers.IO) {
+        val scope = nativeRecordCountCache.capture(databaseId)
+        mutationMutexForDatabase(databaseId).withLock { recoverWorkingCopyLocked(databaseId, scope) }
+    }
+
+    /** Run under the file mutex, before any other writer or upload receipt advances the revision. */
+    private suspend fun recoverWorkingCopyLocked(databaseId: Long, scope: KeePassRecordCountCache.Scope) {
+        if (!KeePassWorkingCopyJournal.exists(context, databaseId)) return
+        checkSyncSession(scope)
+        val save = workingJournal.read(databaseId) ?: return
+        val room = PasswordDatabase.getDatabase(context)
+        room.withTransaction {
+            val database = requireNotNull(dao.getDatabaseById(databaseId))
+            check(database.isRemoteSource() && workingBinding(database) == save.binding)
+            val file = File(context.filesDir, requireNotNull(database.workingCopyPath))
+            val actual = KeePassSourceSafety.revisionOf(file)
+            val state = room.keepassRemoteSyncStateDao().getState(databaseId)
+            checkSyncSession(scope)
+            if (actual.sha256 == save.targetHash && state?.workingHash == save.targetHash) {
+                // Room committed both the queue and hash before the previous process exited.
+                return@withTransaction
+            }
+            check(state?.workingHash == null || state.workingHash == save.previousHash)
+            if (actual.sha256 == save.previousHash) return@withTransaction
+            check(actual.sha256 == save.targetHash) { "Unrecognized KeePass working copy" }
+            check(state?.syncPhase != KeePassSyncPhase.CONFLICT && database.lastSyncStatus != KeePassSyncStatus.CONFLICT)
+            accessPolicy.requireWritable(databaseId)
+            enqueuePendingChangeSetsIfRemote(database, save.changes, actual)
+            RemoteKeePassSyncService(dao, room.keepassRemoteSourceDao(), room.keepassRemoteSyncStateDao(), strings)
+                .markLocalChanges(databaseId, actual.sha256)
+            checkSyncSession(scope)
+        }
+        clearWorkingJournal(databaseId)
+    }
+
+    private suspend fun commitPasswordWorkingCopy(
+        database: LocalKeePassDatabase,
+        artifact: EncodedDatabaseArtifact,
+        recordCountScope: KeePassRecordCountCache.Scope,
+        expectedSourceRevision: KeePassSourceRevision,
+        changes: List<KeePassChangeSet>,
+        checkBeforeCommit: () -> Unit,
+    ) {
+        check(database.sourceId != null && !database.workingCopyPath.isNullOrBlank())
+        val remoteDb = PasswordDatabase.getDatabase(context)
+        val sync = RemoteKeePassSyncService(dao, remoteDb.keepassRemoteSourceDao(),
+            remoteDb.keepassRemoteSyncStateDao(), strings)
+        // Once the encrypted file is replaced, cancellation must not drop its upload state.
+        withContext(NonCancellable) {
+            remoteDb.withTransaction {
+                checkSyncRegistration(recordCountScope, database)
+                check(requireNotNull(dao.getDatabaseById(database.id)).passwordWriteAvailability().canOperate)
+                val state = remoteDb.keepassRemoteSyncStateDao().getState(database.id)
+                check(state?.syncPhase != KeePassSyncPhase.CONFLICT)
+                check(state?.workingHash == null || state.workingHash == expectedSourceRevision.sha256)
+                workingJournal.prepare(KeePassWorkingCopyJournal.Save(
+                    database.id, workingBinding(database), expectedSourceRevision.sha256, artifact.revision.sha256, changes
+                ))
+                enqueuePendingChangeSetsIfRemote(database, changes, artifact.revision)
+                sync.markLocalChanges(database.id, artifact.revision.sha256)
+                writeInternal(database, artifact.file) {
+                    val working = File(context.filesDir, database.workingCopyPath)
+                    check(KeePassSourceSafety.revisionOf(working) == expectedSourceRevision) {
+                        "KeePass working copy changed before save"
+                    }
+                    checkBeforeCommit()
+                }
+            }
+            clearWorkingJournal(database.id)
+            // A scheduling failure must not make the editor resubmit a committed entry.
+            try {
+                enqueueRemoteWorkingCopyUpload(database.id)
+            } catch (error: Exception) {
+                Log.w(TAG, "KeePass upload remains pending for the next unlock", error)
+            }
         }
     }
 
@@ -7657,11 +7769,14 @@ class KeePassKdbxService(
             val remoteSource = remoteDb.keepassRemoteSourceDao().getSourceById(database.sourceId)
                 ?: throw IllegalStateException(strings.get(R.string.keepass_error_remote_source_missing))
             val fileSource = createRemoteFileSource(database, remoteSource)
-            val result = fileSource.writeWorkingCopy(
+            val upload = fileSource.writeWorkingCopy(
                 bytes, sourceRevision.sha256, state?.baseHash, state?.remoteEtag ?: state?.remoteVersionToken,
                 remoteSource.itemId, strings, beforeWrite = { checkSyncRegistration(scope, database) }
             )
-            val verified = verifyRemoteKdbxWrite(database, fileSource, credentials, bytes, sourceRevision, "foreground-upload")
+            val result = upload.receipt
+            val verified = verifyRemoteKdbxWrite(
+                database, fileSource, credentials, bytes, sourceRevision, "foreground-upload", upload.readBack
+            )
             checkSyncRegistration(scope, database)
             updateOneDriveRemoteSourceBindingIfNeeded(database, result)
             database.cacheCopyPath?.let { writeInternalRelative(it, verified.bytes) }
@@ -7719,7 +7834,7 @@ class KeePassKdbxService(
     suspend fun flushPendingRemoteUpload(databaseId: Long): Boolean = withContext(Dispatchers.IO) {
         val scope = nativeRecordCountCache.capture(databaseId)
         if (!scope.authorized) return@withContext false
-        withRemoteDatabaseLocks(databaseId) {
+        remoteUploadMutex(databaseId).withLock {
             uploadRemoteWorkingCopyIfCurrentLocked(databaseId, scope)
         }
     }
@@ -7742,35 +7857,33 @@ class KeePassKdbxService(
         if (database == null || !database.isRemoteSource() || database.sourceId == null) {
             return false
         }
-        val workingBytes = readRemoteWorkingCopyBytes(database) ?: return false
-        val workingHash = GoogleDriveKeePassSupport.sha256Hex(workingBytes)
-        val syncState = syncStateDao.getState(databaseId)
-        if (syncState?.syncPhase == KeePassSyncPhase.CONFLICT || database.lastSyncStatus == KeePassSyncStatus.CONFLICT) return false
-        if (syncState?.hasLocalChanges == false && syncState.workingHash == workingHash) {
-            return false
-        }
-        if (syncState?.workingHash != null && syncState.workingHash != workingHash) {
-            return false
-        }
-
+        val fileLock = mutationMutexForDatabase(databaseId)
         val pendingRepository = keePassPendingChangeRepository()
-        val pendingPlan = KeePassPendingFlushPlanner(pendingRepository).prepare(databaseId)
-        pendingPlan.blocked.forEach { blocked ->
-            pendingRepository.markBlocked(
-                id = blocked.pendingId,
-                reason = "${blocked.reason}: ${blocked.message}"
-            )
+        val upload = fileLock.withLock {
+            checkSyncRegistration(scope, database)
+            recoverWorkingCopyLocked(databaseId, scope)
+            val bytes = readRemoteWorkingCopyBytes(database) ?: return false
+            val hash = GoogleDriveKeePassSupport.sha256Hex(bytes)
+            val state = syncStateDao.getState(databaseId)
+            if (state?.syncPhase == KeePassSyncPhase.CONFLICT || database.lastSyncStatus == KeePassSyncStatus.CONFLICT) return false
+            if (state?.hasLocalChanges == false && state.workingHash == hash) return false
+            if (state?.workingHash != null && state.workingHash != hash) return false
+            val plan = KeePassPendingFlushPlanner(pendingRepository).prepare(databaseId)
+            remoteDb.withTransaction {
+                plan.blocked.forEach { pendingRepository.markBlocked(it.pendingId, "${it.reason}: ${it.message}") }
+                plan.ready.forEach { pendingRepository.markInProgress(it.pendingId) }
+                syncService.markUploadInProgress(databaseId, hash)
+            }
+            // A verified whole-file upload also covers retries whose backoff has not expired.
+            val pendingIds = pendingRepository.getUnfinishedChangesByDatabase(databaseId).map { it.id }
+            PendingUploadSnapshot(bytes, hash, state, plan, pendingIds)
         }
-        pendingPlan.ready.forEach { item ->
-            pendingRepository.markInProgress(item.pendingId)
-        }
-
+        val (workingBytes, workingHash, syncState, pendingPlan) = upload
         var conflictFileSource: KeePassFileSource? = null
         var boundItemId: String? = null
         try {
             val progress = VaultSyncReporter.forTarget(SyncTarget.KeePassDatabase(databaseId))
             progress?.report(VaultSyncStep.CONNECT)
-            syncService.markUploadInProgress(databaseId, workingHash)
             val remoteSource = remoteSourceDao.getSourceById(database.sourceId)
                 ?: throw IllegalStateException(strings.get(R.string.keepass_error_remote_source_missing))
             val fileSource = createRemoteFileSource(database, remoteSource)
@@ -7780,7 +7893,7 @@ class KeePassKdbxService(
                 workingBytes, buildCredentials(database), "worker-local"
             )
             progress?.report(VaultSyncStep.UPLOAD)
-            val writeResult = fileSource.writeWorkingCopy(
+            val written = fileSource.writeWorkingCopy(
                 workingBytes, workingHash, syncState?.baseHash, syncState?.remoteEtag ?: syncState?.remoteVersionToken,
                 remoteSource.itemId, strings, beforeWrite = { checkSyncRegistration(scope, database) }
             )
@@ -7790,122 +7903,128 @@ class KeePassKdbxService(
                 fileSource = fileSource,
                 credentials = credentials,
                 expectedBytes = workingBytes,
-                sourceLabel = "worker-upload"
+                sourceLabel = "worker-upload",
+                readBack = written.readBack
             )
-            checkSyncRegistration(scope, database)
-            updateOneDriveRemoteSourceBindingIfNeeded(
-                database = database,
-                writeResult = writeResult
-            )
-            database.cacheCopyPath?.let { cachePath ->
-                writeInternalRelative(cachePath, verifiedRemote.bytes)
+            val writeResult = written.receipt
+            fileLock.withLock {
+                checkSyncRegistration(scope, database)
+                recoverWorkingCopyLocked(databaseId, scope)
+                updateOneDriveRemoteSourceBindingIfNeeded(database, writeResult)
+                finishVerifiedUpload(database, syncService, writeResult, verifiedRemote, upload.pendingIds)
             }
-
-            val latestBytes = readRemoteWorkingCopyBytes(database)
-            val latestHash = latestBytes?.let { GoogleDriveKeePassSupport.sha256Hex(it) }
-            if (latestHash == null || latestHash == workingHash) {
-                syncService.markSynchronized(
-                    databaseId = database.id,
-                    versionToken = writeResult.versionToken,
-                    etag = writeResult.etag,
-                    baseHash = verifiedRemote.hash,
-                    workingHash = verifiedRemote.hash
-                )
-                pendingPlan.ready.forEach { item ->
-                    pendingRepository.markCompleted(item.pendingId)
-                }
-                pendingPlan.blocked.forEach { item ->
-                    pendingRepository.markCompleted(item.pendingId)
-                }
-            } else {
-                syncService.markUploadedButLocalChanged(
-                    databaseId = database.id,
-                    versionToken = writeResult.versionToken,
-                    etag = writeResult.etag,
-                    baseHash = verifiedRemote.hash,
-                    workingHash = latestHash
-                )
-                pendingPlan.ready.forEach { item ->
-                    pendingRepository.markCompleted(item.pendingId)
-                }
-                pendingPlan.blocked.forEach { item ->
-                    pendingRepository.markCompleted(item.pendingId)
-                }
-                enqueueRemoteWorkingCopyUpload(database.id)
-            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
-            val latestHash = readRemoteWorkingCopyBytes(database)
-                ?.let { GoogleDriveKeePassSupport.sha256Hex(it) }
-                ?: workingHash
-            val fileSource = conflictFileSource
-            var rebaseFailure: Throwable? = null
-            if (isRemoteVersionConflict(error) && fileSource != null) {
-                val rebaseResult = runCatching {
-                    rebasePendingChangesOntoLatestRemote(
-                        database = database,
-                        boundItemId = boundItemId,
-                        fileSource = fileSource,
-                        syncService = syncService,
-                        pendingPlan = pendingPlan,
-                        originalWorkingHash = workingHash,
-                        checkRegistration = { checkSyncRegistration(scope, database) },
+            fileLock.withLock {
+                checkSyncRegistration(scope, database)
+                recoverWorkingCopyLocked(databaseId, scope)
+                val latestHash = KeePassSourceSafety.revisionOf(File(context.filesDir, requireNotNull(database.workingCopyPath))).sha256
+                val fileSource = conflictFileSource
+                var rebaseFailure: Throwable? = null
+                if (isRemoteVersionConflict(error) && fileSource != null) {
+                    val rebaseResult = runCatching {
+                        // Never replay a partial batch over a newer working copy.
+                        val unfinished = pendingRepository.getUnfinishedChangesByDatabase(databaseId)
+                        check(latestHash == workingHash && unfinished.map { it.id } == pendingPlan.ready.map { it.pendingId })
+                        rebasePendingChangesOntoLatestRemote(
+                            database = database,
+                            boundItemId = boundItemId,
+                            fileSource = fileSource,
+                            syncService = syncService,
+                            pendingPlan = pendingPlan,
+                            originalWorkingHash = workingHash,
+                            checkRegistration = { checkSyncRegistration(scope, database) },
+                        )
+                    }.onFailure { failure ->
+                        rebaseFailure = failure
+                    }.getOrNull()
+                    if (rebaseResult != null) {
+                        pendingPlan.ready.forEach { item ->
+                            pendingRepository.markCompleted(item.pendingId)
+                        }
+                        val currentWorkingBytes = readRemoteWorkingCopyBytes(database)
+                        val currentWorkingHash = currentWorkingBytes
+                            ?.let { GoogleDriveKeePassSupport.sha256Hex(it) }
+                            ?: rebaseResult.rebasedHash
+                        if (currentWorkingHash == rebaseResult.rebasedHash) {
+                            syncService.markSynchronized(
+                                databaseId = database.id,
+                                versionToken = rebaseResult.writeResult.versionToken,
+                                etag = rebaseResult.writeResult.etag,
+                                baseHash = rebaseResult.rebasedHash,
+                                workingHash = rebaseResult.rebasedHash
+                            )
+                        } else {
+                            syncService.markUploadedButLocalChanged(
+                                databaseId = database.id,
+                                versionToken = rebaseResult.writeResult.versionToken,
+                                etag = rebaseResult.writeResult.etag,
+                                baseHash = rebaseResult.rebasedHash,
+                                workingHash = currentWorkingHash
+                            )
+                            enqueueRemoteWorkingCopyUpload(database.id)
+                        }
+                        return true
+                    }
+                    syncService.markConflict(
+                        databaseId = database.id,
+                        workingHash = latestHash,
+                        failureMessage = rebaseFailure?.message
+                            ?: error.message
+                            ?: strings.get(R.string.keepass_sync_remote_changed)
                     )
-                }.onFailure { failure ->
-                    rebaseFailure = failure
-                }.getOrNull()
-                if (rebaseResult != null) {
-                    pendingPlan.ready.forEach { item ->
-                        pendingRepository.markCompleted(item.pendingId)
-                    }
-                    val currentWorkingBytes = readRemoteWorkingCopyBytes(database)
-                    val currentWorkingHash = currentWorkingBytes
-                        ?.let { GoogleDriveKeePassSupport.sha256Hex(it) }
-                        ?: rebaseResult.rebasedHash
-                    if (currentWorkingHash == rebaseResult.rebasedHash) {
-                        syncService.markSynchronized(
-                            databaseId = database.id,
-                            versionToken = rebaseResult.writeResult.versionToken,
-                            etag = rebaseResult.writeResult.etag,
-                            baseHash = rebaseResult.rebasedHash,
-                            workingHash = rebaseResult.rebasedHash
-                        )
-                    } else {
-                        syncService.markUploadedButLocalChanged(
-                            databaseId = database.id,
-                            versionToken = rebaseResult.writeResult.versionToken,
-                            etag = rebaseResult.writeResult.etag,
-                            baseHash = rebaseResult.rebasedHash,
-                            workingHash = currentWorkingHash
-                        )
-                        enqueueRemoteWorkingCopyUpload(database.id)
-                    }
-                    return true
+                } else {
+                    syncService.markLocalChanges(database.id, latestHash)
+                    syncService.markSyncFailure(
+                        databaseId = database.id,
+                        failureCode = "REMOTE_BACKGROUND_UPLOAD_FAILED",
+                        failureMessage = error.message ?: strings.get(R.string.keepass_operation_remote_sync_failed)
+                    )
                 }
-                syncService.markConflict(
-                    databaseId = database.id,
-                    workingHash = latestHash,
-                    failureMessage = rebaseFailure?.message
-                        ?: error.message
-                        ?: strings.get(R.string.keepass_sync_remote_changed)
-                )
-            } else {
-                syncService.markLocalChanges(database.id, latestHash)
-                syncService.markSyncFailure(
-                    databaseId = database.id,
-                    failureCode = "REMOTE_BACKGROUND_UPLOAD_FAILED",
-                    failureMessage = error.message ?: strings.get(R.string.keepass_operation_remote_sync_failed)
-                )
-            }
-            pendingPlan.ready.forEach { item ->
-                pendingRepository.markFailed(
-                    id = item.pendingId,
-                    error = rebaseFailure ?: error,
-                    retryDelayMillis = PENDING_CHANGE_UPLOAD_RETRY_DELAY_MILLIS
-                )
+                pendingPlan.ready.forEach { item ->
+                    pendingRepository.markFailed(
+                        id = item.pendingId,
+                        error = rebaseFailure ?: error,
+                        retryDelayMillis = PENDING_CHANGE_UPLOAD_RETRY_DELAY_MILLIS
+                    )
+                }
             }
             throw error
         }
         return true
+    }
+
+    private data class PendingUploadSnapshot(
+        val bytes: ByteArray,
+        val hash: String,
+        val state: KeepassRemoteSyncState?,
+        val pending: KeePassPendingFlushPlan,
+        val pendingIds: List<Long>,
+    )
+
+    /** Called under the file lock. An older upload can only acknowledge its own snapshot. */
+    private suspend fun finishVerifiedUpload(
+        database: LocalKeePassDatabase,
+        sync: RemoteKeePassSyncService,
+        result: FileSourceWriteResult,
+        verifiedRemote: RemoteKdbxVerification,
+        pendingIds: List<Long>,
+    ) {
+        database.cacheCopyPath?.let { writeInternalRelative(it, verifiedRemote.bytes) }
+        val file = File(context.filesDir, requireNotNull(database.workingCopyPath))
+        val latest = KeePassSourceSafety.revisionOf(file).sha256
+        PasswordDatabase.getDatabase(context).withTransaction {
+            if (latest == verifiedRemote.hash) {
+                sync.markSynchronized(database.id, result.versionToken, result.etag,
+                    baseHash = verifiedRemote.hash, workingHash = verifiedRemote.hash)
+            } else {
+                sync.markUploadedButLocalChanged(database.id, result.versionToken, result.etag,
+                    baseHash = verifiedRemote.hash, workingHash = latest)
+            }
+            keePassPendingChangeRepository().settleConflictChanges(database.id, pendingIds, discardLocalChanges = false)
+        }
+        if (latest != verifiedRemote.hash) enqueueRemoteWorkingCopyUpload(database.id)
     }
 
     private data class KeePassRemoteRebaseResult(
@@ -8050,11 +8169,12 @@ class KeePassKdbxService(
         credentials: Credentials,
         expectedBytes: ByteArray,
         expectedRevision: KeePassSourceRevision = KeePassSourceSafety.revisionOf(expectedBytes),
-        sourceLabel: String
+        sourceLabel: String,
+        readBack: ByteArray? = null,
     ): RemoteKdbxVerification {
         val expectedHash = expectedRevision.sha256
         return try {
-            val remoteBytes = fileSource.read()
+            val remoteBytes = readBack ?: fileSource.read()
             val remoteRevision = KeePassSourceSafety.revisionOf(remoteBytes)
             if (remoteRevision != expectedRevision) {
                 throw IOException(
@@ -8229,58 +8349,34 @@ class KeePassKdbxService(
         }
     }
 
-    private fun writeInternalFile(file: File, bytes: ByteArray) {
+    private fun writeInternalFile(file: File, bytes: ByteArray) = replaceInternalFile(file) { it.write(bytes) }
+
+    private fun writeInternalFile(file: File, encodedFile: File, checkBeforeCommit: (() -> Unit)?) =
+        replaceInternalFile(file, checkBeforeCommit) { output ->
+            encodedFile.inputStream().use { input -> input.copyTo(output) }
+        }
+
+    private fun replaceInternalFile(
+        file: File,
+        checkBeforeCommit: (() -> Unit)? = null,
+        write: (FileOutputStream) -> Unit,
+    ) {
         val parent = file.parentFile ?: throw IOException(strings.get(R.string.storage_error_invalid_path))
         if (!parent.isDirectory && !parent.mkdirs()) throw IOException(strings.get(R.string.storage_error_create_directory))
         val tempFile = File.createTempFile("kdbx-", ".tmp", parent)
         try {
             FileOutputStream(tempFile).use {
-                it.write(bytes)
+                write(it)
                 it.flush()
                 it.fd.sync()
             }
+            checkBeforeCommit?.invoke()
             // Android rename replaces the destination atomically on the same filesystem.
             // A failed rename must never fall back to truncating the last good copy.
             if (!tempFile.renameTo(file)) throw IOException(strings.get(R.string.keepass_operation_remote_sync_failed))
         } finally {
             tempFile.delete()
         }
-    }
-
-    private fun writeInternalFile(file: File, encodedFile: File, checkBeforeCommit: (() -> Unit)? = null) {
-        val parent = file.parentFile ?: throw IOException(strings.get(R.string.storage_error_invalid_path))
-        if (!parent.exists() && !parent.mkdirs()) throw IOException(strings.get(R.string.storage_error_create_directory))
-        val tempFile = File(parent, "${file.name}.tmp")
-        val backupFile = File(parent, "${file.name}.bak")
-        encodedFile.inputStream().use { input ->
-            FileOutputStream(tempFile).use { output ->
-                input.copyTo(output)
-                output.flush()
-                output.fd.sync()
-            }
-        }
-        try {
-            checkBeforeCommit?.invoke()
-        } catch (error: Exception) {
-            // No source/backup rename or write has begun. Do not enter a rollback path.
-            tempFile.delete()
-            throw error
-        }
-        if (file.exists()) {
-            if (backupFile.exists()) backupFile.delete()
-            if (!file.renameTo(backupFile)) backupFile.delete()
-        }
-        if (!tempFile.renameTo(file)) {
-            tempFile.inputStream().use { input ->
-                FileOutputStream(file).use { output ->
-                    input.copyTo(output)
-                    output.flush()
-                    output.fd.sync()
-                }
-            }
-            tempFile.delete()
-        }
-        if (backupFile.exists()) backupFile.delete()
     }
 
     private fun writeExternal(
@@ -8308,66 +8404,81 @@ class KeePassKdbxService(
         targetRevision: KeePassSourceRevision,
         expectedSourceRevision: KeePassSourceRevision?,
         checkBeforeCommit: (() -> Unit)? = null,
+        preflightSource: Boolean = true,
     ) {
         val uri = Uri.parse(database.resolvedActiveFilePath())
-        val originalRevision = openExternalInputStream(uri)?.use(KeePassSourceSafety::revisionOf)
-            ?: throw IOException(strings.get(R.string.storage_error_read_database))
-        expectedSourceRevision?.let { expected ->
-            KeePassSourceSafety.requireUnchanged(
-                expectedRevision = expected,
-                currentRevision = originalRevision,
-                sourceLabel = uri.toString(),
-                strings = strings,
-            )
+        // The verified recovery copy hashes the live document immediately before replacement.
+        // A separate preflight is needed for strict writes or when there is no known revision.
+        val originalRevision = if (preflightSource || expectedSourceRevision == null) {
+            val current = openExternalInputStream(uri)?.use(KeePassSourceSafety::revisionOf)
+                ?: throw IOException(strings.get(R.string.storage_error_read_database))
+            if (expectedSourceRevision != null) {
+                KeePassSourceSafety.requireUnchanged(expectedSourceRevision, current, uri.toString(), strings)
+            }
+            current
+        } else {
+            expectedSourceRevision
         }
         val recoveryCopy = openExternalInputStream(uri)?.use { input ->
-            recoveryStore.create(database.id, input)
+            recoveryStore.create(database.id, input) { revision ->
+                KeePassSourceSafety.requireUnchanged(originalRevision, revision, uri.toString(), strings)
+            }
         } ?: throw IOException(strings.get(R.string.storage_error_recovery_copy))
-        KeePassSourceSafety.requireUnchanged(
-            expectedRevision = originalRevision,
-            currentRevision = KeePassSourceSafety.revisionOf(recoveryCopy.file),
-            sourceLabel = uri.toString(),
-            strings = strings,
-        )
-        // Deliberately outside the write/rollback try: authorization failure must never
-        // rewrite an untouched source with a recovery copy. Keep that encrypted copy.
-        checkBeforeCommit?.invoke()
-        var writeCompleted = false
-        try {
-            writeExternalFile(uri, encodedFile)
-            writeCompleted = true
-            val writtenRevision = openExternalInputStream(uri)?.use(KeePassSourceSafety::revisionOf)
-                ?: throw IOException(strings.get(R.string.storage_error_verify_database))
-            if (writtenRevision != targetRevision) {
-                throw IOException(strings.get(R.string.storage_error_write_verification))
-            }
-            if (!recoveryStore.deleteVerified(recoveryCopy)) {
-                Log.w(TAG, "Verified KeePass recovery copy could not be removed: ${recoveryCopy.file}")
-            }
-            recoveryStore.prune(database.id)
-        } catch (e: Exception) {
-            // A complete write followed by different/unreadable contents may be another
-            // application's save. Never overwrite it with our older recovery copy.
-            if (writeCompleted) {
-                Log.e(TAG, "External KeePass verification failed; preserved current file and recovery copy", e)
-                throw normalizeError(e)
-            }
-            val restored = runCatching {
-                writeExternalFile(uri, recoveryCopy.file)
-                val restoredRevision = openExternalInputStream(uri)?.use(KeePassSourceSafety::revisionOf)
-                if (restoredRevision != originalRevision) {
-                    throw IOException(strings.get(R.string.storage_error_rollback_verification))
+
+        encodedFile.inputStream().use { input ->
+            checkBeforeCommit?.invoke()
+            val output = openExternalOutputStream(uri) {
+                // A rejected open can block while another client saves or the session locks.
+                val current = openExternalInputStream(uri)?.use(KeePassSourceSafety::revisionOf)
+                    ?: throw IOException(strings.get(R.string.storage_error_read_database))
+                KeePassSourceSafety.requireUnchanged(originalRevision, current, uri.toString(), strings)
+                checkBeforeCommit?.invoke()
+            } ?: throw IOException(strings.get(R.string.storage_error_write_database))
+            try {
+                output.use {
+                    input.copyTo(it)
+                    it.flush()
                 }
-            }.isSuccess
-            if (restored) {
-                recoveryStore.deleteVerified(recoveryCopy)
-            } else {
-                Log.e(
-                    TAG,
-                    "External KeePass restore failed; retained recovery copy at ${recoveryCopy.file}"
-                )
+            } catch (error: IOException) {
+                restoreInterruptedWrite(uri, encodedFile, recoveryCopy, checkBeforeCommit)
+                throw normalizeError(error)
             }
-            throw normalizeError(e)
+        }
+
+        val writtenRevision = openExternalInputStream(uri)?.use(KeePassSourceSafety::revisionOf)
+            ?: throw IOException(strings.get(R.string.storage_error_verify_database))
+        if (writtenRevision != targetRevision) {
+            throw IOException(strings.get(R.string.storage_error_write_verification))
+        }
+        if (!recoveryStore.deleteVerified(recoveryCopy)) {
+            Log.w(TAG, "Verified KeePass recovery copy could not be removed: ${recoveryCopy.file}")
+        }
+        recoveryStore.prune(database.id)
+    }
+
+    private fun restoreInterruptedWrite(
+        uri: Uri,
+        encodedFile: File,
+        recoveryCopy: KeePassRecoveryCopy,
+        checkBeforeCommit: (() -> Unit)?,
+    ) {
+        // A failed close may still have committed the whole file. Preserve complete,
+        // unreadable or unrelated contents and leave the verified copy for recovery.
+        fun checkInterrupted() {
+            check(openExternalInputStream(uri)?.use { KeePassSourceSafety.isIncompleteWrite(it, encodedFile) } == true)
+            checkBeforeCommit?.invoke()
+        }
+        try {
+            check(recoveryStore.verify(recoveryCopy))
+            recoveryCopy.file.inputStream().use { input ->
+                checkInterrupted()
+                writeUriCopyVerified(uri, input, recoveryCopy.revision, ::checkInterrupted)
+            }
+            recoveryStore.deleteVerified(recoveryCopy)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w(TAG, "External KeePass recovery copy retained after write failure", error)
         }
     }
 
@@ -8378,11 +8489,12 @@ class KeePassKdbxService(
         } ?: throw IOException(strings.get(R.string.storage_error_write_database))
     }
 
-    private fun openExternalOutputStream(uri: Uri) =
+    private fun openExternalOutputStream(uri: Uri, beforeRetry: () -> Unit = {}): OutputStream? =
         try {
             context.contentResolver.openOutputStream(uri, "wt")
         } catch (e: Exception) {
             if (e !is FileNotFoundException && e !is UnsupportedOperationException && e !is IllegalArgumentException) throw e
+            beforeRetry()
             context.contentResolver.openOutputStream(uri, "rwt")
         }
 
@@ -8390,14 +8502,8 @@ class KeePassKdbxService(
         databaseId: Long
     ): Result<KeePassRemoteConflictPreview> = withContext(Dispatchers.IO) {
         val scope = nativeRecordCountCache.capture(databaseId)
-        withRemoteDatabaseLocks(databaseId) { inspectCurrentRemoteConflictLocked(databaseId, scope) }
+        withDatabaseMutationLocks(listOf(databaseId)) { inspectCurrentRemoteConflictLocked(databaseId, scope) }
     }
-
-    private suspend fun <T> withRemoteDatabaseLocks(databaseId: Long, block: suspend () -> T): T =
-        withDatabaseMutationLocks(listOf(databaseId)) {
-            // Keep the same order as a local edit followed by a foreground upload.
-            remoteUploadMutex(databaseId).withLock { block() }
-        }
 
     private suspend fun inspectCurrentRemoteConflictLocked(
         databaseId: Long,
@@ -8427,13 +8533,6 @@ class KeePassKdbxService(
         }
     }
 
-    private fun writeExternalFile(uri: Uri, sourceFile: File) {
-        openExternalOutputStream(uri)?.use { output ->
-            sourceFile.inputStream().use { input -> input.copyTo(output) }
-            output.flush()
-        } ?: throw IOException(strings.get(R.string.storage_error_write_database))
-    }
-
     internal suspend fun resolveCurrentRemoteConflict(
         databaseId: Long,
         decision: KeePassConflictDecision,
@@ -8442,7 +8541,7 @@ class KeePassKdbxService(
         selections: Map<String, KeePassConflictResolutionSide> = emptyMap()
     ): Result<KeePassRemoteConflictResolution> = withContext(Dispatchers.IO) {
         val scope = nativeRecordCountCache.capture(databaseId)
-        withRemoteDatabaseLocks(databaseId) {
+        withDatabaseMutationLocks(listOf(databaseId)) {
             resolveCurrentRemoteConflictLocked(
                 databaseId, decision, expectedLocalRevision, expectedRemoteRevision, selections, scope
             )
@@ -8759,8 +8858,9 @@ class KeePassKdbxService(
         uri: Uri,
         input: InputStream,
         expectedRevision: KeePassSourceRevision,
+        beforeRetry: () -> Unit = {},
     ) {
-        openExternalOutputStream(uri)?.use { output ->
+        openExternalOutputStream(uri, beforeRetry)?.use { output ->
             val copiedRevision = KeePassSourceSafety.copyAndRevision(input, output)
             output.flush()
             if (copiedRevision != expectedRevision) {
