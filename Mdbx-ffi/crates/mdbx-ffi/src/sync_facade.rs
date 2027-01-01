@@ -133,6 +133,14 @@ pub struct MdbxIncrementalSyncApplyResult {
     pub missing_parent_count: u32,
 }
 
+/// Local export coverage is distinct from the sender's per-stream result.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MdbxIncrementalSyncReceipt {
+    pub applied: MdbxIncrementalSyncApplyResult,
+    pub local_after: MdbxIncrementalSyncCheckpoint,
+    pub received_only: bool,
+}
+
 /// Metadata for one authenticated complete bundle intended for explicit,
 /// user-mediated transfer. The binary payload remains in the caller-owned
 /// file so UniFFI never needs to allocate an unbounded byte vector.
@@ -1321,27 +1329,49 @@ impl MdbxVault {
         expected_base: MdbxIncrementalSyncCheckpoint,
         expected_resume: Option<MdbxIncrementalSyncResume>,
     ) -> Result<MdbxIncrementalSyncApplyResult, MdbxFfiError> {
-        let expected_base = expected_base.into_core()?;
-        let expected_resume = expected_resume
-            .map(MdbxIncrementalSyncResume::into_core)
-            .transpose()?;
         let mut conn = self.conn.write().map_err(MdbxFfiError::from)?;
         let (bundle, _) = read_incremental_segment(&conn, Path::new(&source))?;
-        let applied = PeerSyncService::apply_incremental_segment(
+        apply_segment(
             &mut conn,
             &self.device_id,
             &bundle,
-            &expected_base,
-            expected_resume.as_ref(),
+            expected_base,
+            expected_resume,
+        )
+    }
+
+    /// The caller captures local_before under its vault write lock and must still
+    /// match it against the durable export cursor after all referenced blobs arrive.
+    pub fn apply_incremental_sync_segment_with_receipt(
+        &self,
+        source: String,
+        expected_base: MdbxIncrementalSyncCheckpoint,
+        expected_resume: Option<MdbxIncrementalSyncResume>,
+        local_before: MdbxIncrementalSyncCheckpoint,
+    ) -> Result<MdbxIncrementalSyncReceipt, MdbxFfiError> {
+        let before = local_before.into_core()?;
+        let mut conn = self.conn.write().map_err(MdbxFfiError::from)?;
+        let (bundle, _) = read_incremental_segment(&conn, Path::new(&source))?;
+        let applied = apply_segment(
+            &mut conn,
+            &self.device_id,
+            &bundle,
+            expected_base,
+            expected_resume,
         )?;
-        let next_resume = PeerSyncService::next_resume(&bundle)?;
-        Ok(MdbxIncrementalSyncApplyResult {
-            result: bundle.manifest.result.into(),
-            next_resume: next_resume.map(Into::into),
-            applied_commits: applied.applied_commits,
-            skipped_commits: applied.skipped_commits,
-            conflict_count: applied.conflict_count,
-            missing_parent_count: applied.missing_parent_count,
+        let after = PeerSyncService::current_checkpoint(&conn)?;
+        // A failed optional proof leaves the ordinary export path responsible for
+        // the interval. Never turn a committed apply into a missing-parent retry.
+        let received_only = applied.conflict_count == 0
+            && applied.skipped_commits == 0
+            && applied.missing_parent_count == 0
+            && ((before == bundle.manifest.base && after == bundle.manifest.result)
+                || PeerSyncService::covers_local_interval(&conn, &bundle, &before, &after)
+                    .unwrap_or(false));
+        Ok(MdbxIncrementalSyncReceipt {
+            applied,
+            local_after: after.into(),
+            received_only,
         })
     }
 
@@ -1677,6 +1707,34 @@ fn sha256_file(path: &Path) -> Result<Vec<u8>, MdbxFfiError> {
         hasher.update(&buffer[..count]);
     }
     Ok(hasher.finalize().to_vec())
+}
+
+fn apply_segment(
+    conn: &mut mdbx_storage::connection::VaultConnection,
+    device_id: &str,
+    bundle: &IncrementalSyncBundle,
+    expected_base: MdbxIncrementalSyncCheckpoint,
+    expected_resume: Option<MdbxIncrementalSyncResume>,
+) -> Result<MdbxIncrementalSyncApplyResult, MdbxFfiError> {
+    let expected_base = expected_base.into_core()?;
+    let expected_resume = expected_resume
+        .map(MdbxIncrementalSyncResume::into_core)
+        .transpose()?;
+    let applied = PeerSyncService::apply_incremental_segment(
+        conn,
+        device_id,
+        bundle,
+        &expected_base,
+        expected_resume.as_ref(),
+    )?;
+    Ok(MdbxIncrementalSyncApplyResult {
+        result: bundle.manifest.result.clone().into(),
+        next_resume: PeerSyncService::next_resume(bundle)?.map(Into::into),
+        applied_commits: applied.applied_commits,
+        skipped_commits: applied.skipped_commits,
+        conflict_count: applied.conflict_count,
+        missing_parent_count: applied.missing_parent_count,
+    })
 }
 
 fn read_incremental_segment(

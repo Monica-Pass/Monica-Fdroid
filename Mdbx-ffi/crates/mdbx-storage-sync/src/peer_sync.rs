@@ -305,6 +305,65 @@ impl PeerSyncService {
         )
     }
 
+    /// Check the local interval immediately after a successful authenticated apply.
+    /// Device-local sequence numbers may differ even for identical batches. Never
+    /// advance past a locally authored merge, acknowledgement or unrelated write.
+    pub fn covers_local_interval(
+        conn: &VaultConnection,
+        bundle: &IncrementalSyncBundle,
+        before: &IncrementalBundleCheckpoint,
+        after: &IncrementalBundleCheckpoint,
+    ) -> StorageResult<bool> {
+        let (Some(commits), Some(deltas)) = (&before.commit_inventory, &before.delta_inventory)
+        else {
+            return Ok(false);
+        };
+        let manifest = &bundle.manifest;
+        if manifest.vault_id != vault_id(conn)? {
+            return Ok(false);
+        }
+        let page =
+            CommitInventoryRepo::list(conn, Some(commits), MAX_COMMIT_INVENTORY_PAGE_SIZE, None)?;
+        if page.next_cursor.is_some() || Some(&page.checkpoint) != after.commit_inventory.as_ref() {
+            return Ok(false);
+        }
+        let received: HashSet<_> = manifest
+            .commit_inventory
+            .iter()
+            .map(|c| &c.commit_id)
+            .collect();
+        if page.items.iter().any(|c| !received.contains(&c.commit_id)) {
+            return Ok(false);
+        }
+        let page = SyncDeltaInventoryRepo::list(
+            conn,
+            Some(deltas),
+            MAX_SYNC_DELTA_INVENTORY_PAGE_SIZE,
+            None,
+        )?;
+        if page.next_cursor.is_some() || Some(&page.checkpoint) != after.delta_inventory.as_ref() {
+            return Ok(false);
+        }
+        let limits = SyncDeltaLimits::default();
+        for item in page.items {
+            let Some(delta) = manifest
+                .delta_inventory
+                .iter()
+                .find(|d| d.batch_id == item.batch_id)
+            else {
+                return Ok(false);
+            };
+            let Some(envelope) = load_sync_delta_envelope(conn, &item.batch_id, limits)? else {
+                return Ok(false);
+            };
+            let payload = sync_delta_object_payload(&envelope, limits)?;
+            if Sha256::digest(&payload.ciphertext)[..] != delta.object_payload_sha256[..] {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     pub fn next_resume(
         bundle: &IncrementalSyncBundle,
     ) -> StorageResult<Option<IncrementalBundleResume>> {
@@ -922,6 +981,7 @@ mod tests {
         )
         .unwrap();
 
+        let before = PeerSyncService::current_checkpoint(&left_conn).unwrap();
         PeerSyncService::apply_incremental_segment(
             &mut left_conn,
             "left-device",
@@ -938,6 +998,42 @@ mod tests {
             None,
         )
         .unwrap();
+        let after = PeerSyncService::current_checkpoint(&left_conn).unwrap();
+        assert_ne!(before, right_segment.manifest.base);
+        assert_ne!(after, right_segment.manifest.result);
+        assert!(PeerSyncService::covers_local_interval(
+            &left_conn,
+            &right_segment,
+            &before,
+            &after
+        )
+        .unwrap());
+        // Starting before the local edit must not acknowledge that edit.
+        assert!(
+            !PeerSyncService::covers_local_interval(&left_conn, &right_segment, &base, &after)
+                .unwrap()
+        );
+        let mut different = right_segment.clone();
+        different.manifest.delta_inventory[0].object_payload_sha256[0] ^= 1;
+        assert!(
+            !PeerSyncService::covers_local_interval(&left_conn, &different, &before, &after)
+                .unwrap()
+        );
+        ProjectRepo::create(
+            &left_conn,
+            &CommitContext::new("left-device".to_string()),
+            "Later",
+            None,
+            None,
+        )
+        .unwrap();
+        assert!(!PeerSyncService::covers_local_interval(
+            &left_conn,
+            &right_segment,
+            &before,
+            &after
+        )
+        .unwrap());
         for connection in [&left_conn, &right_conn] {
             assert!(title_exists(connection, "Left only"));
             assert!(title_exists(connection, "Right only"));

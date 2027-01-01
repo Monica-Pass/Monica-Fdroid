@@ -1,9 +1,9 @@
 {
   "schema": "monica-android-mdbx3-source-provenance-v1",
   "source_manifest": "MDBX3_SOURCE_MANIFEST.json",
-  "source_manifest_sha256": "cfa013f8464e2d7f4a887a0838d6cb402ca37052f760b9dff27d434a534096f6",
+  "source_manifest_sha256": "04d07be126bd7d40ae7e8bc614403ed1af8c57b5c31fc2d8ff4376170e4f7cab",
   "base_commit": "903920d3fb3f8a7acee25da683b6c5c97f49bb51",
-  "android_tree": "bb0608bd2ef9fb384e35f65a426d38db9405a04c",
+  "android_tree": "d0fb28135fbc87389e1380063e1b39e88a1b54f5",
   "runtime": {
     "name": "MDBX3",
     "storage_format": "MDBX-3",
@@ -24,7 +24,7 @@
     "fdroid": "Gradle buildMdbxFfiFromSource from vendored Mdbx-ffi"
   },
   "binding": {
-    "sha256": "d63238b88249f591350769e884621d798f04bb3e483f6675d49e9f46f76f4ef7",
+    "sha256": "394421db010f3a0e2c1e075ef2831750cade397b6b78ad66d8b640fb1aa398ed",
     "normalization": "LF",
     "uniffi_contract_version": 30
   },
