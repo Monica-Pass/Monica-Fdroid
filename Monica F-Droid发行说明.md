@@ -55,6 +55,7 @@
 
 ### 数据库同步与性能
 
+- **KDBX 编辑与返回列表。** 保存后，密码列表、目录和详情从同一份已提交的数据库版本读取数据。复用未变更的独立条目，查看历史时再加载对应的版本详情。
 - **KDBX 列表加载。** 在同一前台会话中返回未变化的密码列表时，已验证的密码和笔记可以一起显示。首次读取时用筛选栏和卡片占位，锁库或切到后台时立即隐藏条目。
 - **远程 KDBX 密码保存。** 新建或编辑密码后，Monica 先写入本机的加密 KDBX 文件并记录待上传的修改，随后返回列表，在后台同步。上传中可以继续编辑。连接中断后会保留待同步内容，重新解锁时会检查未完成的保存。打开列表时复用当前已解锁库的条目和堆叠信息。
 - 选择存储位置、移动或复制条目时，可以逐级展开文件夹，也可以用完整路径搜索折叠目录中的子文件夹。搜索结果显示上级路径，展开、收起和选择文件夹时提供触觉反馈。 [#237](https://github.com/Monica-Pass/Monica/pull/237)
@@ -132,6 +133,7 @@
 
 ### Database sync and performance
 
+- **Editing KDBX entries and returning to the list.** After a save, the password list, folders and details use the same committed database revision. Monica reuses unchanged independent entries and loads version details when you view an entry’s history.
 - **KDBX list loading.** Returning to an unchanged password list in the same foreground session shows verified passwords and notes together. Filter and card placeholders appear during the first read. Locking the vault or leaving the app hides entries immediately.
 - **Saving passwords in remote KDBX files.** Monica writes a new or edited password to the encrypted KDBX file on this device and records the pending change before returning to the list. You can keep editing during upload. Pending changes survive connection failures, and Monica checks for interrupted saves at unlock. The list reuses entries and stack information from the current unlocked database.
 - Expand folders in the storage, move and copy pickers or search by full path, even inside collapsed branches. Results show the parent path. Expanding, collapsing and selecting folders now give haptic feedback. [#237](https://github.com/Monica-Pass/Monica/pull/237)

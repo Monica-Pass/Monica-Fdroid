@@ -873,10 +873,14 @@ class LocalKeePassViewModel(
         return appDatabase.keepassRemoteSyncStateDao().getStateFlow(databaseId)
     }
 
+    internal fun publishListGroups(databaseId: Long, groups: List<KeePassGroupInfo>) {
+        _groupsByDatabase.update { current -> current + (databaseId to groups) }
+    }
+
     fun refreshGroups(databaseId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val groups = workspaceRepository.listGroups(databaseId).getOrDefault(emptyList())
-            _groupsByDatabase.update { current -> current + (databaseId to groups) }
+            publishListGroups(databaseId, groups)
         }
     }
 
