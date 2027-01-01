@@ -55,6 +55,7 @@
 
 ### 数据库同步与性能
 
+- MDBX 通过 WebDAV 双向同步时，上传期间可提前下载一个远端分段，上传确认后再校验并应用。
 - **新增可选的 WebRTC 同步。** 两台 Android 设备可手动交换连接码，或通过自己的 WebDAV、自建 WebSocket 配对和重连。首次连接需双方核对六位数字，可自行配置 STUN 和 TURN。详见[使用与部署指南](docs/webrtc-sync.md)。
 - WebRTC 同步会在核对设备身份的同时清理 WebDAV 临时连接文件，减少配对等待。传输记录和附件时合并小包，断点续传时减少重复读取，仍会校验完整文件。
 - **KDBX 编辑与返回列表。** 保存后，密码列表、目录和详情从同一份已提交的数据库版本读取数据。复用未变更的独立条目，查看历史时再加载对应的版本详情。
@@ -135,6 +136,7 @@
 
 ### Database sync and performance
 
+- During two-way MDBX sync over WebDAV, Monica can download one incoming segment while uploading local changes. It verifies and applies the segment after the upload is confirmed.
 - **Optional WebRTC sync for Android.** Exchange codes manually or use your own WebDAV or self-hosted WebSocket service to pair and reconnect. Verify six digits on both devices before the first sync. You can supply your own STUN and TURN servers. See the [setup guide in Chinese](docs/webrtc-sync.md).
 - WebRTC sync now cleans up temporary WebDAV signaling files while authenticating devices. It batches small writes and reads less data when resuming transfers, while still verifying the entire file.
 - **Editing KDBX entries and returning to the list.** After a save, the password list, folders and details use the same committed database revision. Monica reuses unchanged independent entries and loads version details when you view an entry’s history.
