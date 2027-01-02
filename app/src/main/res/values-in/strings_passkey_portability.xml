@@ -13,7 +13,7 @@
     <string name="passkey_portability_missing_hint">Tidak ditemukan kunci pribadi yang dapat digunakan pada perangkat ini. Catatan ini saja tidak dapat masuk di sini atau di perangkat lain.</string>
     <string name="passkey_portability_backup_hint">Kredensial ini ditandai sebagai tidak memenuhi syarat pencadangan. Hanya destinasi yang mempertahankan properti tersebut yang dapat menggunakannya; konversi ke Bitwarden atau pertukaran kredensial diblokir.</string>
     <string name="passkey_portability_counter_hint">Kredensial ini memiliki riwayat penghitung tanda tangan bukan nol. Monica menggunakan penghitung nol; penggunaan lintas perangkat mungkin ditolak oleh situs web yang memeriksa penghitung sebelumnya.</string>
-    <string name="passkey_portability_algorithm_hint">Tujuan harus mendukung algoritma kunci yang sama. Transfer Bitwarden saat ini hanya mendukung ES256.</string>
+    <string name="passkey_portability_algorithm_hint">Tujuan harus mendukung algoritma kunci yang sama. Transfer Bitwarden saat ini hanya mendukung ES256 / ES384.</string>
     <string name="passkey_portability_invalid_hint">Properti cadangan bertentangan. Penandatanganan tidak boleh secara diam-diam mengubah properti terdaftar; simpan kredensial sumber untuk pemulihan.</string>
     <string name="passkey_portability_unknown_hint">Kemampuan kunci tidak dapat diperiksa. Buka kunci database sumber dan coba lagi.</string>
     <string name="passkey_sign_in_origin">Asal permintaan masuk</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">Transfer ini tidak dapat mempertahankan rahasia PRF. Kunci sandi tetap di lokasi asal.</string>
     <string name="passkey_requesting_app">Aplikasi peminta</string>
     <string name="passkey_create_origin">Asal permintaan</string>
+    <string name="passkey_algorithm_unavailable">Situs dan brankas yang dipilih tidak mendukung algoritma kunci sandi yang sama.</string>
+    <string name="keepass_passkey_preserved">Beberapa kunci sandi KeePass tidak dapat digunakan di sini. Data asli tetap tersimpan.</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">跨设备使用</string>
-    <string name="passkey_portability_algorithm_hint">目标须支持同一密钥算法。当前向 Bitwarden 传送仅支持 ES256。</string>
+    <string name="passkey_portability_algorithm_hint">目标须支持同一密钥算法。当前向 Bitwarden 传送仅支持 ES256 / ES384。</string>
     <string name="passkey_portability_backup_hint">此信物已标记为不可备份，唯保留此属性之目标可用；不可转换至 Bitwarden 或用于信物交换。</string>
     <string name="passkey_portability_checking">检查中…</string>
     <string name="passkey_portability_counter_hint">此信物有非零签名计数旧录。Monica 用零计数；跨设备使用时，核查旧计数之网站或拒之。</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">此遷不能保 PRF，密鑰仍留原處。</string>
     <string name="passkey_requesting_app">所請應用</string>
     <string name="passkey_create_origin">請求來源</string>
+    <string name="passkey_algorithm_unavailable">網站與所選庫無共通之通行密鑰算法。</string>
+    <string name="keepass_passkey_preserved">部分 KeePass 通行密鑰暫不可用，原資料已存。</string>
 </resources>

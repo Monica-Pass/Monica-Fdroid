@@ -1616,7 +1616,7 @@ class CipherSyncProcessor(
                         userId = "",
                         userName = userName,
                         userDisplayName = userName,
-                        publicKeyAlgorithm = PasskeyEntry.ALGORITHM_ES256,
+                        publicKeyAlgorithm = 0, // No key material in a reference.
                         publicKey = "",
                         privateKeyAlias = "",
                         createdAt = now,
@@ -1775,20 +1775,27 @@ class CipherSyncProcessor(
     ): List<DecodedPasskeyCredential> {
         if (credentials.isNullOrEmpty()) return emptyList()
 
+        fun field(value: String?): String? {
+            val decoded = decryptOrPlain(value, key)
+            require(value.isNullOrBlank() || decoded != null) { "Unreadable Bitwarden passkey field" }
+            return decoded
+        }
         return credentials.mapNotNull { credential ->
-            val credentialId = decryptOrPlain(credential.credentialId, key).orEmpty()
-            val keyValue = decryptOrPlain(credential.keyValue, key).orEmpty()
-            val rpId = decryptOrPlain(credential.rpId, key).orEmpty()
-            val rpName = decryptOrPlain(credential.rpName, key).orEmpty()
-            val userHandle = decryptOrPlain(credential.userHandle, key).orEmpty()
-            val userName = decryptOrPlain(credential.userName, key).orEmpty()
-            val userDisplayName = decryptOrPlain(credential.userDisplayName, key).orEmpty()
-            val counter = decryptOrPlain(credential.counter, key)?.toLongOrNull() ?: 0L
-            val discoverable = parseBooleanText(decryptOrPlain(credential.discoverable, key))
-            val creationDate = parseCreationDateMillis(decryptOrPlain(credential.creationDate, key))
-            val keyAlgorithm = decryptOrPlain(credential.keyAlgorithm, key)
+            val credentialId = field(credential.credentialId).orEmpty()
+            val keyValue = field(credential.keyValue).orEmpty()
+            val rpId = field(credential.rpId).orEmpty()
+            val rpName = field(credential.rpName).orEmpty()
+            val userHandle = field(credential.userHandle).orEmpty()
+            val userName = field(credential.userName).orEmpty()
+            val userDisplayName = field(credential.userDisplayName).orEmpty()
+            val counter = field(credential.counter)?.let { value ->
+                requireNotNull(value.toLongOrNull()?.takeIf { it in 0L..0xffffffffL }) { "Invalid passkey counter" }
+            } ?: 0L
+            val discoverable = parseBooleanText(field(credential.discoverable))
+            val creationDate = parseCreationDateMillis(field(credential.creationDate))
+            val keyAlgorithm = field(credential.keyAlgorithm)
             val publicKeyAlgorithm = takagi.ru.monica.passkey.PasskeyAlgorithms.bitwardenAlgorithm(
-                keyAlgorithm, decryptOrPlain(credential.keyCurve, key))
+                keyAlgorithm, field(credential.keyCurve))
 
             val hasAnySignal = credentialId.isNotBlank() ||
                 keyValue.isNotBlank() ||

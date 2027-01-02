@@ -102,6 +102,10 @@ object PasskeyPrivateKeySupport {
                 require(privateKey is MLDSAPrivateKey && privateKey.parameterSpec.name == name)
                 Signature.getInstance(name, PasskeyAlgorithms.provider)
             }
+            PasskeyEntry.ALGORITHM_ES512 -> {
+                require(matchesCurve(privateKey, p521)) { "Passkey curve mismatch" }
+                Signature.getInstance("SHA512withECDSA", PasskeyAlgorithms.provider)
+            }
             PasskeyEntry.ALGORITHM_RS256 -> Signature.getInstance("SHA256withRSA")
             PasskeyEntry.ALGORITHM_PS256 -> {
                 runCatching { Signature.getInstance("SHA256withRSA/PSS") }.getOrElse {
@@ -118,7 +122,8 @@ object PasskeyPrivateKeySupport {
                     }
                 }
             }
-            PasskeyEntry.ALGORITHM_EDDSA -> Signature.getInstance("Ed25519")
+            PasskeyEntry.ALGORITHM_EDDSA -> if (privateKey is org.bouncycastle.jcajce.interfaces.EdDSAPrivateKey)
+                Signature.getInstance("Ed25519", PasskeyAlgorithms.provider) else Signature.getInstance("Ed25519")
             else -> error("Unsupported Passkey algorithm")
         }
         signature.initSign(privateKey)
@@ -147,10 +152,16 @@ object PasskeyPrivateKeySupport {
                 DecodedPrivateKey(key, pkcs8Bytes, algorithm)
             }.getOrNull()
         }
+        if (info.privateKeyAlgorithm.algorithm.id == "1.3.101.112") {
+            if (info.privateKeyAlgorithm.parameters != null) return null
+            return runCatching {
+                val key = KeyFactory.getInstance("Ed25519", PasskeyAlgorithms.provider).generatePrivate(keySpec)
+                DecodedPrivateKey(key, pkcs8Bytes, PasskeyEntry.ALGORITHM_EDDSA)
+            }.getOrNull()
+        }
         val candidates = listOf(
             "EC" to PasskeyEntry.ALGORITHM_ES256,
-            "RSA" to PasskeyEntry.ALGORITHM_RS256,
-            "Ed25519" to PasskeyEntry.ALGORITHM_EDDSA
+            "RSA" to PasskeyEntry.ALGORITHM_RS256
         )
 
         candidates.forEach { (keyAlgorithm, coseAlgorithm) ->
@@ -163,6 +174,7 @@ object PasskeyPrivateKeySupport {
                         keyAlgorithm != "EC" -> coseAlgorithm
                         matchesCurve(privateKey, p256) -> PasskeyEntry.ALGORITHM_ES256
                         matchesCurve(privateKey, p384) -> PasskeyEntry.ALGORITHM_ES384
+                        matchesCurve(privateKey, p521) -> PasskeyEntry.ALGORITHM_ES512
                         else -> return null
                     }
                 )
@@ -188,6 +200,12 @@ object PasskeyPrivateKeySupport {
 
     private val p256 by lazy { curve("secp256r1") }
     private val p384 by lazy { curve("secp384r1") }
+    private val p521 by lazy {
+        AlgorithmParameters.getInstance("EC", PasskeyAlgorithms.provider).run {
+            init(ECGenParameterSpec("secp521r1"))
+            getParameterSpec(ECParameterSpec::class.java)
+        }
+    }
     private fun curve(name: String): ECParameterSpec = AlgorithmParameters.getInstance("EC").run {
         init(ECGenParameterSpec(name))
         getParameterSpec(ECParameterSpec::class.java)

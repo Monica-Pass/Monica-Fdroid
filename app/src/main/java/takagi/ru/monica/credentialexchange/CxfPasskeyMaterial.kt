@@ -15,7 +15,7 @@ import org.bouncycastle.crypto.params.RSAPrivateCrtKeyParameters
 import org.bouncycastle.crypto.params.RSAKeyParameters
 import org.bouncycastle.crypto.util.PrivateKeyFactory
 import org.bouncycastle.crypto.util.PublicKeyFactory
-import java.io.ByteArrayOutputStream
+import takagi.ru.monica.bitwarden.crypto.BitwardenCbor
 import java.math.BigInteger
 import java.security.MessageDigest
 import java.util.Base64
@@ -34,7 +34,7 @@ object CxfPasskeyMaterial {
                 algorithm = ecAlgorithm(key.parameters, requestedAlgorithm)
                 require(key.d > BigInteger.ZERO && key.d < key.parameters.n)
                 val point = key.parameters.g.multiply(key.d).normalize()
-                fields = linkedMapOf(1 to 2, 3 to algorithm, -1 to if (algorithm == -7) 1 else 2,
+                fields = linkedMapOf(1 to 2, 3 to algorithm, -1 to curveId(algorithm),
                     -2 to point.affineXCoord.encoded, -3 to point.affineYCoord.encoded)
             }
             is MLDSAPrivateKeyParameters -> {
@@ -59,6 +59,7 @@ object CxfPasskeyMaterial {
                     -1 to unsigned(key.modulus), -2 to unsigned(key.publicExponent))
             }
             is Ed25519PrivateKeyParameters -> {
+                require(info.privateKeyAlgorithm.parameters == null)
                 algorithm = -8
                 fields = linkedMapOf(1 to 1, 3 to algorithm, -1 to 6, -2 to key.generatePublicKey().encoded)
             }
@@ -81,23 +82,58 @@ object CxfPasskeyMaterial {
             canonicalPublicKey(Base64.getDecoder().decode(second), algorithm))
     }.getOrDefault(false)
 
+    private fun curveId(algorithm: Int) = when (algorithm) {
+        -7 -> 1
+        -35, -51 -> 2
+        -36 -> 3
+        else -> error("Unsupported EC algorithm")
+    }
+
     private fun ecAlgorithm(params: ECDomainParameters, requested: Int?): Int {
         val curve = when (params.curve.fieldSize) {
             256 -> SECNamedCurves.getByName("secp256r1")
             384 -> SECNamedCurves.getByName("secp384r1")
+            521 -> SECNamedCurves.getByName("secp521r1")
             else -> error("Unsupported Passkey curve")
         }
         require(params.n == curve.n && params.curve == curve.curve && params.g == curve.g)
-        val algorithm = if (params.curve.fieldSize == 256) -7 else if (requested == -51) -51 else -35
+        val algorithm = when (params.curve.fieldSize) {
+            256 -> -7
+            521 -> -36
+            else -> if (requested == -51) -51 else -35
+        }
         require(requested == null || requested == algorithm)
         return algorithm
     }
 
     private fun canonicalPublicKey(encoded: ByteArray, algorithm: Int): ByteArray {
         require(algorithm in PasskeyAlgorithms.portable || algorithm in listOf(-257, -37, -8))
-        // Sync producers use the canonical COSE representation built above.
-        if (encoded.isNotEmpty() && (encoded[0].toInt() and 0xe0) == 0xa0) return encoded
-        return cosePublicKey(encoded, algorithm)
+        if (encoded.isEmpty() || (encoded[0].toInt() and 0xe0) != 0xa0) return cosePublicKey(encoded, algorithm)
+        val key = BitwardenCbor.decode(encoded) as Map<*, *>
+        require(key[3L] == algorithm.toLong())
+        fun bytes(label: Long) = key[label] as ByteArray
+        val labels = when (algorithm) {
+            -8 -> {
+                require(key[1L] == 1L && key[-1L] == 6L && bytes(-2).size == 32)
+                listOf(1L, 3L, -1L, -2L)
+            }
+            -257, -37 -> {
+                require(key[1L] == 3L && bytes(-1).size in 256..1024 && bytes(-2).isNotEmpty())
+                listOf(1L, 3L, -1L, -2L)
+            }
+            in PasskeyAlgorithms.mlDsaNames -> {
+                require(key[1L] == 7L && bytes(-1).size == listOf(1312, 1952, 2592)[-48 - algorithm])
+                listOf(1L, 3L, -1L)
+            }
+            else -> {
+                val curve = curveId(algorithm)
+                val size = listOf(32, 48, 66)[curve - 1]
+                require(key[1L] == 2L && key[-1L] == curve.toLong() && bytes(-2).size == size && bytes(-3).size == size)
+                listOf(1L, 3L, -1L, -2L, -3L)
+            }
+        }
+        require(key.size == labels.size)
+        return BitwardenCbor.encode(labels.associateWith { key[it] })
     }
 
     internal fun cosePublicKey(encoded: ByteArray, algorithm: Int): ByteArray {
@@ -107,7 +143,7 @@ object CxfPasskeyMaterial {
             is ECPublicKeyParameters -> {
                 ecAlgorithm(key.parameters, algorithm)
                 val point = key.q.normalize()
-                linkedMapOf(1 to 2, 3 to algorithm, -1 to if (algorithm == -7) 1 else 2,
+                linkedMapOf(1 to 2, 3 to algorithm, -1 to curveId(algorithm),
                     -2 to point.affineXCoord.encoded, -3 to point.affineYCoord.encoded)
             }
             is MLDSAPublicKeyParameters -> {
@@ -122,7 +158,7 @@ object CxfPasskeyMaterial {
                     -1 to unsigned(key.modulus), -2 to unsigned(key.exponent))
             }
             is Ed25519PublicKeyParameters -> {
-                require(algorithm == -8)
+                require(algorithm == -8 && info.algorithm.parameters == null)
                 linkedMapOf(1 to 1, 3 to algorithm, -1 to 6, -2 to key.encoded)
             }
             else -> throw IllegalArgumentException("Unsupported passkey public key")
@@ -134,25 +170,6 @@ object CxfPasskeyMaterial {
         if (it.size > 1 && it[0] == 0.toByte()) it.copyOfRange(1, it.size) else it
     }
 
-    private fun encodeCose(fields: Map<Int, Any>): ByteArray {
-        val output = ByteArrayOutputStream()
-        fun head(major: Int, value: Int) {
-            when {
-                value < 24 -> output.write(major * 32 + value)
-                value <= 255 -> { output.write(major * 32 + 24); output.write(value) }
-                else -> { output.write(major * 32 + 25); output.write(value shr 8); output.write(value and 255) }
-            }
-        }
-        fun integer(value: Int) = if (value >= 0) head(0, value) else head(1, -1 - value)
-        head(5, fields.size)
-        fields.forEach { (key, value) ->
-            integer(key)
-            when (value) {
-                is Int -> integer(value)
-                is ByteArray -> { head(2, value.size); output.write(value) }
-                else -> error("Unsupported COSE value")
-            }
-        }
-        return output.toByteArray()
-    }
+    private fun encodeCose(fields: Map<Int, Any>): ByteArray =
+        BitwardenCbor.encode(fields.mapKeys { it.key.toLong() })
 }

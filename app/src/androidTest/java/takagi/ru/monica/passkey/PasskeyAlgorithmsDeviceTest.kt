@@ -15,7 +15,8 @@ class PasskeyAlgorithmsDeviceTest {
         val f = TransferFixture()
         try {
             val db = f.mdbx()
-            for (algorithm in listOf(-48, -49, -50, -35, -51)) {
+            val algorithms = listOf(-8, -36, -7, -257, -48, -49, -50, -35, -51)
+            for (algorithm in algorithms) {
                 val pair = PasskeyAlgorithms.generate(algorithm)
                 val b64 = Base64.getEncoder()
                 val id = Base64.getUrlEncoder().withoutPadding().encodeToString((f.credentialId + algorithm).toByteArray())
@@ -36,12 +37,24 @@ class PasskeyAlgorithmsDeviceTest {
                 val decoded = requireNotNull(PasskeyPrivateKeySupport.decodeFlexiblePrivateKey(material))
                 val derived = requireNotNull(CxfPasskeyMaterial.decode(decoded.pkcs8Bytes, algorithm))
                 assertTrue(CxfPasskeyMaterial.matchesPublicKey(derived, pair.public.encoded))
+                val wire = takagi.ru.monica.lansync.DevicePasskeyShape.export(f.context, stored)
+                val received = takagi.ru.monica.lansync.DevicePasskeyShape.import(f.context, wire, 0L)
+                assertEquals(algorithm, received.publicKeyAlgorithm)
+                assertEquals(stored.publicKey, received.publicKey)
+                wire.getJSONObject("payload").put("public_key_algorithm", if (algorithm == -8) -36 else -8)
+                assertTrue(runCatching { takagi.ru.monica.lansync.DevicePasskeyShape.verify(wire) }.isFailure)
                 val assertion = ByteArray(69) { it.toByte() }
                 val signature = PasskeyPrivateKeySupport.createSignature(decoded.privateKey, algorithm).run {
                     update(assertion)
                     sign()
                 }
-                val name = PasskeyAlgorithms.mlDsaNames[algorithm] ?: "SHA384withECDSA"
+                val name = PasskeyAlgorithms.mlDsaNames[algorithm] ?: when (algorithm) {
+                    -8 -> "Ed25519"
+                    -36 -> "SHA512withECDSA"
+                    -257 -> "SHA256withRSA"
+                    -7 -> "SHA256withECDSA"
+                    else -> "SHA384withECDSA"
+                }
                 assertTrue(Signature.getInstance(name, PasskeyAlgorithms.provider).run {
                     initVerify(pair.public)
                     update(assertion)
@@ -55,6 +68,13 @@ class PasskeyAlgorithmsDeviceTest {
                 assertEquals(1, reopened.useCount)
                 assertTrue(runCatching { f.passkeys.loadCredentialRequest(updated) { false } }.isFailure)
             }
+            Mdbx2NativeReadSessions.clear()
+            val snapshots = f.mdbx.deviceSyncPasswords(db.databaseId).map { it.data }
+                .filter { it.optString("entry_type") == "passkey" }
+            assertEquals(algorithms.sorted(), snapshots.map {
+                takagi.ru.monica.lansync.DevicePasskeyShape.verify(it)
+                it.getJSONObject("payload").getInt("public_key_algorithm")
+            }.sorted())
         } finally { f.close() }
     }
 }

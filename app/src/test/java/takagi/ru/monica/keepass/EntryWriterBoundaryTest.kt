@@ -313,6 +313,7 @@ class EntryWriterBoundaryTest {
         val portable = requireNotNull(KeePassPasskeySyncCodec.decode(
             updated.fields.getValue("MonicaPasskeyData").content, 9L, null, null
         ))
+        assertTrue(updated.fields.getValue("MonicaPasskeyData").content.contains("opaque-existing-passkey-payload"))
         assertEquals("resolved-portable-material", portable.privateKeyAlias)
         assertEquals("original-local-alias", passkey.privateKeyAlias)
         assertEquals("synthetic-exported-pem", updated.fields.getValue(KeePassDxPasskeyCodec.FIELD_PRIVATE_KEY).content)
@@ -385,7 +386,7 @@ class EntryWriterBoundaryTest {
             "otp" to protectedValue("otpauth://hotp/old?secret=MZXW6YTBOI&counter=7"),
             "HOTP Counter" to EntryValue.Plain("7"),
             "HmacOtp-Secret-Hex" to protectedValue("666f6f626172"),
-            "MonicaPasskeyData" to protectedValue("opaque-existing-passkey-payload"),
+            "MonicaPasskeyData" to protectedValue("""{"plugin":"opaque-existing-passkey-payload"}"""),
             KeePassDxPasskeyCodec.FIELD_PRIVATE_KEY to protectedValue("existing-pem"),
             "External protected reference" to protectedValue(UNRESOLVED_REF),
             "_etm_plugin_state" to EntryValue.Plain("opaque-plugin-state"),

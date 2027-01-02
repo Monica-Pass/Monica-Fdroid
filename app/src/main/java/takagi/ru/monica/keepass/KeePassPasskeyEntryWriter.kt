@@ -59,7 +59,8 @@ internal class KeePassPasskeyEntryWriter(
         val portablePasskey = passkey.copy(
             privateKeyAlias = resolvePrivateKey(passkey.privateKeyAlias).orEmpty()
         )
-        val payload = KeePassPasskeySyncCodec.encode(portablePasskey)
+        val payload = KeePassPasskeySyncCodec.encode(portablePasskey,
+            existingEntry?.fields?.get(FIELD_MONICA_PASSKEY_DATA)?.content)
         val pairs = mutableListOf<Pair<String, EntryValue>>()
         if (existingEntry == null) {
             val site = passkey.rpName.ifBlank { passkey.rpId }.ifBlank { "Passkey" }
@@ -91,6 +92,13 @@ internal class KeePassPasskeyEntryWriter(
             FIELD_MONICA_PASSKEY_MODE to EntryValue.Plain(PasskeyEntry.MODE_KEEPASS_COMPAT),
             FIELD_MONICA_PASSKEY_DATA to EntryValue.Encrypted(EncryptedValue.fromString(payload))
         )
+        // KPEX carries no signature counter. Keep its original spelling, protection,
+        // PEM wrapping and extensions on edits; update Monica's counter separately.
+        val native = existingEntry?.fields
+        if (native != null && (native.containsKey(KeePassDxPasskeyCodec.FIELD_CREDENTIAL_ID) ||
+                native.containsKey(KeePassDxPasskeyCodec.LEGACY_ID))) {
+            return EntryFields.of(*pairs.toTypedArray())
+        }
         pairs += KeePassDxPasskeyCodec.buildCustomFieldPairs(
             passkey = passkey,
             existingFieldValue = { fieldName ->

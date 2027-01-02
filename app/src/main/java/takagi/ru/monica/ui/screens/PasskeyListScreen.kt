@@ -232,7 +232,7 @@ fun PasskeyListScreen(
                     userId = "",
                     userName = binding.userName,
                     userDisplayName = binding.userDisplayName.ifBlank { binding.userName },
-                    publicKeyAlgorithm = PasskeyEntry.ALGORITHM_ES256,
+                    publicKeyAlgorithm = 0, // Reference without key material.
                     publicKey = "",
                     privateKeyAlias = "",
                     createdAt = createdAt,
@@ -308,6 +308,12 @@ fun PasskeyListScreen(
     val savedCategoryFilterState by viewModel.categoryFilter.collectAsState()
     val hasRestoredCategoryFilter by viewModel.isCategoryFilterReady.collectAsState()
     val keepassIds = remember(keepassDatabases) { keepassDatabases.map { it.id } }
+    val limitedDatabases by takagi.ru.monica.keepass.KeePassDxPasskeyCodec.unavailableDatabases.collectAsState()
+    LaunchedEffect(keepassIds, limitedDatabases) {
+        if (keepassIds.any { it in limitedDatabases }) {
+            Toast.makeText(context, R.string.keepass_passkey_preserved, Toast.LENGTH_LONG).show()
+        }
+    }
     LaunchedEffect(hasRestoredCategoryFilter, savedCategoryFilterState, keepassIds) {
         if (hasRestoredCategoryFilter && takagi.ru.monica.passkey.PasskeyPageSyncPolicy.keePassDatabaseIds(
                 savedCategoryFilterState, keepassIds

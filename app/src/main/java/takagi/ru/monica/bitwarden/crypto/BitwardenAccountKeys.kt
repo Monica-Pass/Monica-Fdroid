@@ -82,7 +82,7 @@ internal object BitwardenAccountKeys {
         val rsa = requireNotNull(keys.obj("publicKeyEncryptionKeyPair"))
         val wrapped = requireNotNull(rsa.text("wrappedPrivateKey"))
         require(keys.obj("signatureKeyPair") == null && keys.obj("securityState") == null &&
-            rsa.text("signedPublicKey") == null && !wrapped.startsWith("7.") &&
+            rsa.text("signedPublicKey") == null && wrapped.substringBefore('.') in setOf("0", "1", "2") &&
             (privateKey == null || privateKey == wrapped)) { "Inconsistent account security state" }
     }
 
@@ -94,6 +94,14 @@ internal object BitwardenAccountKeys {
         val rsa = keys?.obj("publicKeyEncryptionKeyPair")
         if (!requiresSignedState(key)) {
             if (keys != null) requireLegacyKeys(keys, profile.privateKey, strict = false)
+            if (wrapped != null) require(wrapped.substringBefore('.') in setOf("0", "1", "2")) {
+                "Unsupported account private key format"
+            }
+            rsa?.text("publicKey")?.let { encoded ->
+                require(encoded.length in 1..4096)
+                val spki = BitwardenAccountFingerprint.publicKeyFromEncryptedPrivateKey(requireNotNull(wrapped), key)
+                require(MessageDigest.isEqual(spki, Base64.getDecoder().decode(encoded))) { "Unsupported account public key" }
+            }
             return wrapped
         }
         require(wrapped != null && wrapped.startsWith("7.") && rsa != null && state != null && signing != null)
@@ -125,7 +133,7 @@ internal object BitwardenAccountKeys {
                 require(security == mapOf("version" to 2L)) { "Unsupported signed security state" }
                 val payload = signed(requireNotNull(rsa.text("signedPublicKey")), publicKey, id, SIGNED_RSA)
                 require(payload.keys == setOf("algorithm", "contentFormat", "publicKey") &&
-                    payload["algorithm"] == 0L && payload["contentFormat"] == 0L)
+                    payload["algorithm"] == 0L && payload["contentFormat"] == 0L) { "Unsupported signed account public key format" }
                 val spki = BitwardenAccountFingerprint.publicKeyFromEncryptedPrivateKey(wrapped, key)
                 require(MessageDigest.isEqual(spki, payload["publicKey"] as? ByteArray)) { "Account RSA key mismatch" }
                 rsa.text("publicKey")?.let { require(MessageDigest.isEqual(spki, Base64.getDecoder().decode(it))) }

@@ -1,5 +1,7 @@
 package takagi.ru.monica.credentialexchange
 
+import androidx.test.platform.app.InstrumentationRegistry
+import takagi.ru.monica.security.ServerTransport
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
@@ -19,7 +21,12 @@ class PasskeyCipherCreateInstrumentedTest {
     private suspend fun scenario(notes: String, unnamed: Boolean = false, retry: Boolean = false,
         backupEligible: Boolean = true, algorithm: Int = -7) {
         val f = TransferFixture()
+        val prefs = f.context.getSharedPreferences("webdav_config", android.content.Context.MODE_PRIVATE)
+        val hadPolicy = prefs.contains("allow_insecure_http")
+        val enableLoopback = InstrumentationRegistry.getArguments().getString("isolatedPackage") == f.context.packageName &&
+            !ServerTransport.httpAllowed(f.context)
         try {
+            if (enableLoopback) ServerTransport.setHttp(f.context, true)
             val destination = f.bitwarden(unlocked = false)
             val vault = f.db.bitwardenVaultDao().getVaultById(destination.databaseId)!!
             val pair = if (algorithm == -7) f.pair else takagi.ru.monica.passkey.PasskeyAlgorithms.generate(algorithm)
@@ -71,7 +78,7 @@ class PasskeyCipherCreateInstrumentedTest {
                 assertEquals(listOf(original.id), f.db.passkeyDao().getLocalEntriesPendingUpload(vault.id).map { it.id })
             }
             val result = upload()
-            if (!backupEligible || algorithm == -48) {
+            if (!backupEligible || algorithm in setOf(-48, -8, -36)) {
                 assertEquals(1, result.failed)
                 assertEquals(0, result.uploaded)
                 assertEquals(0, posts.get())
@@ -105,7 +112,16 @@ class PasskeyCipherCreateInstrumentedTest {
             assertEquals(0, upload().total)
             assertEquals(if (retry) 2 else 1, posts.get())
             assertEquals(1, f.remote.created.size)
-        } finally { f.close() }
+        } finally {
+            try {
+                if (enableLoopback) {
+                    ServerTransport.setHttp(f.context, false)
+                    val editor = prefs.edit()
+                    if (!hadPolicy) editor.remove("allow_insecure_http")
+                    check(editor.commit())
+                }
+            } finally { f.close() }
+        }
     }
 
     @Test fun emptyNotesUploadWithoutInventingRemark(): Unit = runBlocking { scenario("") }
@@ -115,5 +131,7 @@ class PasskeyCipherCreateInstrumentedTest {
     @Test fun rejectedCreateRetainsKeyAndRetriesOnce(): Unit = runBlocking { scenario("", retry = true) }
     @Test fun backupIneligibleKeyRemainsLocal(): Unit = runBlocking { scenario("", backupEligible = false) }
     @Test fun p384UsesNativeCurve(): Unit = runBlocking { scenario("", algorithm = -35) }
+    @Test fun ed25519IsNeverUploadedAsEcdsa(): Unit = runBlocking { scenario("", algorithm = -8) }
+    @Test fun p521IsNeverUploadedAsP256(): Unit = runBlocking { scenario("", algorithm = -36) }
     @Test fun mlDsaIsNeverUploadedAsEcdsa(): Unit = runBlocking { scenario("", algorithm = -48) }
 }

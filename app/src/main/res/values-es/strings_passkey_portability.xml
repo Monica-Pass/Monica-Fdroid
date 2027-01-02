@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">Uso entre dispositivos</string>
-    <string name="passkey_portability_algorithm_hint">El destino debe admitir el mismo algoritmo de clave. La transferencia actual de Bitwarden solo admite ES256.</string>
+    <string name="passkey_portability_algorithm_hint">El destino debe admitir el mismo algoritmo de clave. La transferencia actual de Bitwarden solo admite ES256 / ES384.</string>
     <string name="passkey_portability_backup_hint">Esta credencial se marcó como no apta para copia de seguridad. Sólo un destino que conserve esa propiedad puede utilizarla; la conversión a Bitwarden o el intercambio de credenciales están bloqueados.</string>
     <string name="passkey_portability_checking">Comprobando…</string>
     <string name="passkey_portability_counter_hint">Esta credencial tiene un historial de contador de firmas distinto de cero. Monica utiliza contadores cero; El uso entre dispositivos puede ser rechazado por un sitio web que verifique los contadores anteriores.</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">Esta transferencia no conserva el secreto PRF. La clave se queda en su ubicación original.</string>
     <string name="passkey_requesting_app">App solicitante</string>
     <string name="passkey_create_origin">Origen de la solicitud</string>
+    <string name="passkey_algorithm_unavailable">El sitio y la bóveda elegida no comparten ningún algoritmo de clave de acceso.</string>
+    <string name="keepass_passkey_preserved">Algunas claves de acceso de KeePass no se pueden usar aquí. Los datos originales se conservan.</string>
 </resources>

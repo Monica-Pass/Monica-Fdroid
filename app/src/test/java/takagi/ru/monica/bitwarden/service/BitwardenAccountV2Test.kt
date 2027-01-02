@@ -30,6 +30,35 @@ class BitwardenAccountV2Test {
         putJsonObject("SecurityState") { put("SecurityVersion", version); put("SecurityState", state) }
     })
 
+    // Public SDK fixtures: sdk-internal #1952 and #1994, reduced to the account fields under test.
+    @Test fun unsupportedHybridAccountIsNotPublishedOrTreatedAsLegacy() {
+        val sample = Json.parseToJsonElement(requireNotNull(javaClass.getResource(
+            "/bitwarden-modern/account-pq.json")).readText()).jsonObject
+        fun field(name: String) = sample.getValue(name).jsonPrimitive.content
+        val composite = BitwardenCbor.decode(Base64.getDecoder().decode(field("composite"))) as Map<*, *>
+        assertEquals(7L, composite[1L])
+        assertEquals(-72000L, composite[3L])
+        val key = BitwardenKeyCodec.decode(Base64.getDecoder().decode(field("user_key")))
+        try {
+            val hybrid = ProfileResponse(id = account, accountKeys = buildJsonObject {
+                putJsonObject("publicKeyEncryptionKeyPair") {
+                    put("wrappedPrivateKey", field("private_key")); put("signedPublicKey", field("signed_public_key"))
+                }
+                putJsonObject("signatureKeyPair") { put("wrappedSigningKey", field("signing_key")) }
+                putJsonObject("securityState") { put("securityVersion", 2); put("securityState", field("security_state")) }
+            })
+            val failure = assertThrows(IllegalArgumentException::class.java) { key.verifyAccount(hybrid) }
+            assertEquals("Unsupported signed account public key format", failure.message)
+            assertNull(key.verifiedAccountId)
+            val legacy = Crypto.SymmetricCryptoKey(ByteArray(32), ByteArray(32))
+            try {
+                rejected { legacy.verifyAccount(hybrid) }
+                rejected { legacy.verifyAccount(ProfileResponse(id = account, privateKey = "99.unknown")) }
+                assertNull(legacy.verifiedAccountId)
+            } finally { legacy.clear() }
+        } finally { key.clear() }
+    }
+
     @Test fun officialSignedAccountAndColdKeyRestore() {
         val key = user()
         key.verifyAccount(profile())

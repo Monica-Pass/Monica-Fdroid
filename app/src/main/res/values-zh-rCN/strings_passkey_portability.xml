@@ -1,0 +1,5 @@
+<resources>
+    <string name="passkey_portability_algorithm_hint">目标数据库须支持相同的密钥算法。向 Bitwarden 转移仅支持 ES256、ES384。</string>
+    <string name="passkey_algorithm_unavailable">网站与所选数据库没有共同支持的通行密钥算法。</string>
+    <string name="keepass_passkey_preserved">部分 KeePass 通行密钥暂时无法使用，已保留原始数据。</string>
+</resources>

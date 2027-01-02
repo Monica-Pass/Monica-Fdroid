@@ -53,7 +53,8 @@ class CxfProviderCeremonyTest {
     private val password get() = requireNotNull(args.getString("syntheticMasterPassword"))
     private fun ready(isolatedAlgorithmFixture: Boolean = false) {
         val dedicatedPackage = isolatedAlgorithmFixture && args.getString("isolatedPasskeyAlgorithms") == "true" &&
-            context.packageName in setOf("takagi.ru.monica.prf335pqmain.localedebug", "takagi.ru.monica.prf335pqfd.localedebug")
+            context.packageName in setOf("takagi.ru.monica.prf335pqmain.localedebug", "takagi.ru.monica.prf335pqfd.localedebug",
+                "takagi.ru.monica.pkcompat336.localedebug", "takagi.ru.monica.fdroid.pkcompat336.localedebug")
         assumeTrue(args.getString("cxfCeremony") == "true" && context.packageName.endsWith(".localedebug") &&
             (android.os.Process.myUid() / 100000 > 0 || dedicatedPackage))
         check(runBlocking { SecureStorageStartup.prepareForEntry(context) is SecureStartupResult.Ready })
@@ -184,7 +185,7 @@ class CxfProviderCeremonyTest {
         JSONObject(response.registrationResponseJson)
     }
 
-    @Test fun dismissRegistrationVerificationRestoresCreateAndCancel() = withLocalRegistration { name ->
+    @Test fun dismissRegistrationVerificationRestoresCreateAndCancel() = withLocalRegistration(isolatedAlgorithmFixture = true) { name ->
         launchRegistration(name).use { activity ->
             beginRegistration()
             compose.onNode(hasText(context.getString(R.string.cancel)) and hasAnyAncestor(isDialog())).performClick()
@@ -215,6 +216,10 @@ class CxfProviderCeremonyTest {
     @Test fun registerMlDsa44() = advancedPasskey(-48)
     @Test fun registerMlDsa65() = advancedPasskey(-49)
     @Test fun registerMlDsa87() = advancedPasskey(-50)
+    @Test fun registerEd25519() = advancedPasskey(-8)
+    @Test fun registerEs512() = advancedPasskey(-36)
+    @Test fun registerEs256() = advancedPasskey(-7)
+    @Test fun registerRs256() = advancedPasskey(-257)
     @Test fun registerEs384() = advancedPasskey(-35)
     @Test fun registerEsp384() = advancedPasskey(-51)
 
@@ -524,10 +529,18 @@ class CxfProviderCeremonyTest {
             assertArrayEquals(sha.digest(rp.toByteArray()), data.copyOfRange(0, 32))
             assertEquals(5, data[32].toInt() and 5)
             val ml = PasskeyAlgorithms.mlDsaNames[row.publicKeyAlgorithm]
-            val factory = if (ml == null) KeyFactory.getInstance("EC") else KeyFactory.getInstance(ml, PasskeyAlgorithms.provider)
+            val factory = when (row.publicKeyAlgorithm) {
+                -8 -> KeyFactory.getInstance("Ed25519", PasskeyAlgorithms.provider)
+                -36 -> KeyFactory.getInstance("EC", PasskeyAlgorithms.provider)
+                -257 -> KeyFactory.getInstance("RSA")
+                else -> if (ml == null) KeyFactory.getInstance("EC") else KeyFactory.getInstance(ml, PasskeyAlgorithms.provider)
+            }
             val pub = factory.generatePublic(X509EncodedKeySpec(publicBytes))
             val verifier = when {
                 ml != null -> Signature.getInstance(ml, PasskeyAlgorithms.provider)
+                row.publicKeyAlgorithm == -8 -> Signature.getInstance("Ed25519", PasskeyAlgorithms.provider)
+                row.publicKeyAlgorithm == -36 -> Signature.getInstance("SHA512withECDSA", PasskeyAlgorithms.provider)
+                row.publicKeyAlgorithm == -257 -> Signature.getInstance("SHA256withRSA")
                 row.publicKeyAlgorithm in listOf(-35, -51) -> Signature.getInstance("SHA384withECDSA")
                 else -> Signature.getInstance("SHA256withECDSA")
             }

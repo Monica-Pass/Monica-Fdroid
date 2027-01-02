@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">Korzystanie z różnych urządzeń</string>
-    <string name="passkey_portability_algorithm_hint">Miejsce docelowe musi obsługiwać ten sam algorytm klucza. Bieżący transfer Bitwarden obsługuje tylko ES256.</string>
+    <string name="passkey_portability_algorithm_hint">Miejsce docelowe musi obsługiwać ten sam algorytm klucza. Bieżący transfer Bitwarden obsługuje tylko ES256 / ES384.</string>
     <string name="passkey_portability_backup_hint">To dane uwierzytelniające zostały oznaczone jako nieodpowiednie do tworzenia kopii zapasowych. Tylko miejsce docelowe, które zachowuje tę właściwość, może z niej korzystać; konwersja do Bitwarden lub wymiana danych uwierzytelniających jest zablokowana.</string>
     <string name="passkey_portability_checking">Sprawdzam…</string>
     <string name="passkey_portability_counter_hint">To uwierzytelnienie ma niezerową historię licznika podpisów. Monica wykorzystuje liczniki zerowe; korzystanie z różnych urządzeń może zostać odrzucone przez stronę internetową, która sprawdza wcześniejsze liczniki.</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">Ten transfer nie zachowuje sekretu PRF. Klucz dostępu pozostanie w dotychczasowym miejscu.</string>
     <string name="passkey_requesting_app">Aplikacja żądająca</string>
     <string name="passkey_create_origin">Źródło żądania</string>
+    <string name="passkey_algorithm_unavailable">Witryna i wybrany sejf nie obsługują wspólnego algorytmu klucza dostępu.</string>
+    <string name="keepass_passkey_preserved">Niektórych kluczy dostępu KeePass nie można tu użyć. Oryginalne dane zostały zachowane.</string>
 </resources>

@@ -312,10 +312,16 @@ class CxfCredentialCodecTest {
         KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp384r1")) }.generateKeyPair(),
         "EC", "SHA384withECDSA", -35)
 
+    @Test fun p521PrivateKeySurvivesExchangeAndSignsForTheOriginalPublicKey() = checkSignature(
+        KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp521r1")) }.generateKeyPair(),
+        "EC", "SHA512withECDSA", -36)
+
     @Test fun unsupportedCurvesAndWeakRsaKeysAreRejected() {
-        val p521 = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp521r1")) }.generateKeyPair()
+        val other = KeyPairGenerator.getInstance("EC", org.bouncycastle.jce.provider.BouncyCastleProvider()).apply {
+            initialize(ECGenParameterSpec("secp256k1"))
+        }.generateKeyPair()
         val rsa1024 = KeyPairGenerator.getInstance("RSA").apply { initialize(1024) }.generateKeyPair()
-        assertNull(CxfPasskeyMaterial.decode(p521.private.encoded))
+        assertNull(CxfPasskeyMaterial.decode(other.private.encoded))
         assertNull(CxfPasskeyMaterial.decode(rsa1024.private.encoded))
     }
 

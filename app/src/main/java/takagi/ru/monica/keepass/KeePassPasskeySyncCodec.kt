@@ -2,6 +2,8 @@ package takagi.ru.monica.keepass
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import takagi.ru.monica.data.PasskeyEntry
 
 object KeePassPasskeySyncCodec {
@@ -10,8 +12,11 @@ object KeePassPasskeySyncCodec {
         encodeDefaults = true
     }
 
-    fun encode(passkey: PasskeyEntry): String {
-        return json.encodeToString(Payload.serializer(), Payload.from(passkey))
+    fun encode(passkey: PasskeyEntry, previous: String? = null): String {
+        val updated = json.encodeToJsonElement(Payload.serializer(), Payload.from(passkey)).jsonObject
+        if (previous.isNullOrBlank()) return updated.toString()
+        val original = json.parseToJsonElement(previous).jsonObject
+        return JsonObject(original + updated).toString()
     }
 
     fun decode(

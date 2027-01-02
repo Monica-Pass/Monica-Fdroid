@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">교차 장치 사용</string>
-    <string name="passkey_portability_algorithm_hint">대상은 동일한 키 알고리즘을 지원해야 합니다. 현재 Bitwarden 전송은 ES256만 지원합니다.</string>
+    <string name="passkey_portability_algorithm_hint">대상은 동일한 키 알고리즘을 지원해야 합니다. 현재 Bitwarden 전송은 ES256 / ES384만 지원합니다.</string>
     <string name="passkey_portability_backup_hint">이 자격 증명은 백업할 수 없는 것으로 표시되었습니다. 해당 속성을 보존하는 대상만이 이를 사용할 수 있습니다. Bitwarden로 변환하거나 자격 증명 교환이 차단됩니다.</string>
     <string name="passkey_portability_checking">확인 중…</string>
     <string name="passkey_portability_counter_hint">이 자격 증명에는 0이 아닌 서명 카운터 기록이 있습니다. Monica는 제로 카운터를 사용합니다. 교차 기기 사용은 사전 카운터를 확인하는 웹사이트에 의해 거부될 수 있습니다.</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">이 전송으로는 PRF를 보존할 수 없어 패스키가 원래 위치에 남습니다.</string>
     <string name="passkey_requesting_app">요청 앱</string>
     <string name="passkey_create_origin">요청 출처</string>
+    <string name="passkey_algorithm_unavailable">사이트와 선택한 보관함이 공통으로 지원하는 패스키 알고리즘이 없습니다.</string>
+    <string name="keepass_passkey_preserved">일부 KeePass 패스키를 사용할 수 없습니다. 원본 데이터는 보존됩니다.</string>
 </resources>

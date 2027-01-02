@@ -154,6 +154,9 @@ object KeePassFieldRegistry {
     private val keepPassTotpFields = KeePassTotpCodec.fieldNames
 
     private val keepPassPasskeyFields = setOf(
+        KeePassDxPasskeyCodec.LEGACY_ID,
+        KeePassDxPasskeyCodec.LEGACY_USERNAME,
+        KeePassDxPasskeyCodec.FIELD_PRF,
         KeePassDxPasskeyCodec.FIELD_PASSKEY,
         KeePassDxPasskeyCodec.FIELD_USERNAME,
         KeePassDxPasskeyCodec.FIELD_PRIVATE_KEY,

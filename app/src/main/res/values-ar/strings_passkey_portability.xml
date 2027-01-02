@@ -13,7 +13,7 @@
     <string name="passkey_portability_missing_hint">لم يتم العثور على مفتاح خاص قابل للاستخدام على هذا الجهاز. لا يمكن لهذا السجل وحده تسجيل الدخول هنا أو على جهاز آخر.</string>
     <string name="passkey_portability_backup_hint">تم وضع علامة على بيانات الاعتماد هذه على أنها غير مؤهلة للنسخ الاحتياطي. فقط الوجهة التي تحافظ على تلك الخاصية يمكنها استخدامها؛ تم حظر التحويل إلى Bitwarden أو تبادل بيانات الاعتماد.</string>
     <string name="passkey_portability_counter_hint">تحتوي بيانات الاعتماد هذه على سجل عداد توقيع غير صفري. يستخدم Monica عدادات صفرية؛ قد يتم رفض الاستخدام عبر الأجهزة من خلال موقع ويب يتحقق من العدادات السابقة.</string>
-    <string name="passkey_portability_algorithm_hint">يجب أن تدعم الوجهة نفس خوارزمية المفتاح. يدعم النقل الحالي Bitwarden ES256 فقط.</string>
+    <string name="passkey_portability_algorithm_hint">يجب أن تدعم الوجهة نفس خوارزمية المفتاح. يدعم النقل الحالي Bitwarden ES256 / ES384 فقط.</string>
     <string name="passkey_portability_invalid_hint">تعارض خصائص النسخ الاحتياطي. يجب ألا يؤدي التوقيع إلى تغيير الخصائص المسجلة بصمت؛ احتفظ ببيانات اعتماد المصدر للاسترداد.</string>
     <string name="passkey_portability_unknown_hint">لا يمكن التحقق من القدرة الأساسية. افتح قاعدة البيانات المصدر وحاول مرة أخرى.</string>
     <string name="passkey_sign_in_origin">مصدر طلب تسجيل الدخول</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">لا يحفظ هذا النقل سر PRF، لذا سيبقى مفتاح المرور في مكانه الأصلي.</string>
     <string name="passkey_requesting_app">التطبيق الطالب</string>
     <string name="passkey_create_origin">مصدر الطلب</string>
+    <string name="passkey_algorithm_unavailable">لا توجد خوارزمية مفاتيح مرور مشتركة بين الموقع والخزنة المحددة.</string>
+    <string name="keepass_passkey_preserved">لا يمكن استخدام بعض مفاتيح مرور KeePass هنا. تم الاحتفاظ بالبيانات الأصلية.</string>
 </resources>

@@ -1918,15 +1918,19 @@ class KeePassKdbxService(
             )?.let(secureItems::add)
         }
         dao.updateEntryCount(databaseId, bundle.entries.size)
+        var unavailable = false
+        val projectedKeys = if (!includePasskeys) emptyList() else bundle.entries.mapNotNull { entry ->
+                if (entry.isInRecycleBinByMeta || entry.entry.uuid in knownPasswordOnly) return@mapNotNull null
+                entryToPasskey(entry.entry, databaseId, entry.groupPath, entry.groupUuid, bundle.resolutionContext)
+                    ?.let { entry.entry.uuid to it }
+                    .also { if (it == null && isPasskeyEntry(entry.entry, bundle.resolutionContext)) unavailable = true }
+        }
+        if (includePasskeys) KeePassDxPasskeyCodec.reportAvailability(databaseId, unavailable)
         return KeePassWorkspaceSnapshot(
             passwords = passwords,
             secureItems = secureItems,
             groups = bundle.groups(includeRecycleBinGroups),
-            passkeys = if (!includePasskeys) emptyList() else bundle.entries.mapNotNull { entry ->
-                if (entry.isInRecycleBinByMeta || entry.entry.uuid in knownPasswordOnly) return@mapNotNull null
-                entryToPasskey(entry.entry, databaseId, entry.groupPath, entry.groupUuid, bundle.resolutionContext)
-                    ?.let { entry.entry.uuid to it }
-            },
+            passkeys = projectedKeys,
             sessionRevision = bundle.revisionToken,
         )
     }
@@ -2705,6 +2709,7 @@ class KeePassKdbxService(
                 val match = bundle.entries.single { matchesPasskeyEntry(it.entry, row, bundle.resolutionContext) }
                 val entry = match.entry
                 check(entry.uuid == uuid)
+                checkNotNull(entryToPasskey(entry, databaseId, match.groupPath, match.groupUuid, bundle.resolutionContext))
                 val names = entry.fields.keys.filter {
                     KeePassFieldRegistry.roleOf(it) in setOf(
                         takagi.ru.monica.keepass.KeePassFieldRole.MONICA_PASSKEY,
@@ -4976,18 +4981,22 @@ class KeePassKdbxService(
         }
     }
 
-    suspend fun readPasskeyEntries(databaseId: Long): Result<List<PasskeyEntry>> = withContext(Dispatchers.IO) {
+    suspend fun readPasskeyEntries(databaseId: Long, requireComplete: Boolean = false): Result<List<PasskeyEntry>> = withContext(Dispatchers.IO) {
         try {
             val bundle = loadDatabase(databaseId).projectionBundle.value
+            var unavailable = false
             val data = bundle.entries.mapNotNull { context ->
+                if (context.isInRecycleBinByMeta) return@mapNotNull null
                 entryToPasskey(
                     entry = context.entry,
                     databaseId = databaseId,
                     groupPath = context.groupPath,
                     groupUuid = context.groupUuid,
                     resolutionContext = bundle.resolutionContext
-                )
+                ).also { if (it == null && isPasskeyEntry(context.entry, bundle.resolutionContext)) unavailable = true }
             }
+            KeePassDxPasskeyCodec.reportAvailability(databaseId, unavailable)
+            check(!requireComplete || !unavailable) { context.getString(takagi.ru.monica.R.string.keepass_passkey_preserved) }
             Result.success(data)
         } catch (e: Exception) {
             Result.failure(normalizeError(e))
@@ -5401,19 +5410,33 @@ class KeePassKdbxService(
         passkeys: List<PasskeyEntry>
     ): Result<Int> = withContext(Dispatchers.IO) {
         try {
+            if (passkeys.isEmpty()) return@withContext Result.success(0)
             val removedCount = mutateDatabase(databaseId = databaseId) { loaded ->
+                val bundle = loaded.projectionBundle.value
+                val ids = passkeys.map { target ->
+                    val match = bundle.entries.single { matchesPasskeyEntry(it.entry, target, bundle.resolutionContext) }
+                    val current = checkNotNull(entryToPasskey(match.entry, databaseId, match.groupPath,
+                        match.groupUuid, bundle.resolutionContext)) { context.getString(takagi.ru.monica.R.string.keepass_passkey_preserved) }
+                    check(!match.isInRecycleBinByMeta && current.rpId == target.rpId && current.userId == target.userId &&
+                        current.publicKeyAlgorithm == target.publicKeyAlgorithm && current.signCount == target.signCount &&
+                        current.privateKeyAlias == target.privateKeyAlias) { "KeePass credential changed" }
+                    match.entry.uuid
+                }
+                check(ids.toSet().size == passkeys.size) { "Ambiguous KeePass credentials" }
                 val deleteResult = applyEntryStructureChanges(
                     loaded = loaded,
-                    targets = passkeys,
+                    targets = ids,
                     targetType = KeePassChangeTarget.PASSKEY,
                     operation = KeePassChangeOperation.MOVE_TO_RECYCLE_BIN,
-                    matcher = { entry, target, resolutionContext ->
+                    matcher = { entry, target, _ ->
                         entry.binaries.isEmpty() && entry.fields.all { (name, value) ->
                             KeePassFieldRegistry.isPasskeyEntryOverlayField(name) &&
                                 (name != "Password" || value.content.isEmpty())
-                        } && matchesPasskeyEntry(entry, target, resolutionContext)
+                        } && entry.uuid == target
                     }
                 )
+                // Preparing the recycle bin can change a file even if no entry matched.
+                check(deleteResult.changedCount == ids.size) { "KeePass credential deletion incomplete" }
                 MutationPlan(
                     updatedDatabase = deleteResult.database,
                     result = deleteResult.changedCount,
@@ -5765,9 +5788,9 @@ class KeePassKdbxService(
     ): KeePassEntryUpdateResult {
         val resolutionContext = buildResolutionContext(keePassDatabase)
         val (entryContexts, _) = collectEntryContexts(keePassDatabase)
-        val matchedContext = entryContexts.firstOrNull { context ->
-            matchesPasskeyEntry(context.entry, passkey, resolutionContext)
-        }
+        val matches = entryContexts.filter { matchesPasskeyEntry(it.entry, passkey, resolutionContext) }
+        require(matches.size <= 1) { "Ambiguous KeePass credential" }
+        val matchedContext = matches.singleOrNull()
         if (matchedContext == null) {
             return KeePassEntryUpdateResult(
                 database = keePassDatabase,
@@ -5776,6 +5799,14 @@ class KeePassKdbxService(
             )
         }
         val existingEntry = matchedContext.entry
+        val current = requireNotNull(entryToPasskey(existingEntry, databaseId ?: -1L, matchedContext.groupPath,
+            matchedContext.groupUuid, resolutionContext)) { "Unreadable KeePass credential" }
+        fun material(row: PasskeyEntry) = requireNotNull(KeePassDxPasskeyCodec.verifiedMaterial(row.copy(
+            privateKeyAlias = PasskeyPrivateKeyStore.resolve(context, row.privateKeyAlias).orEmpty())))
+        require(current.rpId == passkey.rpId && current.userId == passkey.userId &&
+            current.signCount <= passkey.signCount && material(current) == material(passkey)) {
+            "Conflicting KeePass credential"
+        }
         val fieldPatch = passkeyEntryWriter.buildPasskeyEntryFieldPatch(passkey, existingEntry)
         val resolvedDatabaseId = requireNotNull(databaseId) {
             "Foreground KeePass passkey update requires a database id"
@@ -6280,6 +6311,7 @@ class KeePassKdbxService(
         }
 
         val keepassDxCredentialId = getFieldValue(entry, KeePassDxPasskeyCodec.FIELD_CREDENTIAL_ID, resolutionContext)
+            .ifBlank { getFieldValue(entry, KeePassDxPasskeyCodec.LEGACY_ID, resolutionContext) }
         if (keepassDxCredentialId.isNotBlank()) {
             val normalized = PasskeyCredentialIdCodec.normalize(keepassDxCredentialId) ?: keepassDxCredentialId
             if (normalized == targetCredentialId) {
@@ -6785,6 +6817,17 @@ class KeePassKdbxService(
             )
         }
 
+        if (rawPayload.isNotBlank() && decoded == null) return null
+        fun field(key: String) = getFieldValue(entry, key, resolutionContext)
+        // A foreign PRF must never become an ordinary, movable credential.
+        if (field(KeePassDxPasskeyCodec.FIELD_PRF).isNotBlank()) return null
+        if (decoded != null) {
+            if (rawCredentialId.isNotBlank() && PasskeyCredentialIdCodec.normalize(rawCredentialId) !=
+                PasskeyCredentialIdCodec.normalize(decoded.credentialId)) return null
+            if (KeePassDxPasskeyCodec.isPasskey(::field)) {
+                if (!KeePassDxPasskeyCodec.matchesNative(decoded, ::field)) return null
+            } else if (KeePassDxPasskeyCodec.verifiedMaterial(decoded) == null) return null
+        }
         val passkey = decoded?.copy(
             credentialId = rawCredentialId.ifBlank { decoded.credentialId },
             keepassDatabaseId = databaseId,
@@ -6808,6 +6851,8 @@ class KeePassKdbxService(
             useCount = entry.times?.usageCount ?: 0
         )
 
+        if (passkey != null && rawCredentialId.isNotBlank() && PasskeyCredentialIdCodec.normalize(rawCredentialId) !=
+            PasskeyCredentialIdCodec.normalize(passkey.credentialId)) return null
         return passkey?.copy(
             keepassDatabaseId = databaseId,
             keepassGroupPath = groupPath,

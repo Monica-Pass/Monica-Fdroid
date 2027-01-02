@@ -66,7 +66,7 @@ class CredentialExchangeExporter(private val context: Context) {
                     createdAt = Date(entry.createdAtMillis ?: 0L), updatedAt = Date(entry.updatedAtMillis ?: 0L),
                     appPackageName = entry.appPackageName, appName = entry.appName)
             }
-            passkeys = repository.readPasskeyEntries(destination.databaseId).getOrThrow()
+            passkeys = repository.readPasskeyEntries(destination.databaseId, requireComplete = true).getOrThrow()
         } else if (destination.mdbxId != null) {
             // Read the actual file; its Room projection may not have been loaded by a list screen.
             val entries = takagi.ru.monica.repository.MdbxRepositoryFactory.create(context, db, security)

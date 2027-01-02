@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">Sử dụng trên nhiều thiết bị</string>
-    <string name="passkey_portability_algorithm_hint">Đích phải hỗ trợ cùng một thuật toán khóa. Chuyển Bitwarden hiện tại chỉ hỗ trợ ES256.</string>
+    <string name="passkey_portability_algorithm_hint">Đích phải hỗ trợ cùng một thuật toán khóa. Chuyển Bitwarden hiện tại chỉ hỗ trợ ES256 / ES384.</string>
     <string name="passkey_portability_backup_hint">Thông tin xác thực này được đánh dấu là không đủ điều kiện sao lưu. Chỉ nơi nào bảo tồn được tài sản đó mới có thể sử dụng nó; chuyển đổi sang Bitwarden hoặc trao đổi thông tin xác thực bị chặn.</string>
     <string name="passkey_portability_checking">Đang kiểm tra…</string>
     <string name="passkey_portability_counter_hint">Thông tin xác thực này có lịch sử truy cập chữ ký khác 0. Monica sử dụng bộ đếm 0; việc sử dụng trên nhiều thiết bị có thể bị từ chối bởi một trang web kiểm tra bộ đếm trước đó.</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">Lần chuyển này không thể giữ lại bí mật PRF. Khóa truy cập sẽ ở nguyên vị trí.</string>
     <string name="passkey_requesting_app">Ứng dụng yêu cầu</string>
     <string name="passkey_create_origin">Nguồn yêu cầu</string>
+    <string name="passkey_algorithm_unavailable">Trang web và kho đã chọn không có thuật toán khóa truy cập chung.</string>
+    <string name="keepass_passkey_preserved">Không thể dùng một số khóa truy cập KeePass ở đây. Dữ liệu gốc vẫn được giữ lại.</string>
 </resources>

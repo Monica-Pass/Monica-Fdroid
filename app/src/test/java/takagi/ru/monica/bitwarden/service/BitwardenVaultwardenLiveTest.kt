@@ -32,6 +32,7 @@ import takagi.ru.monica.security.SessionManager
 class BitwardenVaultwardenLiveTest {
     @Test fun vaultwarden1375() = roundTrip(39137, signed = false)
     @Test fun vaultwarden1380() = roundTrip(39138, signed = true)
+    @Test fun vaultwarden1380P384() = roundTrip(39138, signed = true, bits = 384)
 
     // Only UUIDs created by roundTrip are accepted. Never take a server URL or real account as input.
     @Test fun officialClientEditOnSignedAccount() = editAfterCli(39138, "MONICA_VW_SIGNED_ID", signed = true)
@@ -78,7 +79,7 @@ class BitwardenVaultwardenLiveTest {
         } finally { manager.clearCache(); SessionManager.markLocked() }
     }
 
-    private fun roundTrip(port: Int, signed: Boolean) = runBlocking {
+    private fun roundTrip(port: Int, signed: Boolean, bits: Int = 256) = runBlocking {
         assumeTrue(System.getenv("MONICA_VAULTWARDEN_TEST") == "1")
         val context = RuntimeEnvironment.getApplication()
         ServerTransport.attach(context)
@@ -91,7 +92,7 @@ class BitwardenVaultwardenLiveTest {
         val fixture = UUID.randomUUID().toString()
         val email = "monica-local-$fixture@example.test"
         val password = "Local test $fixture synthetic!"
-        val pair = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
+        val pair = KeyPairGenerator.getInstance("EC").apply { initialize(bits) }.generateKeyPair()
         val privateBytes = pair.private.encoded
         val totp = "otpauth://totp/Monica:Local?secret=JBSWY3DPEHPK3PXP&issuer=Monica&digits=8&period=45"
         try {
@@ -119,7 +120,7 @@ class BitwardenVaultwardenLiveTest {
                         fun enc(value: String) = Crypto.encryptString(value, key)
                         val credential = CipherLoginFido2CredentialApiData(
                             credentialId = enc(fixture), keyType = enc("public-key"), keyAlgorithm = enc("ECDSA"),
-                            keyCurve = enc("P-256"), keyValue = enc(Base64.getUrlEncoder().withoutPadding().encodeToString(privateBytes)),
+                            keyCurve = enc("P-$bits"), keyValue = enc(Base64.getUrlEncoder().withoutPadding().encodeToString(privateBytes)),
                             rpId = enc("example.test"), rpName = enc("Synthetic"), counter = enc("42"),
                             userHandle = enc("dXNlcg"), userName = enc("Synthetic"), userDisplayName = enc("Local test"),
                             discoverable = enc("true"), creationDate = "2026-01-01T00:00:00Z")
@@ -164,7 +165,20 @@ class BitwardenVaultwardenLiveTest {
                                         check(dec(projected.login?.totp) == totp)
                                         val credential = requireNotNull(projected.login?.fido2Credentials).single()
                                         check(dec(credential.counter) == "42" && dec(credential.credentialId) == fixture)
-                                        check(Base64.getUrlDecoder().decode(dec(credential.keyValue)).contentEquals(privateBytes))
+                                        val restored = dec(credential.keyValue)
+                                        check(Base64.getUrlDecoder().decode(restored).contentEquals(privateBytes))
+                                        val algorithm = takagi.ru.monica.passkey.PasskeyAlgorithms.bitwardenAlgorithm(
+                                            dec(credential.keyAlgorithm), dec(credential.keyCurve))
+                                        check(algorithm == if (bits == 384) -35 else -7)
+                                        val privateKey = requireNotNull(takagi.ru.monica.passkey.PasskeyPrivateKeySupport
+                                            .decodeFlexiblePrivateKey(restored)).privateKey
+                                        val signer = takagi.ru.monica.passkey.PasskeyPrivateKeySupport.createSignature(privateKey, algorithm)
+                                        val challenge = ByteArray(69) { it.toByte() }
+                                        signer.update(challenge)
+                                        val verifier = java.security.Signature.getInstance(if (bits == 384) "SHA384withECDSA" else "SHA256withECDSA")
+                                        verifier.initVerify(pair.public)
+                                        verifier.update(challenge)
+                                        check(verifier.verify(signer.sign()))
                                         download(api, authorization, cipher, item, fixture, base)
                                     }
                                     3 -> check(dec(projected.card?.number) == "4242424242424242")

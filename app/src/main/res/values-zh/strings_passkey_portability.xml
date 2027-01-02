@@ -13,7 +13,7 @@
     <string name="passkey_portability_missing_hint">此设备上未找到可用私钥，仅有这条记录无法在本机或其他设备登录。</string>
     <string name="passkey_portability_backup_hint">此凭据标记为不可备份。目标须保留这一注册属性；当前不允许转换到 Bitwarden 或通过凭据交换导出。</string>
     <string name="passkey_portability_counter_hint">此凭据有非零签名计数历史。Monica 使用零计数，跨设备使用可能被检查历史计数的网站拒绝。</string>
-    <string name="passkey_portability_algorithm_hint">目标客户端须支持相同的密钥算法。当前 Bitwarden 转移仅支持 ES256。</string>
+    <string name="passkey_portability_algorithm_hint">目标客户端须支持相同的密钥算法。当前 Bitwarden 转移仅支持 ES256 / ES384。</string>
     <string name="passkey_portability_invalid_hint">备份属性互相冲突，不能通过修改注册属性强行签名。请保留源凭据以便恢复。</string>
     <string name="passkey_portability_unknown_hint">暂时无法检查密钥能力，请解锁来源数据库后重试。</string>
     <string name="passkey_sign_in_origin">登录来源</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">此次迁移无法保留 PRF，通行密钥将留在原处。</string>
     <string name="passkey_requesting_app">请求应用</string>
     <string name="passkey_create_origin">请求来源</string>
+    <string name="passkey_algorithm_unavailable">网站与所选数据库没有共同支持的通行密钥算法。</string>
+    <string name="keepass_passkey_preserved">部分 KeePass 通行密钥暂时无法使用，已保留原始数据。</string>
 </resources>

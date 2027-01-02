@@ -13,7 +13,7 @@
     <string name="passkey_portability_missing_hint">Bu cihazda kullanılabilir özel anahtar bulunamadı. Bu kayıt tek başına burada veya başka bir cihazda oturum açamaz.</string>
     <string name="passkey_portability_backup_hint">Bu kimlik bilgisi yedeklemeye uygun değil olarak işaretlendi. Yalnızca bu özelliği koruyan bir hedef onu kullanabilir; Bitwarden\'ya dönüştürme veya kimlik bilgisi alışverişi engellendi.</string>
     <string name="passkey_portability_counter_hint">Bu kimlik bilgisinin sıfırdan farklı bir imza sayacı geçmişi var. Monica sıfır sayaç kullanır; cihazlar arası kullanım, önceki sayaçları kontrol eden bir web sitesi tarafından reddedilebilir.</string>
-    <string name="passkey_portability_algorithm_hint">Hedef aynı anahtar algoritmasını desteklemelidir. Mevcut Bitwarden aktarımı yalnızca ES256\'yu destekler.</string>
+    <string name="passkey_portability_algorithm_hint">Hedef aynı anahtar algoritmasını desteklemelidir. Mevcut Bitwarden aktarımı yalnızca ES256 / ES384 destekler.</string>
     <string name="passkey_portability_invalid_hint">Yedekleme özellikleri çakışıyor. İmzalama, kayıtlı mülkleri sessizce değiştirmemelidir; kurtarma için kaynak kimlik bilgilerini saklayın.</string>
     <string name="passkey_portability_unknown_hint">Anahtar özelliği kontrol edilemedi. Kaynak veritabanının kilidini açın ve tekrar deneyin.</string>
     <string name="passkey_sign_in_origin">Oturum açma isteğinin kaynağı</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">Bu aktarım PRF sırrını koruyamıyor. Geçiş anahtarı bulunduğu yerde kalacak.</string>
     <string name="passkey_requesting_app">İstekte bulunan uygulama</string>
     <string name="passkey_create_origin">İstek kaynağı</string>
+    <string name="passkey_algorithm_unavailable">Site ve seçili kasa ortak bir geçiş anahtarı algoritmasını desteklemiyor.</string>
+    <string name="keepass_passkey_preserved">Bazı KeePass geçiş anahtarları burada kullanılamıyor. Özgün veriler korunuyor.</string>
 </resources>

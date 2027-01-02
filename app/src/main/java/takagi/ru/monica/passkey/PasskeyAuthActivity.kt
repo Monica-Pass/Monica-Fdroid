@@ -1,5 +1,7 @@
 package takagi.ru.monica.passkey
 
+import takagi.ru.monica.credentialexchange.CxfPasskeyMaterial
+
 import takagi.ru.monica.ui.base.enableMonicaEdgeToEdge
 import androidx.room.withTransaction
 
@@ -698,6 +700,7 @@ class PasskeyAuthActivity : FragmentActivity() {
                 check(requestAllowed())
                 val signed = signWithPrivateKey(
                     privateKeyData = activePasskey.privateKeyAlias,
+                    publicKey = activePasskey.publicKey,
                     publicKeyAlgorithm = activePasskey.publicKeyAlgorithm,
                     data = signedData
                 )
@@ -855,6 +858,7 @@ class PasskeyAuthActivity : FragmentActivity() {
      */
     private fun signWithPrivateKey(
         privateKeyData: String,
+        publicKey: String,
         publicKeyAlgorithm: Int,
         data: ByteArray
     ): ByteArray {
@@ -874,6 +878,10 @@ class PasskeyAuthActivity : FragmentActivity() {
             privateKeyEntry.privateKey
         }
 
+        if (publicKey.isNotBlank() && publicKeyAlgorithm in setOf(-8, -36)) {
+            val material = requireNotNull(CxfPasskeyMaterial.decode(privateKey.encoded, publicKeyAlgorithm))
+            require(CxfPasskeyMaterial.matchesPublicKey(material, java.util.Base64.getDecoder().decode(publicKey)))
+        }
         val signature = PasskeyPrivateKeySupport.createSignature(
             privateKey = privateKey,
             publicKeyAlgorithm = publicKeyAlgorithm

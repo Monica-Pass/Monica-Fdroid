@@ -891,11 +891,10 @@ class PasskeyCreateActivity : FragmentActivity() {
             val initialMdbxFolderId = resolvedBoundTarget?.mdbxFolderId ?: pendingMdbxFolderId
 
             check(authorized())
-            val requested = if (json.has("pubKeyCredParams")) {
-                extractRequestedAlgorithms(json.getJSONArray("pubKeyCredParams"))
-            } else listOf(PasskeyEntry.ALGORITHM_ES256)
+            val requested = PasskeyAlgorithms.requested(json)
             val algorithm = PasskeyAlgorithms.select(requested, bitwarden = initialBitwardenVaultId != null)
-                ?: error("No supported algorithm for this Passkey destination")
+                ?: throw androidx.credentials.exceptions.publickeycredential.CreatePublicKeyCredentialDomException(
+                    androidx.credentials.exceptions.domerrors.NotSupportedError(), getString(R.string.passkey_algorithm_unavailable))
             
             // 生成凭据 ID
             val credentialId = generateCredentialId()
@@ -1254,18 +1253,6 @@ class PasskeyCreateActivity : FragmentActivity() {
     }
     
 
-    private fun extractRequestedAlgorithms(pubKeyCredParams: JSONArray?): List<Int> {
-        if (pubKeyCredParams == null || pubKeyCredParams.length() == 0) return emptyList()
-        val requested = linkedSetOf<Int>()
-        for (i in 0 until pubKeyCredParams.length()) {
-            val param = pubKeyCredParams.optJSONObject(i) ?: continue
-            if (param.optString("type", "public-key") != "public-key") continue
-            val alg = (param.opt("alg") as? Number)?.toString()?.toIntOrNull() ?: continue
-            if (alg != 0) requested += alg
-        }
-        return requested.toList()
-    }
-    
     private fun generateCredentialId(): ByteArray {
         val uuid = UUID.randomUUID()
         val bytes = ByteArray(16)

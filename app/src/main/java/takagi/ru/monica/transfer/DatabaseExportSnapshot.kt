@@ -160,7 +160,7 @@ internal class DatabaseExportSnapshotLoader(context: Context) {
                     entry.item.copy(id = previous?.id ?: newId(), categoryId = folder(entry.item.keepassGroupPath),
                         keepassDatabaseId = source.databaseId, isDeleted = entry.isInRecycleBin)
                 }
-                keys = kpService.readPasskeyEntries(source.databaseId).getOrThrow()
+                keys = kpService.readPasskeyEntries(source.databaseId, requireComplete = true).getOrThrow()
                 if (preferences.includeImages) {
                     val session = KeePassWorkspaceRepository(kpService).openNativeSession(source.databaseId).getOrThrow()
                     val ownerByUuid = passwords.associate { it.keepassEntryUuid to AttachmentOwner.password(it.id) } +

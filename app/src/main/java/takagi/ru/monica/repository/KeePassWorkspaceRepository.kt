@@ -541,8 +541,8 @@ class KeePassWorkspaceRepository(
         return service.readSecureItems(databaseId, allowedTypes)
     }
 
-    suspend fun readPasskeyEntries(databaseId: Long): Result<List<PasskeyEntry>> {
-        return service.readPasskeyEntries(databaseId)
+    suspend fun readPasskeyEntries(databaseId: Long, requireComplete: Boolean = false): Result<List<PasskeyEntry>> {
+        return service.readPasskeyEntries(databaseId, requireComplete)
     }
 
     suspend fun verifyDatabase(databaseId: Long): Result<Int> {

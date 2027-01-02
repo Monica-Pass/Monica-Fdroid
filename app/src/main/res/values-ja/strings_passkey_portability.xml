@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">クロスデバイスの使用</string>
-    <string name="passkey_portability_algorithm_hint">宛先は同じ鍵アルゴリズムをサポートする必要があります。現在の Bitwarden 転送は ES256 のみをサポートします。</string>
+    <string name="passkey_portability_algorithm_hint">宛先は同じ鍵アルゴリズムをサポートする必要があります。現在の Bitwarden 転送は ES256 / ES384 のみをサポートします。</string>
     <string name="passkey_portability_backup_hint">この資格情報はバックアップ対象外としてマークされています。そのプロパティを保存する宛先のみがそれを使用できます。 Bitwarden への変換または資格情報の交換はブロックされます。</string>
     <string name="passkey_portability_checking">チェック中…</string>
     <string name="passkey_portability_counter_hint">この資格情報には、ゼロ以外の署名カウンタ履歴があります。 Monica はゼロカウンターを使用します。クロスデバイスの使用は、事前のカウンターをチェックする Web サイトによって拒否される場合があります。</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">この転送では PRF を保持できないため、パスキーは元の場所に残ります。</string>
     <string name="passkey_requesting_app">要求元アプリ</string>
     <string name="passkey_create_origin">要求元オリジン</string>
+    <string name="passkey_algorithm_unavailable">サイトと選択した保管庫に共通のパスキーアルゴリズムがありません。</string>
+    <string name="keepass_passkey_preserved">一部の KeePass パスキーは使用できません。元のデータは保持されています。</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="passkey_cross_device">Geräteübergreifende Nutzung</string>
-    <string name="passkey_portability_algorithm_hint">Das Ziel muss denselben Schlüsselalgorithmus unterstützen. Die aktuelle Bitwarden-Übertragung unterstützt nur ES256.</string>
+    <string name="passkey_portability_algorithm_hint">Das Ziel muss denselben Schlüsselalgorithmus unterstützen. Die aktuelle Bitwarden-Übertragung unterstützt nur ES256 / ES384.</string>
     <string name="passkey_portability_backup_hint">Diese Anmeldeinformationen wurden als nicht für die Sicherung geeignet markiert. Nur ein Ziel, das diese Eigenschaft bewahrt, kann sie nutzen; Die Konvertierung in Bitwarden oder der Austausch von Anmeldeinformationen ist blockiert.</string>
     <string name="passkey_portability_checking">Überprüfen…</string>
     <string name="passkey_portability_counter_hint">Diese Anmeldeinformationen haben einen Signaturzählerverlauf ungleich Null. Monica verwendet Nullzähler; Die geräteübergreifende Nutzung kann von einer Website abgelehnt werden, die vorherige Zähler überprüft.</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">Bei dieser Übertragung ginge das PRF-Geheimnis verloren. Der Passkey bleibt am ursprünglichen Ort.</string>
     <string name="passkey_requesting_app">Anfragende App</string>
     <string name="passkey_create_origin">Ursprung der Anfrage</string>
+    <string name="passkey_algorithm_unavailable">Website und ausgewählter Tresor unterstützen keinen gemeinsamen Passkey-Algorithmus.</string>
+    <string name="keepass_passkey_preserved">Einige KeePass-Passkeys sind hier nicht nutzbar. Die Originaldaten bleiben erhalten.</string>
 </resources>

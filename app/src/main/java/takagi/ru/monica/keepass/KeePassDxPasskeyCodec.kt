@@ -1,6 +1,10 @@
 package takagi.ru.monica.keepass
 
-import android.util.Base64
+import java.util.Base64
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import takagi.ru.monica.credentialexchange.CxfPasskeyMaterial
 import app.keemobile.kotpass.cryptography.EncryptedValue
 import app.keemobile.kotpass.models.EntryValue
 import takagi.ru.monica.data.PasskeyEntry
@@ -9,6 +13,15 @@ import takagi.ru.monica.passkey.PasskeyPrivateKeySupport
 import takagi.ru.monica.passkey.PasskeyRpIdNormalizer
 
 object KeePassDxPasskeyCodec {
+    private val unavailable = MutableStateFlow(emptySet<Long>())
+    internal val unavailableDatabases = unavailable.asStateFlow()
+    internal fun reportAvailability(databaseId: Long, limited: Boolean) {
+        unavailable.update { if (limited) it + databaseId else it - databaseId }
+    }
+
+    const val LEGACY_USERNAME = "KPXC_PASSKEY_USERNAME"
+    const val LEGACY_ID = "KPEX_PASSKEY_GENERATED_USER_ID"
+    const val FIELD_PRF = "KPEX_PASSKEY_PRF"
     const val FIELD_USERNAME = "KPEX_PASSKEY_USERNAME"
     const val FIELD_PRIVATE_KEY = "KPEX_PASSKEY_PRIVATE_KEY_PEM"
     const val FIELD_CREDENTIAL_ID = "KPEX_PASSKEY_CREDENTIAL_ID"
@@ -20,6 +33,7 @@ object KeePassDxPasskeyCodec {
 
     fun isPasskey(getField: (String) -> String): Boolean {
         return listOf(
+            LEGACY_USERNAME, LEGACY_ID, FIELD_PRF,
             FIELD_USERNAME,
             FIELD_PRIVATE_KEY,
             FIELD_CREDENTIAL_ID,
@@ -39,9 +53,10 @@ object KeePassDxPasskeyCodec {
         lastUsedAt: Long = createdAt,
         useCount: Int = 0
     ): PasskeyEntry? {
-        val username = getField(FIELD_USERNAME).trim()
+        if (getField(FIELD_PRF).isNotBlank() || !validFlags(getField)) return null
+        val username = getField(FIELD_USERNAME).trim().ifEmpty { getField(LEGACY_USERNAME).trim() }
         val privateKeyPem = getField(FIELD_PRIVATE_KEY)
-        val rawCredentialId = getField(FIELD_CREDENTIAL_ID).trim()
+        val rawCredentialId = getField(FIELD_CREDENTIAL_ID).trim().ifEmpty { getField(LEGACY_ID).trim() }
         val userHandle = getField(FIELD_USER_HANDLE).trim()
         val relyingParty = getField(FIELD_RELYING_PARTY).trim()
         if (username.isBlank() || privateKeyPem.isBlank() || rawCredentialId.isBlank() || userHandle.isBlank() || relyingParty.isBlank()) {
@@ -50,8 +65,10 @@ object KeePassDxPasskeyCodec {
 
         val decodedPrivateKey = PasskeyPrivateKeySupport.decodeFlexiblePrivateKey(privateKeyPem)
             ?: return null
-        val normalizedCredentialId = PasskeyCredentialIdCodec.normalize(rawCredentialId) ?: rawCredentialId
-        val normalizedRpId = PasskeyRpIdNormalizer.normalize(relyingParty) ?: relyingParty
+        if (!PasskeyCredentialIdCodec.isValid(rawCredentialId)) return null
+        val material = CxfPasskeyMaterial.decode(decodedPrivateKey.pkcs8Bytes) ?: return null
+        val normalizedCredentialId = PasskeyCredentialIdCodec.normalize(rawCredentialId) ?: return null
+        val normalizedRpId = PasskeyRpIdNormalizer.normalize(relyingParty) ?: return null
         val rpName = KeePassPasskeyNaming.siteName(title).ifBlank { normalizedRpId }
 
         return PasskeyEntry(
@@ -61,9 +78,9 @@ object KeePassDxPasskeyCodec {
             userId = userHandle,
             userName = username,
             userDisplayName = username,
-            publicKeyAlgorithm = decodedPrivateKey.publicKeyAlgorithm,
-            publicKey = "",
-            privateKeyAlias = Base64.encodeToString(decodedPrivateKey.pkcs8Bytes, Base64.NO_WRAP),
+            publicKeyAlgorithm = material.algorithm,
+            publicKey = material.cosePublicKey,
+            privateKeyAlias = Base64.getEncoder().encodeToString(decodedPrivateKey.pkcs8Bytes),
             createdAt = createdAt,
             lastUsedAt = lastUsedAt,
             useCount = useCount,
@@ -85,6 +102,30 @@ object KeePassDxPasskeyCodec {
             syncStatus = "NONE",
             passkeyMode = PasskeyEntry.MODE_KEEPASS_COMPAT
         )
+    }
+
+    internal fun verifiedMaterial(row: PasskeyEntry): CxfPasskeyMaterial.Material? {
+        val signing = takagi.ru.monica.passkey.PasskeyBlobMaterial.signingKey(row.privateKeyAlias) ?: return null
+        val key = PasskeyPrivateKeySupport.decodeFlexiblePrivateKey(signing) ?: return null
+        val material = CxfPasskeyMaterial.decode(key.pkcs8Bytes, row.publicKeyAlgorithm) ?: return null
+        if (row.publicKey.isNotBlank() && !CxfPasskeyMaterial.matchesPublicKeys(
+                material.cosePublicKey, row.publicKey, row.publicKeyAlgorithm)) return null
+        return material
+    }
+
+    internal fun matchesNative(row: PasskeyEntry, getField: (String) -> String): Boolean {
+        if (getField(FIELD_PRF).isNotBlank() || !validFlags(getField)) return false
+        val be = parseBooleanCompat(getField(FIELD_FLAG_BE))
+        val bs = parseBooleanCompat(getField(FIELD_FLAG_BS))
+        if (be != null && be != (row.backupEligible ?: true) ||
+            bs != null && bs != (row.backupState ?: row.backupEligible ?: true)) return false
+        val id = getField(FIELD_CREDENTIAL_ID).ifBlank { getField(LEGACY_ID) }
+        if (PasskeyCredentialIdCodec.normalize(id) != PasskeyCredentialIdCodec.normalize(row.credentialId) ||
+            getField(FIELD_USER_HANDLE).trim() != row.userId ||
+            PasskeyRpIdNormalizer.normalize(getField(FIELD_RELYING_PARTY)) != PasskeyRpIdNormalizer.normalize(row.rpId)) return false
+        val key = PasskeyPrivateKeySupport.decodeFlexiblePrivateKey(getField(FIELD_PRIVATE_KEY)) ?: return false
+        val native = CxfPasskeyMaterial.decode(key.pkcs8Bytes, row.publicKeyAlgorithm) ?: return false
+        return native == verifiedMaterial(row)
     }
 
     fun buildCustomFieldPairs(
@@ -115,6 +156,15 @@ object KeePassDxPasskeyCodec {
             FIELD_FLAG_BE to EntryValue.Plain(backupEligibility),
             FIELD_FLAG_BS to EntryValue.Plain(backupState)
         )
+    }
+
+    private fun validFlags(getField: (String) -> String): Boolean {
+        val be = getField(FIELD_FLAG_BE)
+        val bs = getField(FIELD_FLAG_BS)
+        val eligible = parseBooleanCompat(be)
+        val backedUp = parseBooleanCompat(bs)
+        return (be.isBlank() || eligible != null) && (bs.isBlank() || backedUp != null) &&
+            !(eligible == false && backedUp == true)
     }
 
     private fun parseBooleanCompat(raw: String): Boolean? {

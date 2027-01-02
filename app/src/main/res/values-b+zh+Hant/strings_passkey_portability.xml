@@ -13,7 +13,7 @@
     <string name="passkey_portability_missing_hint">此裝置上未找到可用私鑰，僅有此紀錄無法在本機或其他裝置登入。</string>
     <string name="passkey_portability_backup_hint">此憑證標記為不可備份。目標須保留此註冊屬性；目前不允許轉換至 Bitwarden 或透過憑證交換匯出。</string>
     <string name="passkey_portability_counter_hint">此憑證有非零簽章計數歷史。Monica 使用零計數，跨裝置使用可能被檢查歷史計數的網站拒絕。</string>
-    <string name="passkey_portability_algorithm_hint">目標用戶端須支援相同的金鑰演算法。目前 Bitwarden 轉移僅支援 ES256。</string>
+    <string name="passkey_portability_algorithm_hint">目標用戶端須支援相同的金鑰演算法。目前 Bitwarden 轉移僅支援 ES256 / ES384。</string>
     <string name="passkey_portability_invalid_hint">備份屬性互相衝突，不能藉由修改註冊屬性強行簽章。請保留來源憑證以便復原。</string>
     <string name="passkey_portability_unknown_hint">暫時無法檢查金鑰能力，請解鎖來源資料庫後重試。</string>
     <string name="passkey_sign_in_origin">登入來源</string>
@@ -26,4 +26,6 @@
     <string name="passkey_prf_transfer_reason">此次移轉無法保留 PRF，通行密鑰將留在原處。</string>
     <string name="passkey_requesting_app">請求應用</string>
     <string name="passkey_create_origin">請求來源</string>
+    <string name="passkey_algorithm_unavailable">網站與所選資料庫沒有共同支援的通行金鑰演算法。</string>
+    <string name="keepass_passkey_preserved">部分 KeePass 通行金鑰暫時無法使用，已保留原始資料。</string>
 </resources>
