@@ -4,6 +4,8 @@ import takagi.ru.monica.bitwarden.BitwardenWireTime
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
 import takagi.ru.monica.bitwarden.service.BitwardenLoginUriRules
+import takagi.ru.monica.bitwarden.service.BitwardenDeveloperCredential
+import takagi.ru.monica.bitwarden.service.BitwardenPlainCustomField
 import takagi.ru.monica.data.*
 import takagi.ru.monica.data.model.*
 import takagi.ru.monica.passkey.PasskeyCredentialIdCodec
@@ -53,6 +55,7 @@ internal object BitwardenJsonLocalMapper {
                 if (ssh.string("privateKey").isNullOrBlank() && ssh.string("publicKey").isNullOrBlank()) issue("sshKey")
             }
             if (type == 1) {
+                if (runCatching { loginSecret(item) }.isFailure) issue("fields")
                 val login = item.getValue("login").jsonObject
                 login.array("uris").forEachIndexed { n, uri ->
                     if (uri.jsonObject.string("uri").isNullOrBlank()) issue("login.uris[$n].uri")
@@ -81,6 +84,13 @@ internal object BitwardenJsonLocalMapper {
         }
     }
 
+    private fun loginSecret(item: JsonObject): String {
+        val fields = item.array("fields").map { it.jsonObject }.map {
+            BitwardenPlainCustomField(it.string("name"), it.string("value"), it.integer("type") ?: 0, it.integer("linkedId"))
+        }
+        return BitwardenDeveloperCredential.restore(item.getValue("login").jsonObject.string("password").orEmpty(), fields)
+    }
+
     fun fromJson(item: JsonObject, order: Int, encrypt: (String) -> String): LocalItem {
         val type = item.integer("type")!!
         val now = System.currentTimeMillis()
@@ -105,10 +115,12 @@ internal object BitwardenJsonLocalMapper {
             val ssh = (item["sshKey"] as? JsonObject)?.let { SshKeyDataCodec.encode(SshKeyData(
                 publicKeyOpenSsh = it.string("publicKey").orEmpty(), privateKeyOpenSsh = it.string("privateKey").orEmpty(),
                 fingerprintSha256 = it.string("keyFingerprint").orEmpty())) }.orEmpty()
+            val developer = regular.singleOrNull { it.title == DeveloperCredential.MARKER && it.value in DeveloperCredential.types }
+            val secret = if (type == 1) loginSecret(item) else login.string("password").orEmpty()
             val password = PasswordEntry(title = title, website = uris.joinToString("\n") { it.url },
-                username = login.string("username").orEmpty(), password = encrypt(login.string("password").orEmpty()), notes = notes,
+                username = login.string("username").orEmpty(), password = encrypt(secret), notes = notes,
                 authenticatorKey = login.string("totp")?.let(encrypt).orEmpty(), sshKeyData = ssh,
-                loginType = if (type == 5) LOGIN_TYPE_SSH_KEY else "PASSWORD", sortOrder = order, isFavorite = favorite,
+                loginType = if (type == 5) LOGIN_TYPE_SSH_KEY else developer?.value ?: "PASSWORD", sortOrder = order, isFavorite = favorite,
                 createdAt = date("creationDate"), updatedAt = date("revisionDate"), isDeleted = deleted != null, deletedAt = deleted)
             val ruleFields = if (type == 1) listOf(CustomField(entryId = 0, title = PasswordUrlRules.FIELD,
                 value = PasswordUrlRules.encode(uris, native = true), sortOrder = regular.size)) else emptyList()
@@ -123,7 +135,7 @@ internal object BitwardenJsonLocalMapper {
                     signCount = key.string("counter")!!.toLong(), isDiscoverable = key.string("discoverable") == "true",
                     passkeyMode = PasskeyEntry.MODE_BW_COMPAT, backupEligible = true, backupState = true)
             }
-            return LocalItem(folder, password = password, fields = regular + ruleFields, history = history, passkeys = passkeys)
+            return LocalItem(folder, password = password, fields = regular.filterNot { type == 1 && BitwardenDeveloperCredential.wireField(it.title) } + ruleFields, history = history, passkeys = passkeys)
         }
         val itemData = when (type) {
             2 -> json.encodeToString(NoteData(content = notes, customFields = secureFields))

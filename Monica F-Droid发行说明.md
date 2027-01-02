@@ -4,6 +4,7 @@
 
 ## 中文
 
+- 新增 SSH 服务器和签名密钥库条目。可保存主机、端口、用户名、密码及指纹，或保存并导出签名文件（最大 32 KiB），分别记录别名、密钥库密码和密钥密码。Bitwarden 通过加密登录字段同步，无需附件权限。
 - 在本地、WebDAV 和 Google Drive 新建的 KeePass 库默认使用 KDBX 4.1、AES-256 和 Argon2id（32 MiB、8 次迭代、并行度 2）。高级选项支持用空库实测打开耗时，切换算法时分别保留 AES 和 Argon2 的轮数。
 - 数据库设置显示具体 KDBX 版本。3.1 和 4.0 可手动升级至 4.1，先创建并验证恢复副本，再核对条目、历史和附件。升级保留原密码、加密算法和密钥派生参数；普通保存和同步不会自动升级。
 - WebRTC 同步可以选择全量备份、KeePass 或 MDBX 已保存的 HTTPS WebDAV 连接，也可以手动填写。选择现有连接时只保存引用，新建连接时读取当前登录信息。
@@ -106,6 +107,7 @@
 
 ## English
 
+- Added SSH server and signing keystore entries. Store a host, port, username, password and fingerprint, or keep and export a signing file (up to 32 KiB) with its alias, store password and key password. Bitwarden sync uses encrypted login fields and requires no attachments.
 - Local, WebDAV and Google Drive KeePass databases now share the same creation defaults: KDBX 4.1, AES-256 and Argon2id (32 MiB, 8 iterations, parallelism 2). Advanced options can time an empty database on your device and keep AES and Argon2 rounds separate when switching algorithms.
 - Database settings show the exact KDBX version. You can explicitly upgrade 3.1 and 4.0 to 4.1 with a verified recovery copy and checks of entries, history and attachments. The password, cipher and key derivation settings are preserved. Saving and syncing do not upgrade existing files.
 - WebRTC sync can reuse an HTTPS WebDAV connection from full backups, KeePass or MDBX, or use manual settings. A saved connection is referenced locally and its current credentials are read when connecting.

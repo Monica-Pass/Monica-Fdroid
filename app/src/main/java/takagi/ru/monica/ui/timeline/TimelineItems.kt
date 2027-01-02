@@ -23,6 +23,8 @@ internal fun timelineType(type: String): Int? = when (type) {
     "SSO" -> R.string.sso_login_title
     "WIFI" -> R.string.entry_type_wifi
     "SSH_KEY", "SSH" -> R.string.entry_type_ssh_key
+    "SSH_SERVER" -> R.string.dev_ssh
+    "SIGNING_KEYSTORE" -> R.string.dev_signing
     "GPG_KEY" -> R.string.gpg_title
     "API_KEY" -> R.string.api_key_title
     "API_TOKEN" -> R.string.entry_type_api_token

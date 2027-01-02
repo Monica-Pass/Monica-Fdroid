@@ -409,7 +409,7 @@ fun PasswordDetailScreen(
                 cipherType = entry.bitwardenCipherType,
                 title = entry.title,
                 username = entry.username,
-                password = displayPasswords[entry.id].orEmpty(),
+                password = if (entry.loginType == "SIGNING_KEYSTORE") "" else displayPasswords[entry.id].orEmpty(),
                 totp = entry.authenticatorKey,
                 websites = detailWebsiteRules(entry.website, selectedFields).map { it.url },
                 notes = entry.notes,
@@ -1066,7 +1066,11 @@ fun PasswordDetailScreen(
                             separatedUsername = if (settings.separateUsernameAccountEnabled) separatedUsername else "")
                     }
                 }
-                val credentialGroups = if (credentialPlacementKnown && !isApiTemplate && (credentialMetadata.isNotEmpty() ||
+                val developer = entry.isDeveloperCredential()
+                if (developer && frame != null) item("developer_credential") {
+                    takagi.ru.monica.ui.components.DeveloperCredentialDetail(entry, displayPasswords[entry.id], customFields)
+                }
+                val credentialGroups = if (!developer && credentialPlacementKnown && !isApiTemplate && (credentialMetadata.isNotEmpty() ||
                     (!entry.isSsoLogin() && !isGpgTemplate &&
                     (shouldShowBasicInfo || shouldShowPasswordCard || detailTotp != null))))
                     ProjectCredentialGroup.rowGroups(detailPasswords, credentialMetadata)
@@ -1088,7 +1092,7 @@ fun PasswordDetailScreen(
                             separatedUsername = if (credentialMetadata.isEmpty() && credentialGroups.size == 1 && settings.separateUsernameAccountEnabled) separatedUsername else "")
                     }
                 }
-                if (credentialPlacementKnown && shouldShowBasicInfo && credentialGroups.isEmpty()) {
+                if (!developer && credentialPlacementKnown && shouldShowBasicInfo && credentialGroups.isEmpty()) {
                     item("basic_info") {
                         BasicInfoCard(
                             entry = entry,
@@ -1110,7 +1114,7 @@ fun PasswordDetailScreen(
                     }
                 }
 
-                if (credentialPlacementKnown && shouldShowPasswordCard && !isGpgTemplate && !isApiTemplate && credentialGroups.isEmpty()) {
+                if (!developer && credentialPlacementKnown && shouldShowPasswordCard && !isGpgTemplate && !isApiTemplate && credentialGroups.isEmpty()) {
                     item("passwords") {
                         PasswordListCard(
                             passwords = detailPasswords,

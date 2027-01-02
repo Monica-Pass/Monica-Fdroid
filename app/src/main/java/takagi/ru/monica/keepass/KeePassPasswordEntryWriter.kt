@@ -201,6 +201,7 @@ internal class KeePassPasswordEntryWriter(
         fun ownsTemplateField(name: String) = when {
             entry.isApiKeyEntry() -> takagi.ru.monica.data.model.ApiKeyEntryFields.owns(name)
             entry.isApiTokenEntry() -> takagi.ru.monica.data.model.ApiTokenEntryFields.owns(name)
+            entry.isDeveloperCredential() -> takagi.ru.monica.data.model.DeveloperCredential.owns(name)
             entry.isGpgKeyEntry() -> takagi.ru.monica.data.model.GpgEntryFields.owns(name)
             else -> false
         }

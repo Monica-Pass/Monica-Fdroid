@@ -235,8 +235,9 @@ internal class BitwardenPasswordHistoryStore(
         requireUiWrite(updated)
         seed(expected.id)
         entries.update(updated.copy(bitwardenLocalModified = true))
-        if (oldPlain.isNotEmpty() && oldPlain != newPlain) {
-            history.insert(PasswordHistoryEntry(entryId = updated.id, password = protect(oldPlain), lastUsedAt = Date()))
+        val previousPassword = takagi.ru.monica.data.model.DeveloperCredential.loginPassword(expected.loginType, oldPlain)
+        if (previousPassword.isNotEmpty() && previousPassword != takagi.ru.monica.data.model.DeveloperCredential.loginPassword(updated.loginType, newPlain)) {
+            history.insert(PasswordHistoryEntry(entryId = updated.id, password = protect(previousPassword), lastUsedAt = Date()))
             history.trimToLimit(updated.id, BitwardenPasswordHistory.MAX_ENTRIES)
         }
         true
@@ -254,11 +255,12 @@ internal class BitwardenPasswordHistoryStore(
         val newPlain = security.decryptData(updated.password)
         requireUiWrite(updated)
         entries.update(updated.copy(bitwardenLocalModified = true))
-        if (oldPlain.isNotEmpty() && oldPlain != newPlain) {
+        val previousPassword = takagi.ru.monica.data.model.DeveloperCredential.loginPassword(expected.loginType, oldPlain)
+        if (previousPassword.isNotEmpty() && previousPassword != takagi.ru.monica.data.model.DeveloperCredential.loginPassword(updated.loginType, newPlain)) {
             if (unboundLogin) {
-                history.insert(PasswordHistoryEntry(entryId = updated.id, password = protect(oldPlain), lastUsedAt = Date()))
+                history.insert(PasswordHistoryEntry(entryId = updated.id, password = protect(previousPassword), lastUsedAt = Date()))
                 history.trimToLimit(updated.id, BitwardenPasswordHistory.MAX_ENTRIES)
-            } else captureSnapshot(updated.id, oldPlain)
+            } else captureSnapshot(updated.id, previousPassword)
         }
         true
     }

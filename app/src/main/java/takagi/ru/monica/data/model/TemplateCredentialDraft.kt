@@ -19,6 +19,8 @@ data class TemplateCredentialDraft(val type: String, val values: Map<String, Str
     fun value(key: String) = values[key].orEmpty()
     fun change(key: String, value: String) = copy(values = values + (key to value))
     fun secret(fallback: String): String = when (type) {
+        DeveloperCredential.SSH -> value("password")
+        DeveloperCredential.SIGNING -> SigningStore.from(this).pack()
         "API_KEY" -> value("key")
         "API_TOKEN" -> value("token")
         "GPG_KEY" -> value("privateKey")
@@ -26,6 +28,7 @@ data class TemplateCredentialDraft(val type: String, val values: Map<String, Str
         else -> fallback // Imported SSH entries may also have an independent login password.
     }
     fun fields(existing: List<CustomFieldDraft>): List<CustomFieldDraft> = when (type) {
+        in DeveloperCredential.types -> existing.filterNot { DeveloperCredential.owns(it.title) } + DeveloperCredential.fields(this)
         "API_KEY" -> existing.filterNot { ApiKeyEntryFields.owns(it.title) } + ApiKeyEntryFields.encode(value("url"))
         "API_TOKEN" -> existing.filterNot { ApiTokenEntryFields.owns(it.title) } + listOf(
             CustomFieldDraft(title = ApiTokenEntryFields.PROVIDER, value = value("provider")),
@@ -50,6 +53,7 @@ data class TemplateCredentialDraft(val type: String, val values: Map<String, Str
             "hiddenNetwork" to JsonPrimitive(value("hiddenNetwork") == "true"))).toString()
     }
     fun valid(): Boolean = when (type) {
+        in DeveloperCredential.types -> DeveloperCredential.valid(this)
         // An endpoint is stored metadata, not a request to open a URL. Local hostnames,
         // placeholders and imported values must not prevent saving the credential.
         "API_KEY" -> value("key").isNotBlank()
@@ -66,13 +70,15 @@ data class TemplateCredentialDraft(val type: String, val values: Map<String, Str
         if (value("privateKey").isNotBlank()) require(GpgKeyGenerator.parse(value("privateKey")).fingerprint == public.fingerprint)
     }
     companion object {
-        val types = setOf("API_KEY", "API_TOKEN", "GPG_KEY", "SSH_KEY", "WIFI")
-        fun ownsField(name: String) = ApiKeyEntryFields.owns(name) || ApiTokenEntryFields.owns(name) || GpgEntryFields.owns(name)
+        val types = setOf("API_KEY", "API_TOKEN", "GPG_KEY", "SSH_KEY", "WIFI") + DeveloperCredential.types
+        fun ownsField(name: String) = DeveloperCredential.owns(name) || ApiKeyEntryFields.owns(name) || ApiTokenEntryFields.owns(name) || GpgEntryFields.owns(name)
         fun load(entry: PasswordEntry, fields: List<CustomFieldDraft>, requestedType: String = entry.loginType): TemplateCredentialDraft? {
             val map = fields.associate { it.title to it.value }
-            val type = when { GpgEntryFields.isGpg(map) -> "GPG_KEY"; ApiKeyEntryFields.isApiKey(map) -> "API_KEY"; else -> requestedType }
+            val dev = map[DeveloperCredential.MARKER]?.takeIf { it in DeveloperCredential.types }
+            val type = when { dev != null -> dev; GpgEntryFields.isGpg(map) -> "GPG_KEY"; ApiKeyEntryFields.isApiKey(map) -> "API_KEY"; else -> requestedType }
             if (type !in types) return null
             val values = when (type) {
+                in DeveloperCredential.types -> DeveloperCredential.load(type, entry, fields)
                 "API_KEY" -> mapOf("key" to entry.password, "url" to map[ApiKeyEntryFields.API_URL].orEmpty())
                 "API_TOKEN" -> mapOf("token" to entry.password,
                     "provider" to map[ApiTokenEntryFields.PROVIDER].orEmpty(),

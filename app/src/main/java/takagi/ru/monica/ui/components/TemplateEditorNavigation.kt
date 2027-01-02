@@ -39,7 +39,8 @@ internal fun templateDefaultTarget(filter: CategoryFilter): StorageTarget = when
 internal fun NavHostController.navigateEntryTemplate(type: EntryTypeChipOption, targets: List<StorageTarget>) {
     val route = when (type) {
         EntryTypeChipOption.PASSWORD -> Screen.AddEditPassword.createRoute()
-        EntryTypeChipOption.API_KEY, EntryTypeChipOption.API_TOKEN, EntryTypeChipOption.GPG_KEY ->
+        EntryTypeChipOption.API_KEY, EntryTypeChipOption.API_TOKEN, EntryTypeChipOption.GPG_KEY,
+        EntryTypeChipOption.SSH_SERVER, EntryTypeChipOption.SIGNING_KEYSTORE ->
             Screen.AddEditPassword.createRoute(initialType = type.name)
         EntryTypeChipOption.BARCODE -> Screen.AddEditPassword.createRoute(initialType = "barcode")
         EntryTypeChipOption.WIFI -> Screen.AddEditWifi.createRoute()

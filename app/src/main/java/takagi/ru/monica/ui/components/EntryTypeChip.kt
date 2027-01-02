@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.QrCode2
@@ -46,7 +48,7 @@ import takagi.ru.monica.R
  * Material 3 Expressive 风格：去掉 AssistChip 的描边，换成小圆角的 tonal pill，
  * 点击弹出 DropdownMenu 选类型。禁用时只做透明度淡出，保持形状一致。
  */
-enum class EntryTypeChipOption { PASSWORD, API_KEY, WIFI, SSH_KEY, BARCODE, API_TOKEN, GPG_KEY }
+enum class EntryTypeChipOption { PASSWORD, API_KEY, WIFI, SSH_KEY, BARCODE, API_TOKEN, GPG_KEY, SSH_SERVER, SIGNING_KEYSTORE }
 
 @Composable
 fun EntryTypeChip(
@@ -56,6 +58,7 @@ fun EntryTypeChip(
     enabled: Boolean = true,
     showApiToken: Boolean = true,
     showGpg: Boolean = false,
+    showDeveloper: Boolean = false,
     showApiKey: Boolean = false,
     drawContainer: Boolean = true,
     contentColorOverride: Color? = null
@@ -134,6 +137,7 @@ fun EntryTypeChip(
 
     TemplateTypeMenu(expanded, { expanded = false }, EntryTypeChipOption.entries.filter {
         (showApiToken || it != EntryTypeChipOption.API_TOKEN) &&
+            (showDeveloper || (it != EntryTypeChipOption.SSH_SERVER && it != EntryTypeChipOption.SIGNING_KEYSTORE)) &&
             (showGpg || it != EntryTypeChipOption.GPG_KEY) &&
             (showApiKey || it != EntryTypeChipOption.API_KEY)
     }.map { option ->
@@ -146,6 +150,8 @@ fun EntryTypeChip(
 
 private fun EntryTypeChipOption.labelRes() = when (this) {
     EntryTypeChipOption.API_KEY -> R.string.api_key_title
+    EntryTypeChipOption.SSH_SERVER -> R.string.dev_ssh
+    EntryTypeChipOption.SIGNING_KEYSTORE -> R.string.dev_signing
     EntryTypeChipOption.GPG_KEY -> R.string.gpg_title
     EntryTypeChipOption.API_TOKEN -> R.string.entry_type_api_token
     EntryTypeChipOption.PASSWORD -> R.string.entry_type_password
@@ -156,6 +162,8 @@ private fun EntryTypeChipOption.labelRes() = when (this) {
 
 private fun EntryTypeChipOption.icon(): ImageVector = when (this) {
     EntryTypeChipOption.API_KEY -> Icons.Default.Key
+    EntryTypeChipOption.SSH_SERVER -> Icons.Default.Dns
+    EntryTypeChipOption.SIGNING_KEYSTORE -> Icons.Default.VerifiedUser
     EntryTypeChipOption.GPG_KEY -> Icons.Default.Key
     EntryTypeChipOption.API_TOKEN -> Icons.Default.Key
     EntryTypeChipOption.PASSWORD -> Icons.Default.Password

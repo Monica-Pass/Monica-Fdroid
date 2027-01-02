@@ -2619,7 +2619,11 @@ private fun PasswordEntryEditor(
             // Capture values before async call
             val currentAuthKey = authenticatorKey
             val currentTitle = title
-            val currentUsername = username
+            val currentUsername = when (templateDraft?.type) {
+                "SSH_SERVER" -> templateDraft!!.value("user")
+                "SIGNING_KEYSTORE" -> templateDraft!!.value("alias")
+                else -> username
+            }
             val currentAppPackageName = appPackageName
             val currentAppName = appName
             val currentWebsite = website
@@ -2632,7 +2636,7 @@ private fun PasswordEntryEditor(
                 id = 0, // Will be ignored by saveGroupedPasswords logic for new items
                 title = title,
                 website = if (isBarcodeMode) "" else website,
-                username = if (isBarcodeMode) "" else username,
+                username = if (isBarcodeMode) "" else currentUsername,
                 password = "", // Placeholder
                 notes = notes,
                 isFavorite = isFavorite,
@@ -3293,6 +3297,7 @@ private fun PasswordEntryEditor(
                                 modifier = Modifier.widthIn(max = typeControlMaxWidth),
                                 showApiToken = !isEditing,
                                 showGpg = !isEditing,
+                                showDeveloper = !isEditing && autofillDrafts == null,
                                 showApiKey = !isEditing,
                                 current = if (templateDraft != null) EntryTypeChipOption.valueOf(templateDraft!!.type) else if (isBarcodeMode) {
                                     EntryTypeChipOption.BARCODE
@@ -3313,6 +3318,7 @@ private fun PasswordEntryEditor(
                                     } else if (templateNavigation != null && option != EntryTypeChipOption.PASSWORD && option != EntryTypeChipOption.BARCODE) templateNavigation(option, selectedStorageTargets.toList())
                                     else when (option) {
                                         EntryTypeChipOption.API_KEY, EntryTypeChipOption.API_TOKEN,
+                                        EntryTypeChipOption.SSH_SERVER, EntryTypeChipOption.SIGNING_KEYSTORE,
                                         EntryTypeChipOption.GPG_KEY -> onSwitchTemplate(option)
                                         EntryTypeChipOption.WIFI ->
                                             onSwitchToWifi?.invoke(if (isEditing) passwordId else null)

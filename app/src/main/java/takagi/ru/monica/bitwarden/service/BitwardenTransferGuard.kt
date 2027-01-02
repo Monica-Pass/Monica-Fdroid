@@ -109,6 +109,7 @@ internal object BitwardenTransferGuard {
                         if (raw.sortedByDescending(::order) != local.sortedByDescending(::order)) blocked()
                     }
                 }
+                val developerFields = mutableListOf<BitwardenPlainCustomField>()
                 val reservedSeen = mutableSetOf<String>()
                 val projected = login?.let(::buildPasswordSystemFields)?.associateBy { it.name }
                 source.fields.orEmpty().forEach { field ->
@@ -116,6 +117,7 @@ internal object BitwardenTransferGuard {
                     val value = BitwardenCustomFieldRecovery.readableValue(field.value, key)
                     if (name.isNullOrBlank() || name.trim() != name || value == null || field.linkedId != null) blocked()
                     val plain = BitwardenPlainCustomField(name, value, field.type)
+                    if (login?.isDeveloperCredential() == true) developerFields.add(plain)
                     if (field.type !in 0..1 && !(field.type == 2 && (source.type in 2..4 || BitwardenEmojiIcon.fromField(plain) != null))) blocked()
                     if (source.type in setOf(1, 5) && BitwardenPasswordCustomFieldAdapter.isReservedName(name)) {
                         if (!reservedSeen.add(name)) blocked()
@@ -130,6 +132,18 @@ internal object BitwardenTransferGuard {
                     CipherSyncProcessor.structuredWalletSlot(source.type, name)?.let { slot ->
                         if (!reservedSeen.add(slot) || field.type != (if (slot == "monica_boarding_pass") 1 else 0)) blocked()
                     }
+                }
+                if (login?.isDeveloperCredential() == true) {
+                    val raw = source.login ?: blocked()
+                    fun decrypt(value: String?) = value?.let { takagi.ru.monica.bitwarden.crypto.BitwardenCrypto.decryptToString(it, key) }.orEmpty()
+                    val secret = BitwardenDeveloperCredential.restore(decrypt(raw.password), developerFields, login.loginType)
+                    val security = takagi.ru.monica.security.SecurityManager(app)
+                    if (decrypt(raw.username) != login.username || secret != security.decryptDataIfMonicaCiphertext(login.password)) blocked()
+                    val local = PasswordDatabase.getDatabase(app).customFieldDao().getFieldsByEntryIdSync(login.id)
+                        .filter { takagi.ru.monica.data.model.DeveloperCredential.owns(it.title) }.map { it.title to it.value }
+                    val remote = developerFields.filter { takagi.ru.monica.data.model.DeveloperCredential.owns(it.name.orEmpty()) }
+                        .map { it.name to it.value }
+                    if (local.size != remote.size || local.toSet() != remote.toSet()) blocked()
                 }
             }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }

@@ -55,7 +55,7 @@ internal object BitwardenCustomFieldRecovery {
     }
 
     internal fun ownsCompoundMetadata(name: String): Boolean =
-        takagi.ru.monica.data.model.TemplateCredentialDraft.ownsField(name) ||
+        BitwardenDeveloperCredential.wireField(name) || takagi.ru.monica.data.model.TemplateCredentialDraft.ownsField(name) ||
             name in setOf("monica_login_type", "monica_wifi_data", "monica_sso_provider") || name.startsWith("monica_ssh_") ||
             name.startsWith("monica.content.") || name == "monica_passkey_bindings" ||
             name == takagi.ru.monica.data.model.PasswordUrlRules.FIELD ||

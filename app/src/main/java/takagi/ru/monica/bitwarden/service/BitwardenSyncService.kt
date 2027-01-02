@@ -1,5 +1,7 @@
 package takagi.ru.monica.bitwarden.service
 
+import takagi.ru.monica.data.model.DeveloperCredential
+
 
 import takagi.ru.monica.bitwarden.BitwardenWireTime
 import takagi.ru.monica.R
@@ -905,6 +907,9 @@ class BitwardenSyncService(
             val totp = decryptString(login.totp, symmetricKey) ?: ""
             val parsedUris = parseLoginUris(login.uris, symmetricKey)
             val customFields = parsePasswordCustomFieldMap(cipher.fields, symmetricKey)
+            // Legacy projection cannot publish typed custom fields atomically. Leave to CipherSyncProcessor.
+            if (customFields[DeveloperCredential.MARKER] in DeveloperCredential.types ||
+                customFields.keys.any(BitwardenDeveloperCredential::wireField)) return null
             val isSteamMaFileEntry = SteamExternalMaFileContract.isMarked(
                 customFields.entries.map { it.key to it.value }
             )
@@ -996,6 +1001,9 @@ class BitwardenSyncService(
             val storedTotp = remoteTotp?.let(::encodeBitwardenTotpForLocalStorage) ?: entry.authenticatorKey
             val parsedUris = parseLoginUris(login.uris, symmetricKey)
             val customFields = parsePasswordCustomFieldMap(cipher.fields, symmetricKey)
+            // Legacy projection cannot publish typed custom fields atomically. Leave to CipherSyncProcessor.
+            if (customFields[DeveloperCredential.MARKER] in DeveloperCredential.types ||
+                customFields.keys.any(BitwardenDeveloperCredential::wireField)) return null
             val isSteamMaFileEntry = SteamExternalMaFileContract.isMarked(
                 customFields.entries.map { it.key to it.value }
             )
@@ -2076,7 +2084,8 @@ class BitwardenSyncService(
             )
         }
 
-        val plainPassword = resolvePlainPasswordForBitwardenUpload(entry.password, entry.id)
+        val plainPassword = DeveloperCredential.loginPassword(entry.loginType,
+            resolvePlainPasswordForBitwardenUpload(entry.password, entry.id))
         
         // 加密各个字段
         val encryptedName = crypto.encryptString(entry.title, symmetricKey)
@@ -2089,7 +2098,7 @@ class BitwardenSyncService(
             username = if (entry.username.isNotBlank()) {
                 crypto.encryptString(entry.username, symmetricKey)
             } else null,
-            password = if (plainPassword.isNotBlank()) {
+            password = if (plainPassword.isNotBlank() || (entry.isDeveloperCredential() && plainPassword.isNotEmpty())) {
                 crypto.encryptString(plainPassword, symmetricKey)
             } else null,
             passwordRevisionDate = if (plainPassword.isNotBlank()) {
@@ -2132,7 +2141,8 @@ class BitwardenSyncService(
             )
         }
 
-        val plainPassword = resolvePlainPasswordForBitwardenUpload(entry.password, entry.id)
+        val plainPassword = DeveloperCredential.loginPassword(entry.loginType,
+            resolvePlainPasswordForBitwardenUpload(entry.password, entry.id))
         
         val encryptedName = crypto.encryptString(entry.title, symmetricKey)
         val encryptedNotes = if (entry.notes.isNotBlank()) {
@@ -2143,7 +2153,7 @@ class BitwardenSyncService(
             username = if (entry.username.isNotBlank()) {
                 crypto.encryptString(entry.username, symmetricKey)
             } else null,
-            password = if (plainPassword.isNotBlank()) {
+            password = if (plainPassword.isNotBlank() || (entry.isDeveloperCredential() && plainPassword.isNotEmpty())) {
                 crypto.encryptString(plainPassword, symmetricKey)
             } else null,
             passwordRevisionDate = if (plainPassword.isNotBlank()) {
@@ -2204,8 +2214,8 @@ class BitwardenSyncService(
         symmetricKey: SymmetricCryptoKey,
         initialized: Boolean
     ): List<CipherFieldApiData>? {
-        val remoteApiFields = remoteFields.orEmpty()
-        val remotePlainFields = remoteApiFields.map { field ->
+        val allRemote = remoteFields.orEmpty()
+        val allPlain = allRemote.map { field ->
             BitwardenPlainCustomField(
                 name = decryptOrPlain(field.name, symmetricKey)?.let { if (field.type == BitwardenEmojiIcon.BOOLEAN_TYPE) it else it.trim() },
                 value = decryptOrPlain(field.value, symmetricKey),
@@ -2213,6 +2223,13 @@ class BitwardenSyncService(
                 linkedId = field.linkedId
             )
         }
+        val signing = entry.loginType == DeveloperCredential.SIGNING
+        if (signing || allPlain.any { BitwardenDeveloperCredential.wireField(it.name) }) {
+            require(signing)
+            BitwardenDeveloperCredential.restore("", allPlain, entry.loginType)
+        }
+        val remoteApiFields = allRemote.filterIndexed { i, _ -> !BitwardenDeveloperCredential.wireField(allPlain[i].name) }
+        val remotePlainFields = allPlain.filterNot { BitwardenDeveloperCredential.wireField(it.name) }
         BitwardenEmojiIcon.read(remotePlainFields) // Reject ambiguous marker sets before mutating either side.
         val localUserFields = loadPasswordCustomFields(entry.id)
         val outgoingUserFields = if (initialized) {
@@ -2378,10 +2395,23 @@ class BitwardenSyncService(
                         // A distinct local row already owns this remote identity.
                         if (passwordEntryDao.getByBitwardenCipherIdInVault(vault.id, matched.id) != null) return@withTransaction false
                         val localFields = loadPasswordCustomFields(current.id)
+                        val remotePlain = matched.fields.orEmpty().map { field -> BitwardenPlainCustomField(
+                            name = decryptOrPlain(field.name, key)?.trim(), value = decryptOrPlain(field.value, key),
+                            type = field.type, linkedId = field.linkedId) }
+                        // A login fingerprint covers only the alias and store password. Never bind a
+                        // different signing file, key password or server with the same login.
+                        if (current.isDeveloperCredential() || remotePlain.any { it.name == DeveloperCredential.MARKER ||
+                                BitwardenDeveloperCredential.wireField(it.name) }) {
+                            if (!current.isDeveloperCredential()) return@withTransaction false
+                            val localCore = localFields.filter { DeveloperCredential.owns(it.name) }.map { it.name to it.value }
+                            val remoteCore = remotePlain.filter { DeveloperCredential.owns(it.name.orEmpty()) }.map { it.name to it.value }
+                            if (localCore.size != remoteCore.size || localCore.toSet() != remoteCore.toSet()) return@withTransaction false
+                            val restored = BitwardenDeveloperCredential.restore(decryptOrPlain(matched.login?.password, key).orEmpty(),
+                                remotePlain, current.loginType)
+                            if (restored != resolvePlainPasswordForBitwardenUpload(current.password, current.id)) return@withTransaction false
+                        }
                         val remoteFields = BitwardenLoginUriRules.fromRemote(BitwardenPasswordCustomFieldAdapter.extractUserFields(
-                            matched.fields.orEmpty().map { field -> BitwardenPlainCustomField(
-                                name = decryptOrPlain(field.name, key)?.trim(), value = decryptOrPlain(field.value, key),
-                                type = field.type, linkedId = field.linkedId) }
+                            remotePlain.filterNot { BitwardenDeveloperCredential.wireField(it.name) }
                         ), matched.login?.uris, key)
                         val ruleName = takagi.ru.monica.data.model.PasswordUrlRules.FIELD
                         val localRule = localFields.filter { it.name == ruleName }.also { require(it.size <= 1) }.singleOrNull()
@@ -2522,7 +2552,8 @@ class BitwardenSyncService(
             .filter { it.isNotBlank() }
             .map(::normalizeWebsiteKey)
             .distinct()
-        val localPassword = resolvePlainPasswordForBitwardenUpload(entry.password, entry.id)
+        val localPassword = DeveloperCredential.loginPassword(entry.loginType,
+            resolvePlainPasswordForBitwardenUpload(entry.password, entry.id))
         // A default otpauth URI uploads as Base32. Older copies may retain the original URI.
         // Look up both forms so two different matching records are still treated as ambiguous.
         val original = readPlainAuthenticatorKey(entry)
@@ -2587,7 +2618,16 @@ class BitwardenSyncService(
     ): List<CipherFieldApiData>? {
         val crypto = takagi.ru.monica.bitwarden.crypto.BitwardenCrypto
         val userFields = userFieldsOverride ?: loadPasswordCustomFields(entry.id)
-        val fields = buildPasswordSystemFields(entry) + userFields
+        val signingFields = if (entry.loginType == DeveloperCredential.SIGNING) {
+            BitwardenDeveloperCredential.encode(resolvePlainPasswordForBitwardenUpload(entry.password, entry.id))
+        } else emptyList()
+        if (entry.isDeveloperCredential()) {
+            val plain = (userFields.map { BitwardenPlainCustomField(it.name, it.value, if (it.isProtected) 1 else 0) } +
+                signingFields.map { BitwardenPlainCustomField(it.name, it.value, it.type) })
+            // A partial local row must never overwrite the complete remote credential.
+            BitwardenDeveloperCredential.restore("", plain, entry.loginType)
+        }
+        val fields = buildPasswordSystemFields(entry) + signingFields + userFields
             .filter { it.name.isNotBlank() }
             .map { field ->
                 PasswordPlainUploadField(

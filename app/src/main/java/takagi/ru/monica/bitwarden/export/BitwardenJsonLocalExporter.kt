@@ -3,6 +3,8 @@ package takagi.ru.monica.bitwarden.export
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.*
 import takagi.ru.monica.bitwarden.service.BitwardenLoginUriRules
+import takagi.ru.monica.bitwarden.service.BitwardenDeveloperCredential
+import takagi.ru.monica.bitwarden.service.BitwardenPlainCustomField
 import takagi.ru.monica.data.*
 import takagi.ru.monica.data.model.*
 import takagi.ru.monica.passkey.PasskeyCredentialIdCodec
@@ -65,7 +67,7 @@ internal object BitwardenJsonLocalExporter {
                     "ssoProvider" to entry.ssoProvider)
                 extras.filterValues { it.isNotEmpty() }.forEach { (field, _) -> issue(index, entry.title, field) }
                 if (entry.boundNoteId != null || entry.ssoRefEntryId != null || entry.passwordGroupId != null) issue(index, entry.title, "linkedContent")
-                if (entry.loginType !in setOf("PASSWORD", LOGIN_TYPE_SSH_KEY)) issue(index, entry.title, "loginType", BitwardenJsonIssue.Reason.UNSUPPORTED_TYPE)
+                if (!entry.isDeveloperCredential() && entry.loginType !in setOf("PASSWORD", LOGIN_TYPE_SSH_KEY)) issue(index, entry.title, "loginType", BitwardenJsonIssue.Reason.UNSUPPORTED_TYPE)
                 val type = if (entry.loginType == LOGIN_TYPE_SSH_KEY) 5 else 1
                 val item = base(type, entry.title, entry.notes, entry.isFavorite, entry.categoryId, entry.createdAt.time, entry.updatedAt.time, entry.deletedAt?.time)
                 val localFields = snapshot.fields[entry.id].orEmpty()
@@ -73,8 +75,17 @@ internal object BitwardenJsonLocalExporter {
                 if (rulesField.size > 1) issue(index, entry.title, "uris")
                 val rules = rulesField.singleOrNull()?.let { PasswordUrlRules.decode(it.value) }
                 if (rulesField.isNotEmpty() && rules == null) issue(index, entry.title, "uris")
+                val secret = decrypt(entry.password)
+                val signing = if (entry.loginType == DeveloperCredential.SIGNING) BitwardenDeveloperCredential.encode(secret) else emptyList()
+                if (entry.isDeveloperCredential()) {
+                    val plain = localFields.map { BitwardenPlainCustomField(it.title, it.value, if (it.isProtected) 1 else 0) } +
+                        signing.map { BitwardenPlainCustomField(it.name, it.value, it.type) }
+                    BitwardenDeveloperCredential.restore("", plain, entry.loginType)
+                }
                 item["fields"] = JsonArray(localFields.filterNot { it.title == PasswordUrlRules.FIELD }.map { buildJsonObject {
                     put("name", it.title); put("value", it.value); put("type", if (it.isProtected) 1 else 0); put("linkedId", JsonNull)
+                } } + signing.map { buildJsonObject {
+                    put("name", it.name); put("value", it.value); put("type", it.type); put("linkedId", JsonNull)
                 } })
                 item["passwordHistory"] = JsonArray(history.filter { it.entryId == entry.id }.map { buildJsonObject {
                     put("password", decrypt(it.password)); put("lastUsedDate", Instant.ofEpochMilli(it.lastUsedAt.time).toString())
@@ -84,7 +95,7 @@ internal object BitwardenJsonLocalExporter {
                 if (type == 1) {
                     if (entry.sshKeyData.isNotEmpty()) issue(index, entry.title, "sshKeyData")
                     item["login"] = buildJsonObject {
-                        put("username", entry.username); put("password", decrypt(entry.password)); put("totp", if (entry.authenticatorKey.isEmpty()) JsonNull else JsonPrimitive(decrypt(entry.authenticatorKey)))
+                        put("username", entry.username); put("password", DeveloperCredential.loginPassword(entry.loginType, secret)); put("totp", if (entry.authenticatorKey.isEmpty()) JsonNull else JsonPrimitive(decrypt(entry.authenticatorKey)))
                         put("uris", JsonArray((rules ?: entry.website.lineSequence().filter { it.isNotEmpty() }.map { PasswordUrlRules.Rule(it) }.toList()).map { rule -> buildJsonObject {
                             put("uri", rule.url); put("match", BitwardenLoginUriRules.match(rule.mode)?.let(::JsonPrimitive) ?: JsonNull)
                         } }))

@@ -268,7 +268,7 @@ class BitwardenSyncSnapshotPreviewParser {
     ): List<BitwardenSyncSnapshotFieldPreview> {
         return cipher.fields.orEmpty().mapNotNull { field ->
             val name = decryptOrPlain(field.name, key).orEmpty().trim()
-            if (name.isBlank()) return@mapNotNull null
+            if (name.isBlank() || (cipher.type == 1 && BitwardenDeveloperCredential.wireField(name))) return@mapNotNull null
             val linkedSuffix = field.linkedId?.let { " [linkedId=$it]" }.orEmpty()
             BitwardenSyncSnapshotFieldPreview(
                 name = name + linkedSuffix,

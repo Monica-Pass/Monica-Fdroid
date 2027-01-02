@@ -65,7 +65,7 @@ interface PasswordEntryDao {
                    AND TRIM(title) != '' AND title NOT LIKE 'monica.%') AS hasCustomFields
         FROM password_entries
         WHERE $MDBX_AVAILABLE_ENTRY_FILTER AND isDeleted = 0 AND isArchived = 0
-          AND LOWER(loginType) NOT IN ('gpg_key', 'api_key')
+          AND LOWER(loginType) NOT IN ('gpg_key', 'api_key', 'ssh_server', 'signing_keystore')
     """)
     suspend fun getImePasswordRows(): List<ImePasswordRow>
 
@@ -77,7 +77,7 @@ interface PasswordEntryDao {
                    AND TRIM(title) != '' AND title NOT LIKE 'monica.%') AS hasCustomFields
         FROM password_entries
         WHERE id = :id AND $MDBX_AVAILABLE_ENTRY_FILTER AND isDeleted = 0 AND isArchived = 0
-          AND LOWER(loginType) NOT IN ('gpg_key', 'api_key')
+          AND LOWER(loginType) NOT IN ('gpg_key', 'api_key', 'ssh_server', 'signing_keystore')
     """)
     suspend fun getImePasswordRowById(id: Long): ImePasswordRow?
 

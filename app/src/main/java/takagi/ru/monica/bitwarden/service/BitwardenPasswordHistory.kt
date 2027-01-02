@@ -166,7 +166,7 @@ internal object BitwardenPasswordHistory {
     private fun hiddenChanges(old: List<CipherFieldApiData>?, updated: List<CipherFieldApiData>?, key: SymmetricCryptoKey): List<String> {
         fun values(fields: List<CipherFieldApiData>?) = fields.orEmpty().filter { it.type == 1 }.map {
             decryptOptional(it.name, key) to decryptOptional(it.value, key)
-        }
+        }.filterNot { BitwardenDeveloperCredential.wireField(it.first) }
         val remaining = values(updated).toMutableList()
         return values(old).mapNotNull { (name, value) ->
             val occurrence = remaining.indexOf(name to value)

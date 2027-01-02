@@ -300,7 +300,10 @@ fun PasswordEntryCard(
                         }
                     }
 
-                    if (entry.isApiKeyEntry() || (entry.id > 0 && entry.isApiTokenEntry())) {
+                    if (entry.isDeveloperCredential()) {
+                        Text(stringResource(if (entry.loginType == "SSH_SERVER") R.string.dev_ssh else R.string.dev_signing),
+                            style = MaterialTheme.typography.labelMedium, color = cs.primary)
+                    } else if (entry.isApiKeyEntry() || (entry.id > 0 && entry.isApiTokenEntry())) {
                         Text(
                             stringResource(if (entry.isApiTokenEntry()) R.string.entry_type_api_token else R.string.api_key_title),
                             style = MaterialTheme.typography.labelMedium,

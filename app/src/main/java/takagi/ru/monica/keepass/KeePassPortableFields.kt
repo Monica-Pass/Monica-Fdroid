@@ -97,6 +97,7 @@ internal object KeePassPortableFields {
         val encoded = fields.sortedBy { it.sortOrder }.mapIndexed { index, f ->
             val key = f.title
             val direct = key.isNotBlank() && !wrappedName(key) && !KeePassFieldRegistry.isReservedPasswordProjectionField(key) &&
+                !(takagi.ru.monica.data.model.DeveloperCredential.owns(key) && !row.isDeveloperCredential()) &&
                 !(ApiKeyEntryFields.owns(key) && !row.isApiKeyEntry()) && !(GpgEntryFields.owns(key) && row.loginType != GpgEntryFields.TYPE) &&
                 !needsEscaping(key) && !needsEscaping(f.value) && !takagi.ru.monica.utils.KeePassFieldReferenceResolver.hasExpression(f.value) &&
                 taken.add(key.lowercase(Locale.ROOT))

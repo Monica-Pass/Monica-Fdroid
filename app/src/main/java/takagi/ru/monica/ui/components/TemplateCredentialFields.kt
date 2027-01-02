@@ -114,6 +114,10 @@ internal fun TemplateCredentialFields(draft: TemplateCredentialDraft, onChange: 
     apiKeys: List<ProjectCredentialGroup.Password>? = null,
     onApiKeysChange: (List<ProjectCredentialGroup.Password>) -> Unit = {},
 ) {
+    if (draft.type in takagi.ru.monica.data.model.DeveloperCredential.types) {
+        DeveloperCredentialEditor(draft, onChange, enabled)
+        return
+    }
     val latest by rememberUpdatedState(draft)
     val change by rememberUpdatedState(onChange)
     val context = LocalContext.current

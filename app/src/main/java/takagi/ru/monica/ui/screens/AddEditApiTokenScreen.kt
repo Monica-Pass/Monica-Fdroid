@@ -212,7 +212,7 @@ fun AddEditApiTokenScreen(
             } },
             actions = {
                 EntryTypeChip(current = EntryTypeChipOption.API_TOKEN,
-                    showApiKey = true, showGpg = true,
+                    showApiKey = true, showGpg = true, showDeveloper = true,
                     enabled = !editing && !state.saving,
                     onSelect = { if (it != EntryTypeChipOption.API_TOKEN) leave(it) })
                 Spacer(Modifier.width(4.dp))

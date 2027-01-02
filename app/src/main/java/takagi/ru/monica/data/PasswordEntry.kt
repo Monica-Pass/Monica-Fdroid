@@ -173,7 +173,8 @@ data class PasswordEntry(
     fun isApiTokenEntry(): Boolean = loginType.equals("API_TOKEN", ignoreCase = true)
 
     /** Stored keys must never be offered as website or app login passwords. */
-    fun isKeyCredential(): Boolean = isGpgKeyEntry() || isApiKeyEntry() || isApiTokenEntry()
+    fun isDeveloperCredential(): Boolean = loginType in takagi.ru.monica.data.model.DeveloperCredential.types
+    fun isKeyCredential(): Boolean = isDeveloperCredential() || isGpgKeyEntry() || isApiKeyEntry() || isApiTokenEntry()
     
     /**
      * 获取SSO提供商枚举

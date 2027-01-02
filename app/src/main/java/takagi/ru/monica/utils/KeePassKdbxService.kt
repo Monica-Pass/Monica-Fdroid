@@ -6493,7 +6493,9 @@ class KeePassKdbxService(
             },
             preserveOpaqueMetadata = getFieldValue(entry, FIELD_MONICA_ITEM_TYPE, resolutionContext).isNotBlank() || hasPasskeyFields
         )
+        val developerType = getFieldValue(entry, takagi.ru.monica.data.model.DeveloperCredential.MARKER, resolutionContext)
         val (resolvedLoginType, resolvedWifiJson) = when {
+            developerType in takagi.ru.monica.data.model.DeveloperCredential.types -> developerType to ""
             getFieldValue(entry, "monica_gpg_type", resolutionContext) == "GPG_KEY" -> "GPG_KEY" to ""
             getFieldValue(entry, takagi.ru.monica.data.model.ApiKeyEntryFields.MARKER, resolutionContext) == takagi.ru.monica.data.model.ApiKeyEntryFields.TYPE ->
                 takagi.ru.monica.data.model.ApiKeyEntryFields.TYPE to ""

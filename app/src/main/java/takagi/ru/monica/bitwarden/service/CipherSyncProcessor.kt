@@ -1,5 +1,7 @@
 package takagi.ru.monica.bitwarden.service
 
+import takagi.ru.monica.data.model.DeveloperCredential
+
 import takagi.ru.monica.bitwarden.BitwardenWireTime
 import android.content.Context
 import kotlinx.serialization.encodeToString
@@ -418,8 +420,9 @@ class CipherSyncProcessor(
         }
         val emoji = emojiFor(existing)
         val decryptedFields = decryptCustomFields(cipher.fields, symmetricKey)
+        val plainFields = decryptedFields.map { it.toPlainField() }
         val remoteUserFields = BitwardenLoginUriRules.fromRemote(
-            BitwardenPasswordCustomFieldAdapter.extractUserFields(decryptedFields.map { it.toPlainField() }),
+            BitwardenPasswordCustomFieldAdapter.extractUserFields(plainFields.filterNot { BitwardenDeveloperCredential.wireField(it.name) }),
             login.uris, symmetricKey
         )
         val localUserFields = existing?.let { loadPasswordCustomFields(it.id) }.orEmpty()
@@ -462,7 +465,7 @@ class CipherSyncProcessor(
             android.util.Log.w(TAG, "Skip cipher ${cipher.id}: password decrypt failed")
             return CipherSyncResult.Skipped("Password decrypt failed", CipherSkip.DECRYPTION)
         }
-        val password = decryptedPassword ?: ""
+        val password = BitwardenDeveloperCredential.restore(decryptedPassword.orEmpty(), plainFields, existing?.loginType)
         val notes = decryptString(cipher.notes, symmetricKey) ?: ""
         val totp = decryptString(login.totp, symmetricKey) ?: ""
         val parsedUris = parseLoginUris(login.uris, symmetricKey)
@@ -499,10 +502,13 @@ class CipherSyncProcessor(
             ?: ""
         val remoteCountry = customFields["monica_country"] ?: customFields["country"] ?: ""
         val remotePasskeyBindings = customFields["monica_passkey_bindings"].orEmpty()
-        val remoteSshKeyData = buildSshKeyDataFromCustomFields(customFields)
+        // A server fingerprint or a keystore digest is not a standalone SSH key.
+        val remoteSshKeyData = if (customFields[DeveloperCredential.MARKER] in DeveloperCredential.types) ""
+            else buildSshKeyDataFromCustomFields(customFields)
         val remoteWifi = customFields["monica_wifi_data"]
         val remoteSso = customFields["monica_sso_provider"]
         val remoteLoginType = when {
+            customFields[DeveloperCredential.MARKER] in DeveloperCredential.types -> customFields.getValue(DeveloperCredential.MARKER)
             takagi.ru.monica.data.model.ApiKeyEntryFields.isApiKey(customFields) -> takagi.ru.monica.data.model.ApiKeyEntryFields.TYPE
             takagi.ru.monica.data.model.GpgEntryFields.isGpg(customFields) -> "GPG_KEY"
             isSteamMaFileEntry -> LOGIN_TYPE_STEAM_MAFILE
@@ -2023,6 +2029,9 @@ class CipherSyncProcessor(
             val name = decryptOrPlain(field.name, key).orEmpty().trim()
             if (name.isBlank()) return@mapNotNull null
             val decodedValue = decryptOrPlain(field.value, key)
+            if (BitwardenDeveloperCredential.wireField(name)) require(decodedValue != null) {
+                "Unreadable signing field"
+            }
             require(name != "monica_boarding_pass" || field.value.isNullOrEmpty() || decodedValue != null) {
                 "Unreadable boarding pass field"
             }
@@ -2040,6 +2049,7 @@ class CipherSyncProcessor(
         existing: PasswordEntry,
         remoteLoginType: String
     ): String = when {
+        remoteLoginType in DeveloperCredential.types -> remoteLoginType
         remoteLoginType in setOf(takagi.ru.monica.data.model.ApiKeyEntryFields.TYPE, "API_TOKEN",
             takagi.ru.monica.data.model.GpgEntryFields.TYPE, takagi.ru.monica.data.model.LOGIN_TYPE_BARCODE, "WIFI", "SSO") -> remoteLoginType
         remoteLoginType.equals(LOGIN_TYPE_STEAM_MAFILE, ignoreCase = true) ->

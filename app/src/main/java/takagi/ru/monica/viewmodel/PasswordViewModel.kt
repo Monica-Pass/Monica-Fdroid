@@ -4394,7 +4394,10 @@ class PasswordViewModel internal constructor(
         }
 
         if (oldEntry != null && !storedWithBitwardenHistory && oldPassword.isNotEmpty() && oldPassword != newPassword) {
-            savePasswordHistorySnapshot(entryToUpdate.id, oldPassword)
+            val previous = takagi.ru.monica.data.model.DeveloperCredential.loginPassword(oldEntry.loginType, oldPassword)
+            if (previous.isNotEmpty() && previous != takagi.ru.monica.data.model.DeveloperCredential.loginPassword(entryToUpdate.loginType, newPassword)) {
+                savePasswordHistorySnapshot(entryToUpdate.id, previous)
+            }
         }
 
         if (customFieldsOverride == null) {
