@@ -1,9 +1,9 @@
 {
   "schema": "monica-android-mdbx3-runtime-v1",
   "source_manifest": "MDBX3_SOURCE_MANIFEST.json",
-  "source_manifest_sha256": "04d07be126bd7d40ae7e8bc614403ed1af8c57b5c31fc2d8ff4376170e4f7cab",
+  "source_manifest_sha256": "26e1355bfb5180ac0702629a26dc50c573441056fb39e4df5103bab7d8b9f1ee",
   "base_commit": "903920d3fb3f8a7acee25da683b6c5c97f49bb51",
-  "android_tree": "d0fb28135fbc87389e1380063e1b39e88a1b54f5",
+  "android_tree": "f94e253ccc6aca1d7c20f60a8fb68227d3560301",
   "runtime": {
     "name": "MDBX3",
     "storage_format": "MDBX-3",
@@ -20,8 +20,14 @@
     "api": 26,
     "ndk": "28.2.13676358",
     "rustflags": "-C link-arg=-Wl,--build-id=sha1",
-    "main": "cargo ndk and llvm-strip --strip-all --keep-section=.note.gnu.build-id",
-    "fdroid": "Gradle buildMdbxFfiFromSource from vendored Mdbx-ffi"
+    "main": "cargo ndk 4.1.2 with --locked and --remap-path-prefix for native and slash-normalized paths, then llvm-strip --strip-all --keep-section=.note.gnu.build-id",
+    "fdroid": "Gradle buildMdbxFfiFromSource from vendored Mdbx-ffi",
+    "main_path_remaps": {
+      "CARGO_HOME": "/cargo",
+      "source root": "/mdbx",
+      "build root": "/build",
+      "NDK root": "/ndk"
+    }
   },
   "binding": {
     "sha256": "394421db010f3a0e2c1e075ef2831750cade397b6b78ad66d8b640fb1aa398ed",
@@ -29,41 +35,42 @@
     "uniffi_contract_version": 30
   },
   "validation": {
-    "release": "MuMu API 35 x86_64, isolated same-signature R8 upgrade, synthetic Multi vault, edit, cold restart, portable backup reopen and incremental sync receipt",
-    "artifacts": "SHA-256 of libmdbx_ffi.so inside each release APK"
+    "android": "AVD API 32 x86_64, isolated debug variants, external document publication and readback, interrupted write recovery and backup restore",
+    "artifacts": "SHA-256 of bundled libraries for Monica and Gradle stripped libraries for F-Droid"
   },
   "main_native_artifacts": {
     "x86_64": {
-      "bytes": 9488384,
-      "sha256": "1b55b9cc47f7de325d08d93a07a4413e99846000f403d0568c1329d91781305b",
-      "build_id": "fbaaac6c420becf91d4f16ec0bc177794872b325"
+      "bytes": 9484112,
+      "sha256": "612866ae4145903045aaf64af18522f3bad001610b0d114c35e83eb697dbc3c6",
+      "build_id": "aa07cc3753b503be5c0637a182d3a5b0ebe2e3f9"
     },
     "arm64-v8a": {
-      "bytes": 8200696,
-      "sha256": "d8d87645eccba1ec8e6eb883d51335df841c137c86318ee5cb9d2ae7feceb8e4",
-      "build_id": "d50accaa4afb517c761820f7a147a8cf406c7b87"
+      "bytes": 8196200,
+      "sha256": "5cb849ad73b7d2fb041cd2cea3ed6e4778a74f5c3a0639e98dbeb0bff1c0d0c4",
+      "build_id": "5fd59783855d3588906a6d23499c58634ac89d36"
     },
     "armeabi-v7a": {
-      "bytes": 5974864,
-      "sha256": "943e3f25e7efef6042a654c6c862c02b67226b0787b380c00c4d8d6deccecfec",
-      "build_id": "eda981eb830470f515e8e8f429479780d86a85f9"
+      "bytes": 5969888,
+      "sha256": "9c03e9dc21d2d4d14d3eeaaecb259b67db09e7a6e3e1c8c97243329eb850a918",
+      "build_id": "836834b3b54585f6811bbc4494903a7ff53c69b1"
     }
   },
   "fdroid_native_artifacts": {
     "x86_64": {
-      "bytes": 9488864,
-      "sha256": "d626b7f0535415b7962caf5cf47396ad31454ca3a858ac23f6eeb3c45ed938bd",
-      "build_id": "fbaaac6c420becf91d4f16ec0bc177794872b325"
+      "bytes": 9490624,
+      "sha256": "f974cda0edf0229f51a3a4c9bbf2121d28edc10cb5b72012f9ea9edf8e9b929e",
+      "build_id": "8f78564aa9276a3201a037b3ed30ed7a83bca27c"
     },
     "arm64-v8a": {
-      "bytes": 8201176,
-      "sha256": "62729df7bce95b5755931c67771023833df166dfd680661b5b005bb47bcfddf5",
-      "build_id": "d50accaa4afb517c761820f7a147a8cf406c7b87"
+      "bytes": 8202712,
+      "sha256": "45b2b37742a5ca5c0c0a35fd9d8001a2b172983af1598c3e3ff94e973bc484e6",
+      "build_id": "a98a952b14d784b87448b4894508fcf79d613977"
     },
     "armeabi-v7a": {
-      "bytes": 5975504,
-      "sha256": "8133db923119e79e4f10ef0d223c0fdc703658deb825933eea60792154caa9a5",
-      "build_id": "eda981eb830470f515e8e8f429479780d86a85f9"
+      "bytes": 5976496,
+      "sha256": "fa2a4074addb6c787fcdbced319ca0508cd311cbf069592e15c5e8f8edf5950c",
+      "build_id": "bf8556e72007ffbfbb269f3c5e9437ed8d545d51"
     }
-  }
+  },
+  "historical_validation_applies_to_current_binary": false
 }

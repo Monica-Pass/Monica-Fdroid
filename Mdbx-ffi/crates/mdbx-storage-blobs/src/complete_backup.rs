@@ -136,6 +136,14 @@ pub fn create_recovery_copy(
     create_complete_copy_impl(conn, destination, Some(".mdbx-recovery-ciphertext"))
 }
 
+// Only consume files owned by this backup's private staging directory. As in
+// BackupService, prefer a no-replace rename on Android where links may be denied.
+fn publish_staged(source: &Path, destination: &Path) -> io::Result<()> {
+    tempfile::TempPath::try_from_path(source)?
+        .persist_noclobber(destination)
+        .map_err(|error| error.error)
+}
+
 fn create_complete_copy_impl(
     conn: &VaultConnection,
     destination: &Path,
@@ -258,18 +266,16 @@ fn create_complete_copy_impl(
                 let source = staged.blob_path(&blob.id)?;
                 let destination = target.blob_path(&blob.id)?;
                 fs::create_dir_all(destination.parent().unwrap())?;
-                // Link only our newly written staging bytes, never the source vault's blobs.
-                fs::hard_link(source, destination)?;
+                publish_staged(&source, &destination)?;
             }
         } else {
             absent(&blobs)?;
         }
-        // Hard links publish complete synced files atomically and fail if a destination exists.
-        fs::hard_link(&staged_manifest, &manifest)?;
+        publish_staged(&staged_manifest, &manifest)?;
         own_manifest = true;
         absent(&suffix(&destination, "-wal"))?;
         absent(&suffix(&destination, "-shm"))?;
-        fs::hard_link(&staged_database, &destination)?;
+        publish_staged(&staged_database, &destination)?;
         Ok(info)
     })();
     if published.is_err() {

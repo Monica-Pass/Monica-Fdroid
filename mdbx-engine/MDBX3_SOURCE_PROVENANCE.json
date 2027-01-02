@@ -1,9 +1,9 @@
 {
   "schema": "monica-android-mdbx3-source-provenance-v1",
   "source_manifest": "MDBX3_SOURCE_MANIFEST.json",
-  "source_manifest_sha256": "04d07be126bd7d40ae7e8bc614403ed1af8c57b5c31fc2d8ff4376170e4f7cab",
+  "source_manifest_sha256": "26e1355bfb5180ac0702629a26dc50c573441056fb39e4df5103bab7d8b9f1ee",
   "base_commit": "903920d3fb3f8a7acee25da683b6c5c97f49bb51",
-  "android_tree": "d0fb28135fbc87389e1380063e1b39e88a1b54f5",
+  "android_tree": "f94e253ccc6aca1d7c20f60a8fb68227d3560301",
   "runtime": {
     "name": "MDBX3",
     "storage_format": "MDBX-3",
@@ -20,8 +20,14 @@
     "api": 26,
     "ndk": "28.2.13676358",
     "rustflags": "-C link-arg=-Wl,--build-id=sha1",
-    "main": "cargo ndk and llvm-strip --strip-all --keep-section=.note.gnu.build-id",
-    "fdroid": "Gradle buildMdbxFfiFromSource from vendored Mdbx-ffi"
+    "main": "cargo ndk 4.1.2 with --locked and --remap-path-prefix for native and slash-normalized paths, then llvm-strip --strip-all --keep-section=.note.gnu.build-id",
+    "fdroid": "Gradle buildMdbxFfiFromSource from vendored Mdbx-ffi",
+    "main_path_remaps": {
+      "CARGO_HOME": "/cargo",
+      "source root": "/mdbx",
+      "build root": "/build",
+      "NDK root": "/ndk"
+    }
   },
   "binding": {
     "sha256": "394421db010f3a0e2c1e075ef2831750cade397b6b78ad66d8b640fb1aa398ed",
