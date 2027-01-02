@@ -107,6 +107,14 @@
 - 修复 Android 15 及以上解锁和自动填充调出生物识别弹窗时可能闪退的问题，以及 Android 17 系统按钮和手势条遮挡 Monica 键盘底排的问题。 [#226](https://github.com/Monica-Pass/Monica/pull/226)
 - 针对 [F-Droid 1.0.335 更新请求 !63233](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63233) 遇到的 Kotlin 编译栈溢出，拆分了自动填充的表单解析和凭据匹配，并增加编译器线程栈空间。1.0.336 已通过通用发行包构建预检，F-Droid 官方构建和上架仍待进行。
 
+### 感谢本版 PR 贡献者
+
+- @Fl4tsnark：通行密钥授权和生物识别弹窗（[#225](https://github.com/Monica-Pass/Monica/pull/225)、[#226](https://github.com/Monica-Pass/Monica/pull/226)）
+- @DirType：WebDAV 鉴权、字号、文件夹选择、空状态和保存按钮（[#222](https://github.com/Monica-Pass/Monica/pull/222)、[#232](https://github.com/Monica-Pass/Monica/pull/232)、[#233](https://github.com/Monica-Pass/Monica/pull/233)、[#236](https://github.com/Monica-Pass/Monica/pull/236)、[#238](https://github.com/Monica-Pass/Monica/pull/238)、[#240](https://github.com/Monica-Pass/Monica/pull/240)、[#242](https://github.com/Monica-Pass/Monica/pull/242)；文件夹选择器提案：[#237](https://github.com/Monica-Pass/Monica/pull/237)）
+- @Talyra42：验证器卡片间距（[#227](https://github.com/Monica-Pass/Monica/pull/227)）
+- @aiguozhi123456：Steam 登录回归检查（[#244](https://github.com/Monica-Pass/Monica/pull/244)）
+- @Yuxiximyxx：沉浸式布局和验证器排序（[#245](https://github.com/Monica-Pass/Monica/pull/245)、[#246](https://github.com/Monica-Pass/Monica/pull/246)）
+
 ## English
 
 - Expanded pre-release checks for automatic MDBX sync after creation, edits across vaults and interrupted attachment recovery. Documented emulator coverage and remaining gaps.
@@ -211,3 +219,11 @@
 - In **Settings → Dock & FAB**, preview and reorder tabs, configure two shortcuts per page and add Passkeys as its own tab. The search shortcut opens or clears and closes search, and moves above the keyboard while it is visible. Swipe up or sideways to expand the Account & Sync overview. Dock tabs and shortcuts follow the haptic feedback setting.
 - Fixed a possible biometric prompt crash during unlock or autofill on Android 15 and later, and fixed system controls covering the bottom row of the Monica keyboard on Android 17. [#226](https://github.com/Monica-Pass/Monica/pull/226)
 - Addressed the Kotlin compiler stack overflow from the [F-Droid 1.0.335 update request !63233](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63233) by separating autofill form parsing from credential matching and increasing the compiler thread stack. The 1.0.336 universal release build passed the preflight check. The official F-Droid build and publication are pending.
+
+### Thanks to our PR contributors
+
+- @Fl4tsnark — Passkey permissions and biometric prompts ([#225](https://github.com/Monica-Pass/Monica/pull/225), [#226](https://github.com/Monica-Pass/Monica/pull/226))
+- @DirType — WebDAV authentication, text sizing, folder pickers, empty states and Save buttons ([#222](https://github.com/Monica-Pass/Monica/pull/222), [#232](https://github.com/Monica-Pass/Monica/pull/232), [#233](https://github.com/Monica-Pass/Monica/pull/233), [#236](https://github.com/Monica-Pass/Monica/pull/236), [#238](https://github.com/Monica-Pass/Monica/pull/238), [#240](https://github.com/Monica-Pass/Monica/pull/240), [#242](https://github.com/Monica-Pass/Monica/pull/242); folder picker proposal: [#237](https://github.com/Monica-Pass/Monica/pull/237))
+- @Talyra42 — Authenticator card spacing ([#227](https://github.com/Monica-Pass/Monica/pull/227))
+- @aiguozhi123456 — Steam login regression checks ([#244](https://github.com/Monica-Pass/Monica/pull/244))
+- @Yuxiximyxx — Edge-to-edge layouts and authenticator sorting ([#245](https://github.com/Monica-Pass/Monica/pull/245), [#246](https://github.com/Monica-Pass/Monica/pull/246))
