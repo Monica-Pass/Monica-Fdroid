@@ -510,7 +510,7 @@ private fun CreateOneDriveDatabaseDialog(
     var keyFileUri by remember { mutableStateOf<Uri?>(null) }
     var keyFileName by remember { mutableStateOf("") }
     var keepKeyFileCopy by remember { mutableStateOf(false) }
-    val defaultOptions = remember { KeePassDatabaseCreationOptions.remoteCompatibilityDefaults() }
+    val defaultOptions = remember { KeePassDatabaseCreationOptions() }
     var formatVersion by remember { mutableStateOf(defaultOptions.formatVersion) }
     var cipherAlgorithm by remember { mutableStateOf(defaultOptions.cipherAlgorithm) }
     var kdfAlgorithm by remember { mutableStateOf(defaultOptions.kdfAlgorithm) }

@@ -110,6 +110,7 @@ internal fun KeePassNativeDatabaseSettingsScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var showMasterPasswordVerification by remember { mutableStateOf(false) }
     var masterPasswordError by remember { mutableStateOf(false) }
+    var confirmUpgrade by remember(database.id) { mutableStateOf(false) }
     var showCredentialDialog by remember { mutableStateOf(false) }
     val invalidSettingsMessage = stringResource(R.string.keepass_database_settings_invalid)
 
@@ -163,7 +164,7 @@ internal fun KeePassNativeDatabaseSettingsScreen(
                 DatabaseManagementFormActionBar(testTagPrefix = "keepass_settings") {
                     Button(
                         onClick = {
-                            val update = form!!.toUpdateOrNull()
+                            val update = form!!.toUpdateOrNull(currentSnapshot)
                             if (update == null) {
                                 error = invalidSettingsMessage
                             } else {
@@ -173,6 +174,7 @@ internal fun KeePassNativeDatabaseSettingsScreen(
                                     viewModel.updateKeePassDatabaseSettings(database.id, update)
                                         .onSuccess { updated ->
                                             snapshot = updated
+                                            load()
                                             onDatabaseChanged()
                                         }
                                         .onFailure { failure ->
@@ -183,7 +185,7 @@ internal fun KeePassNativeDatabaseSettingsScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !saving && currentSnapshot.readOnly.not()
+                        enabled = !loading && !saving && !currentSnapshot.readOnly
                     ) {
                         if (saving) {
                             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
@@ -216,6 +218,13 @@ internal fun KeePassNativeDatabaseSettingsScreen(
             ) {
                 item {
                     KeePassSettingsSummaryCard(currentSnapshot)
+                    if (currentSnapshot.canUpgrade) {
+                        OutlinedButton(
+                            onClick = { confirmUpgrade = true },
+                            enabled = !saving && !currentSnapshot.readOnly && form?.copy(otherRounds = null) == currentSnapshot.toForm(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.kdbx_upgrade)) }
+                    }
                 }
 
                 error?.let { message ->
@@ -391,7 +400,17 @@ internal fun KeePassNativeDatabaseSettingsScreen(
                             },
                             optionLabel = { kdfLabel(it) },
                             enabled = !currentSnapshot.readOnly,
-                            onSelected = { form = form!!.copy(kdfAlgorithm = it) }
+                            onSelected = { selected ->
+                                val previous = form!!
+                                val switchingFamily = (previous.kdfAlgorithm == KeePassKdfAlgorithm.AES_KDF) !=
+                                    (selected == KeePassKdfAlgorithm.AES_KDF)
+                                form = if (switchingFamily) previous.copy(
+                                    kdfAlgorithm = selected,
+                                    transformRounds = previous.otherRounds ?: takagi.ru.monica.data.KeePassDatabaseCreationOptions
+                                        .defaultTransformRoundsFor(selected).toString(),
+                                    otherRounds = previous.transformRounds
+                                ) else previous.copy(kdfAlgorithm = selected)
+                            }
                         )
                         KeePassNumberField(
                             value = form!!.transformRounds,
@@ -493,6 +512,36 @@ internal fun KeePassNativeDatabaseSettingsScreen(
         }
     }
 
+    if (confirmUpgrade && currentSnapshot != null && currentSnapshot.canUpgrade) {
+        val failed = stringResource(R.string.kdbx_upgrade_failed)
+        AlertDialog(
+            onDismissRequest = { confirmUpgrade = false },
+            title = { Text(stringResource(R.string.kdbx_upgrade)) },
+            text = { Text(stringResource(R.string.kdbx_upgrade_notice)) },
+            dismissButton = {
+                TextButton(onClick = { confirmUpgrade = false }) { Text(stringResource(R.string.cancel)) }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val revision = currentSnapshot.sourceRevision ?: return@Button
+                    if (saving || !confirmUpgrade || currentSnapshot.readOnly) return@Button
+                    confirmUpgrade = false
+                    saving = true
+                    error = null
+                    scope.launch {
+                        try {
+                            viewModel.upgradeNativeDatabase(database.id, revision)
+                                .onSuccess { snapshot = it; onDatabaseChanged() }
+                                .onFailure { error = failed }
+                        } finally {
+                            saving = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.kdbx_upgrade)) }
+            }
+        )
+    }
+
     if (showMasterPasswordVerification) {
         val context = androidx.compose.ui.platform.LocalContext.current
         val manager = remember(context) { takagi.ru.monica.security.SecurityManager(context) }
@@ -524,6 +573,7 @@ internal fun KeePassNativeDatabaseSettingsScreen(
                     ).onSuccess { result ->
                         snapshot = result.settings.copy(readOnly = false)
                         showCredentialDialog = false
+                        load()
                         onDatabaseChanged()
                         onResult(null)
                     }.onFailure { failure ->
@@ -556,7 +606,7 @@ private fun KeePassSettingsLoadError(
 internal fun KeePassSettingsSummaryCard(snapshot: KeePassDatabaseSettingsSnapshot) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(snapshot.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        Text("${formatLabel(snapshot.formatVersion)} · ${cipherLabel(snapshot.cipherAlgorithm)} · ${kdfLabel(snapshot.kdfAlgorithm)}",
+        Text("${formatLabel(snapshot)} · ${cipherLabel(snapshot.cipherAlgorithm)} · ${kdfLabel(snapshot.kdfAlgorithm)}",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         DatabaseManagementStatusPill(stringResource(if (snapshot.readOnly) R.string.keepass_database_read_only_short
             else R.string.keepass_database_writable_short), icon = if (snapshot.readOnly) Icons.Default.Lock else Icons.Default.LockOpen)
@@ -903,16 +953,21 @@ private data class KeePassDatabaseSettingsForm(
     val memoryMb: String,
     val parallelism: String,
     val masterKeyChangeRecommendationDays: Int,
-    val masterKeyChangeForceDays: Int
+    val masterKeyChangeForceDays: Int,
+    val otherRounds: String? = null
 ) {
-    fun toUpdateOrNull(): KeePassDatabaseSettingsUpdate? {
+    fun toUpdateOrNull(original: KeePassDatabaseSettingsSnapshot): KeePassDatabaseSettingsUpdate? {
+        val initial = original.toForm()
         val maintenance = maintenanceHistoryDays.toIntOrNull() ?: return null
         val maxItems = historyMaxItems.toIntOrNull() ?: return null
         val maxSizeMbValue = historyMaxSizeMb.toLongOrNull() ?: return null
         val rounds = transformRounds.toLongOrNull() ?: return null
-        val memoryMbValue = memoryMb.toLongOrNull() ?: return null
-        val parallelismValue = parallelism.toIntOrNull() ?: return null
-        if (name.trim().isEmpty()) return null
+        val memoryMbValue = if (kdfAlgorithm == KeePassKdfAlgorithm.AES_KDF) null else memoryMb.toLongOrNull()
+        val parallelismValue = if (kdfAlgorithm == KeePassKdfAlgorithm.AES_KDF) original.parallelism
+            else parallelism.toIntOrNull() ?: return null
+        if (name.trim().isEmpty() || rounds < 1) return null
+        if (kdfAlgorithm != KeePassKdfAlgorithm.AES_KDF &&
+            (memoryMbValue == null || memoryMbValue !in 1L..1024L || parallelismValue !in 1..32 || rounds > Int.MAX_VALUE)) return null
         if (maxSizeMbValue > Int.MAX_VALUE / (1024L * 1024L)) return null
         return KeePassDatabaseSettingsUpdate(
             name = name.trim(),
@@ -921,7 +976,11 @@ private data class KeePassDatabaseSettingsForm(
             color = color.trim().takeIf { it.isNotEmpty() },
             maintenanceHistoryDays = maintenance,
             historyMaxItems = maxItems,
-            historyMaxSizeBytes = if (maxSizeMbValue < 0) -1 else (maxSizeMbValue * 1024L * 1024L).toInt(),
+            historyMaxSizeBytes = when {
+                historyMaxSizeMb == initial.historyMaxSizeMb -> original.historyMaxSizeBytes
+                maxSizeMbValue < 0 -> -1
+                else -> (maxSizeMbValue * 1024L * 1024L).toInt()
+            },
             masterKeyChangeRecommendationDays = masterKeyChangeRecommendationDays,
             masterKeyChangeForceDays = masterKeyChangeForceDays,
             recycleBinEnabled = recycleBinEnabled,
@@ -931,7 +990,8 @@ private data class KeePassDatabaseSettingsForm(
             cipherAlgorithm = cipherAlgorithm,
             kdfAlgorithm = kdfAlgorithm,
             transformRounds = rounds,
-            memoryBytes = memoryMbValue * 1024L * 1024L,
+            memoryBytes = if (memoryMb == initial.memoryMb || memoryMbValue == null) original.memoryBytes
+                else memoryMbValue * 1024L * 1024L,
             parallelism = parallelismValue
         )
     }
@@ -980,8 +1040,14 @@ private fun kdfLabel(value: KeePassKdfAlgorithm): String = when (value) {
     KeePassKdfAlgorithm.ARGON2ID -> stringResource(R.string.local_keepass_kdf_argon2id)
 }
 
+private val KeePassDatabaseSettingsSnapshot.canUpgrade: Boolean
+    get() = sourceRevision != null && ((formatVersion == KeePassFormatVersion.KDBX3 && minorVersion == 1) ||
+        (formatVersion == KeePassFormatVersion.KDBX4 && minorVersion == 0))
+
 @Composable
-private fun formatLabel(value: KeePassFormatVersion): String = when (value) {
-    KeePassFormatVersion.KDBX3 -> stringResource(R.string.local_keepass_kdbx3)
-    KeePassFormatVersion.KDBX4 -> stringResource(R.string.local_keepass_kdbx4)
-}
+private fun formatLabel(snapshot: KeePassDatabaseSettingsSnapshot): String =
+    if (snapshot.formatVersion == KeePassFormatVersion.KDBX3 && snapshot.minorVersion == 1) {
+        stringResource(R.string.kdbx_legacy_31)
+    } else {
+        stringResource(R.string.kdbx_version_label, snapshot.formatVersion.majorVersion, snapshot.minorVersion)
+    }

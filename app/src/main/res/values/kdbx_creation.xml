@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Legacy compatibility)</string>
+    <string name="kdbx_test_open">Test opening time</string>
+    <string name="kdbx_open_elapsed">Empty database: %1$d ms</string>
+    <string name="kdbx_test_limit">Tests support up to 64 MiB and 32 iterations, or 5,000,000 AES rounds.</string>
+    <string name="kdbx_upgrade">Upgrade to KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica will verify a recovery copy first, then replace and reopen this database. The password and KDF stay the same. Older clients may not open it.</string>
+    <string name="kdbx_upgrade_failed">Upgrade not confirmed. Check the database and recovery copies before retrying.</string>
+</resources>

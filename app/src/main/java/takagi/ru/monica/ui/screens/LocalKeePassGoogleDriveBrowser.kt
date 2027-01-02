@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import takagi.ru.monica.R
+import takagi.ru.monica.data.KeePassCreationForm
 import takagi.ru.monica.data.KeePassDatabaseCreationOptions
 import takagi.ru.monica.ui.components.OutlinedTextField
 import takagi.ru.monica.utils.FileSourceEntry
@@ -526,7 +527,7 @@ fun KeepassGoogleDriveBrowserBottomSheet(
             onGenerateKeyFile = { uri ->
                 viewModel.generateKeyFile(uri)
             },
-            onCreate = { name, password, keyFileUri, description ->
+            onCreate = { name, password, keyFileUri, options, description ->
                 viewModel.createGoogleDriveDatabase(
                     directoryPath = currentPath,
                     folderId = currentFolderId,
@@ -535,7 +536,7 @@ fun KeepassGoogleDriveBrowserBottomSheet(
                     accountLabel = session!!.displayName,
                     databasePassword = password,
                     keyFileUri = keyFileUri,
-                    creationOptions = KeePassDatabaseCreationOptions.remoteCompatibilityDefaults(),
+                    creationOptions = options,
                     description = description
                 )
                 showCreateDatabaseDialog = false
@@ -688,8 +689,10 @@ private fun CreateGoogleDriveDatabaseDialog(
     currentPath: String,
     onDismiss: () -> Unit,
     onGenerateKeyFile: (Uri) -> Unit,
-    onCreate: (name: String, password: String, keyFileUri: Uri?, description: String?) -> Unit
+    onCreate: (name: String, password: String, keyFileUri: Uri?, options: KeePassDatabaseCreationOptions, description: String?) -> Unit
 ) {
+    var crypto by remember { mutableStateOf(KeePassCreationForm()) }
+    val creationOptions = crypto.options()
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
@@ -813,6 +816,7 @@ private fun CreateGoogleDriveDatabaseDialog(
                         }
                     )
                 }
+                KeePassRemoteCryptoSection(crypto) { crypto = it }
                 OutlinedTextField(
                     shape = DatabaseManagementFieldShape,
                     value = description,
@@ -831,10 +835,11 @@ private fun CreateGoogleDriveDatabaseDialog(
                         name.trim(),
                         password,
                         if (useKeyFile) keyFileUri else null,
+                        creationOptions ?: return@Button,
                         description.takeIf { it.isNotBlank() }
                     )
                 },
-                enabled = name.isNotBlank() &&
+                enabled = creationOptions != null && name.isNotBlank() &&
                     ((password.isNotBlank() && password == confirmPassword) || (useKeyFile && keyFileUri != null))
             ) {
                 Text(stringResource(R.string.keepass_gdrive_create_confirm))

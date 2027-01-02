@@ -1,7 +1,6 @@
 package takagi.ru.monica.viewmodel
 
 import app.keemobile.kotpass.cryptography.EncryptedValue
-import takagi.ru.monica.data.KeePassCipherAlgorithm
 
 import android.app.Application
 import android.content.Context
@@ -18,8 +17,7 @@ import androidx.lifecycle.viewModelScope
 import app.keemobile.kotpass.models.Meta
 import app.keemobile.kotpass.database.Credentials
 import app.keemobile.kotpass.database.KeePassDatabase
-import app.keemobile.kotpass.database.encode
-import app.keemobile.kotpass.database.header.KdfParameters
+import takagi.ru.monica.keepass.createConfiguredDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineStart
@@ -31,8 +29,6 @@ import kotlinx.coroutines.withContext
 import takagi.ru.monica.data.ItemType
 import takagi.ru.monica.data.KeePassDatabaseCreationOptions
 import takagi.ru.monica.data.KeePassDatabaseSourceType
-import takagi.ru.monica.data.KeePassFormatVersion
-import takagi.ru.monica.data.KeePassKdfAlgorithm
 import takagi.ru.monica.data.KeePassOpenMode
 import takagi.ru.monica.data.KeePassRemoteProviderType
 import takagi.ru.monica.data.KeePassStorageLocation
@@ -280,6 +276,11 @@ class LocalKeePassViewModel(
         databaseId: Long
     ): Result<KeePassDatabaseSettingsSnapshot> =
         compatibilityBridge.readNativeDatabaseSettings(databaseId)
+
+    internal suspend fun upgradeNativeDatabase(
+        databaseId: Long,
+        expected: takagi.ru.monica.keepass.KeePassSourceRevision
+    ) = workspaceRepository.upgradeNativeDatabase(databaseId, expected)
 
     internal suspend fun updateKeePassDatabaseSettings(
         databaseId: Long,
@@ -3925,7 +3926,7 @@ class LocalKeePassViewModel(
 
         // 写入文件
         FileOutputStream(file).use { output ->
-            database.encode(output, cipherProviders = KeePassCodecSupport.cipherProviders)
+            KeePassCodecSupport.encode(database, output)
         }
     }
     
@@ -3955,74 +3956,8 @@ class LocalKeePassViewModel(
 
         // 返回字节数组
         return java.io.ByteArrayOutputStream().use { output ->
-            database.encode(output, cipherProviders = KeePassCodecSupport.cipherProviders)
+            KeePassCodecSupport.encode(database, output)
             output.toByteArray()
-        }
-    }
-
-    private fun createConfiguredDatabase(
-        credentials: Credentials,
-        meta: Meta,
-        options: KeePassDatabaseCreationOptions
-    ): KeePassDatabase {
-        val normalized = options.normalized()
-        return when (normalized.formatVersion) {
-            KeePassFormatVersion.KDBX3 -> {
-                val base = KeePassDatabase.Ver3x.create(
-                    rootName = "Root",
-                    meta = meta,
-                    credentials = credentials
-                )
-                base.copy(
-                    header = base.header.copy(
-                        cipherId = KeePassCodecSupport.resolveCipherUuid(normalized.cipherAlgorithm),
-                        transformRounds = normalized.transformRounds.toULong()
-                    )
-                )
-            }
-            KeePassFormatVersion.KDBX4 -> {
-                val base = KeePassDatabase.Ver4x.create(
-                    rootName = "Root",
-                    meta = meta,
-                    credentials = credentials
-                )
-                val saltOrSeed = when (val existing = base.header.kdfParameters) {
-                    is KdfParameters.Aes -> existing.seed
-                    is KdfParameters.Argon2 -> existing.salt
-                }
-                val kdfParameters = when (normalized.kdfAlgorithm) {
-                    KeePassKdfAlgorithm.AES_KDF -> KdfParameters.Aes(
-                        rounds = normalized.transformRounds.toULong(),
-                        seed = saltOrSeed
-                    )
-                    KeePassKdfAlgorithm.ARGON2D -> KdfParameters.Argon2(
-                        variant = KdfParameters.Argon2.Variant.Argon2d,
-                        salt = saltOrSeed,
-                        parallelism = normalized.parallelism.toUInt(),
-                        memory = normalized.memoryBytes.toULong(),
-                        iterations = normalized.transformRounds.toULong(),
-                        version = 0x13U,
-                        secretKey = null,
-                        associatedData = null
-                    )
-                    KeePassKdfAlgorithm.ARGON2ID -> KdfParameters.Argon2(
-                        variant = KdfParameters.Argon2.Variant.Argon2id,
-                        salt = saltOrSeed,
-                        parallelism = normalized.parallelism.toUInt(),
-                        memory = normalized.memoryBytes.toULong(),
-                        iterations = normalized.transformRounds.toULong(),
-                        version = 0x13U,
-                        secretKey = null,
-                        associatedData = null
-                    )
-                }
-                base.copy(
-                    header = base.header.copy(
-                        cipherId = KeePassCodecSupport.resolveCipherUuid(normalized.cipherAlgorithm),
-                        kdfParameters = kdfParameters
-                    )
-                )
-            }
         }
     }
 

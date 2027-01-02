@@ -98,6 +98,11 @@ class KeePassWorkspaceRepository(
     ): Result<KeePassDatabaseSettingsSnapshot> =
         service.readNativeDatabaseSettings(databaseId)
 
+    internal suspend fun upgradeNativeDatabase(
+        databaseId: Long,
+        expected: takagi.ru.monica.keepass.KeePassSourceRevision
+    ) = service.upgradeNativeDatabase(databaseId, expected)
+
     internal suspend fun updateNativeDatabaseSettings(
         databaseId: Long,
         update: KeePassDatabaseSettingsUpdate

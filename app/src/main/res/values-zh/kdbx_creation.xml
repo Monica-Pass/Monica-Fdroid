@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (旧版兼容)</string>
+    <string name="kdbx_test_open">测试打开耗时</string>
+    <string name="kdbx_open_elapsed">空库打开耗时：%1$d 毫秒</string>
+    <string name="kdbx_test_limit">测速支持最高 64 MiB、32 次迭代或 500 万次 AES 变换。</string>
+    <string name="kdbx_upgrade">升级到 KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica 会先创建并验证恢复副本，再替换并重新打开此数据库。密码和密钥派生参数不变。旧版客户端可能无法打开升级后的库。</string>
+    <string name="kdbx_upgrade_failed">未能确认升级成功。请检查数据库和恢复副本后再试。</string>
+</resources>

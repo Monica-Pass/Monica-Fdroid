@@ -60,8 +60,9 @@ enum class KeePassKdfAlgorithm {
 data class KeePassDatabaseCreationOptions(
     val formatVersion: KeePassFormatVersion = KeePassFormatVersion.KDBX4,
     val cipherAlgorithm: KeePassCipherAlgorithm = KeePassCipherAlgorithm.AES,
-    val kdfAlgorithm: KeePassKdfAlgorithm = KeePassKdfAlgorithm.ARGON2D,
-    val transformRounds: Long = DEFAULT_ARGON_ITERATIONS,
+    val kdfAlgorithm: KeePassKdfAlgorithm = if (formatVersion == KeePassFormatVersion.KDBX3)
+        KeePassKdfAlgorithm.AES_KDF else KeePassKdfAlgorithm.ARGON2ID,
+    val transformRounds: Long = defaultTransformRoundsFor(kdfAlgorithm),
     val memoryBytes: Long = DEFAULT_ARGON_MEMORY_BYTES,
     val parallelism: Int = 2
 ) {
@@ -82,7 +83,8 @@ data class KeePassDatabaseCreationOptions(
             formatVersion = normalizedVersion,
             cipherAlgorithm = normalizedCipher,
             kdfAlgorithm = normalizedKdf,
-            transformRounds = transformRounds.coerceAtLeast(1L),
+            transformRounds = if (normalizedKdf != kdfAlgorithm) defaultTransformRoundsFor(normalizedKdf)
+                else transformRounds.coerceAtLeast(1L),
             memoryBytes = memoryBytes.coerceIn(MIN_MEMORY_BYTES, MAX_MEMORY_BYTES),
             parallelism = parallelism.coerceIn(1, 32)
         )
@@ -101,17 +103,6 @@ data class KeePassDatabaseCreationOptions(
             } else {
                 DEFAULT_ARGON_ITERATIONS
             }
-        }
-
-        fun remoteCompatibilityDefaults(): KeePassDatabaseCreationOptions {
-            return KeePassDatabaseCreationOptions(
-                formatVersion = KeePassFormatVersion.KDBX4,
-                cipherAlgorithm = KeePassCipherAlgorithm.AES,
-                kdfAlgorithm = KeePassKdfAlgorithm.AES_KDF,
-                transformRounds = DEFAULT_AES_KDF_ROUNDS,
-                memoryBytes = DEFAULT_ARGON_MEMORY_BYTES,
-                parallelism = 2
-            )
         }
     }
 }

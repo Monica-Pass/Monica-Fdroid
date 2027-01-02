@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Совместимость со старыми версиями)</string>
+    <string name="kdbx_test_open">Измерить время открытия</string>
+    <string name="kdbx_open_elapsed">Пустая база: %1$d мс</string>
+    <string name="kdbx_test_limit">Предел теста: 64 МиБ и 32 итерации или 5 млн раундов AES.</string>
+    <string name="kdbx_upgrade">Обновить до KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica создаст и проверит резервную копию, затем заменит и снова откроет базу. Пароль и параметры формирования ключа не изменятся. Старые клиенты могут не открыть базу.</string>
+    <string name="kdbx_upgrade_failed">Обновление не подтверждено. Перед повторной попыткой проверьте базу и резервные копии.</string>
+</resources>

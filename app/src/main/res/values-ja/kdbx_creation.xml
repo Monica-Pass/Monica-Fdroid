@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (旧版との互換性)</string>
+    <string name="kdbx_test_open">開く時間を測定</string>
+    <string name="kdbx_open_elapsed">空のデータベース：%1$d ミリ秒</string>
+    <string name="kdbx_test_limit">測定上限は 64 MiB、反復 32 回または AES 500 万回です。</string>
+    <string name="kdbx_upgrade">KDBX 4.1 に更新</string>
+    <string name="kdbx_upgrade_notice">復元用コピーを作成・検証し、このデータベースを置き換えて開き直します。パスワードと鍵導出設定は変わりません。旧版では開けない場合があります。</string>
+    <string name="kdbx_upgrade_failed">更新を確認できません。データベースと復元用コピーを確認してください。</string>
+</resources>

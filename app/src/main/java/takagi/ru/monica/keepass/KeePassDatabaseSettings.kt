@@ -53,7 +53,9 @@ internal data class KeePassDatabaseSettingsSnapshot(
     val memoryBytes: Long,
     val parallelism: Int,
     val readOnly: Boolean,
-    val groups: List<KeePassDatabaseGroupOption>
+    val groups: List<KeePassDatabaseGroupOption>,
+    val minorVersion: Int,
+    val sourceRevision: KeePassSourceRevision? = null
 ) {
     fun toUpdate(): KeePassDatabaseSettingsUpdate = KeePassDatabaseSettingsUpdate(
         name = name,
@@ -139,6 +141,7 @@ internal object KeePassDatabaseSettingsEditor {
         return KeePassDatabaseSettingsSnapshot(
             databaseId = databaseId,
             formatVersion = formatVersion,
+            minorVersion = database.header.version.minor.toInt(),
             name = meta.name,
             description = meta.description,
             defaultUsername = meta.defaultUser,
@@ -257,7 +260,7 @@ internal object KeePassDatabaseSettingsEditor {
                     header = updated.header.copy(
                         cipherId = requestedCipher,
                         compression = requestedCompression,
-                        kdfParameters = when (update.kdfAlgorithm) {
+                        kdfParameters = if (kdfMatches(database, update)) existingKdf else when (update.kdfAlgorithm) {
                             KeePassKdfAlgorithm.AES_KDF -> KdfParameters.Aes(
                                 rounds = update.transformRounds.toULong(),
                                 seed = seedOrSalt

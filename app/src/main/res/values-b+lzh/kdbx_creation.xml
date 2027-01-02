@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (兼容舊制)</string>
+    <string name="kdbx_test_open">試啟庫之時</string>
+    <string name="kdbx_open_elapsed">啟空庫耗時 %1$d 毫秒</string>
+    <string name="kdbx_test_limit">試驗以 64 MiB、迭代三十二次或 AES 五百萬次為限。</string>
+    <string name="kdbx_upgrade">升為 KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">先備副本而驗之，後更原庫而重啟。密碼及衍鑰之法如故。舊版或不能啟。</string>
+    <string name="kdbx_upgrade_failed">未能確證升級已成。請核原庫與副本後再試。</string>
+</resources>

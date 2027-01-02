@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Compatibilidade com versões antigas)</string>
+    <string name="kdbx_test_open">Medir tempo de abertura</string>
+    <string name="kdbx_open_elapsed">Banco de dados vazio: %1$d ms</string>
+    <string name="kdbx_test_limit">Limite do teste: 64 MiB e 32 iterações ou 5 milhões de rodadas AES.</string>
+    <string name="kdbx_upgrade">Atualizar para KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">O Monica cria e verifica uma cópia de recuperação, substitui o banco e o reabre. A senha e a derivação da chave não mudam. Aplicativos antigos podem não conseguir abri-lo.</string>
+    <string name="kdbx_upgrade_failed">Atualização não confirmada. Verifique o banco e as cópias de recuperação antes de tentar novamente.</string>
+</resources>

@@ -1065,14 +1065,8 @@ class MultiPasswordSaveRegressionGuardTest {
         val fileSourceContract = projectFile(
             "app/src/main/java/takagi/ru/monica/utils/KeePassFileSource.kt"
         ).readSourceText()
-        val localKeePassDatabaseSource = projectFile(
-            "app/src/main/java/takagi/ru/monica/data/LocalKeePassDatabase.kt"
-        ).readSourceText()
         val webDavBrowserSource = projectFile(
             "app/src/main/java/takagi/ru/monica/ui/screens/LocalKeePassWebDavBrowser.kt"
-        ).readSourceText()
-        val oneDriveBrowserSource = projectFile(
-            "app/src/main/java/takagi/ru/monica/ui/screens/LocalKeePassOneDriveBrowser.kt"
         ).readSourceText()
         val googleDriveBrowserSource = projectFile(
             "app/src/main/java/takagi/ru/monica/ui/screens/LocalKeePassGoogleDriveBrowser.kt"
@@ -1174,26 +1168,10 @@ class MultiPasswordSaveRegressionGuardTest {
                 oneDriveFileSource.contains("contentType: String = KEEPASS_KDBX_MIME_TYPE") &&
                 oneDriveFileSource.contains("toRequestBody(KEEPASS_KDBX_MIME_TYPE.toMediaType())")
         )
-        assertTrue(
-            "New remote KeePass databases should default to the broadest compatibility profile for Monica features: KDBX4 + AES cipher + AES-KDF rounds. Argon2 remains available only through advanced options.",
-            localKeePassDatabaseSource.contains("const val DEFAULT_AES_KDF_ROUNDS = 600_000L") &&
-                localKeePassDatabaseSource.contains("fun remoteCompatibilityDefaults()") &&
-                localKeePassDatabaseSource.contains("formatVersion = KeePassFormatVersion.KDBX4") &&
-                localKeePassDatabaseSource.contains("kdfAlgorithm = KeePassKdfAlgorithm.AES_KDF") &&
-                localKeePassDatabaseSource.contains("transformRounds = DEFAULT_AES_KDF_ROUNDS") &&
-                webDavBrowserSource.contains("val defaultOptions = remember { KeePassDatabaseCreationOptions.remoteCompatibilityDefaults() }") &&
-                oneDriveBrowserSource.contains("val defaultOptions = remember { KeePassDatabaseCreationOptions.remoteCompatibilityDefaults() }") &&
-                googleDriveBrowserSource.contains("creationOptions = KeePassDatabaseCreationOptions.remoteCompatibilityDefaults()") &&
-                !googleDriveBrowserSource.contains("creationOptions = KeePassDatabaseCreationOptions(),")
-        )
-        assertTrue(
-            "When switching remote-create KDF algorithms, the rounds field should follow the algorithm default only while it is still untouched; AES-KDF must never inherit Argon2's 8 iterations.",
-            localKeePassDatabaseSource.contains("fun defaultTransformRoundsFor(kdfAlgorithm: KeePassKdfAlgorithm): Long") &&
-                webDavBrowserSource.contains("defaultTransformRoundsFor(kdfAlgorithm)") &&
-                webDavBrowserSource.contains("defaultTransformRoundsFor(it)") &&
-                oneDriveBrowserSource.contains("defaultTransformRoundsFor(kdfAlgorithm)") &&
-                oneDriveBrowserSource.contains("defaultTransformRoundsFor(it)")
-        )
+        listOf(webDavBrowserSource, googleDriveBrowserSource).forEach { browser ->
+            assertTrue("Remote creation must use the same validated editor as local creation",
+                browser.contains("KeePassRemoteCryptoSection(crypto)") && browser.contains("crypto.options()"))
+        }
         assertTrue(
             "SAF-backed KeePass writes should prefer provider-friendly truncate-write mode like mature KeePass clients, falling back to rwt only when wt is unavailable.",
             writeExternalBytesBody.contains("openExternalOutputStream(uri)?.use") &&

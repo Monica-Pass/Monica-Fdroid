@@ -388,8 +388,71 @@ class KeePassManagementUiTest {
         submit().assertAboveVaultIme(compose.awaitVaultImeTop())
         capture("create-keyboard", system = true)
         submit().performClick()
-        assertEquals("UI example:Synthetic123!:INTERNAL:ARGON2D", created)
+        assertEquals("UI example:Synthetic123!:INTERNAL:ARGON2ID", created)
         compose.activityRule.scenario.onActivity { WindowCompat.getInsetsController(it.window, it.window.decorView).hide(WindowInsetsCompat.Type.ime()) }
+    }
+
+    @Test fun upgradeRequiresConfirmationAndRecoveryRestoresOriginalBytes() {
+        Fixture().use { fixture ->
+            val db = fixture.createDatabase(seedBrowser = true, format = KeePassFormatVersion.KDBX3)
+            val file = File(context.filesDir, db.filePath)
+            val original = file.readBytes()
+            val changed = java.util.concurrent.atomic.AtomicBoolean()
+            show(shell = false) {
+                KeePassNativeDatabaseSettingsScreen(db, fixture.model, {}, {}, { changed.set(true) }, {})
+            }
+            val upgrade = hasText(label(R.string.kdbx_upgrade)) and hasClickAction()
+            compose.waitUntil(15_000) { compose.onAllNodes(upgrade).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(upgrade).performClick()
+            compose.onNode(hasText(label(R.string.cancel)) and hasAnyAncestor(isDialog())).performClick()
+            assertArrayEquals(original, file.readBytes())
+            compose.onNode(upgrade).performClick()
+            compose.onNode(upgrade and hasAnyAncestor(isDialog())).performClick()
+            compose.waitUntil(20_000) { changed.get() || compose.onAllNodesWithText(
+                label(R.string.kdbx_upgrade_failed)).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(changed.get())
+            compose.onNode(upgrade).assertDoesNotExist()
+            compose.onNodeWithText("KDBX 4.1", substring = true).assertExists()
+            runBlocking {
+                val updated = fixture.model.loadKeePassDatabaseSettings(db.id).getOrThrow()
+                assertEquals(KeePassFormatVersion.KDBX4, updated.formatVersion)
+                assertEquals(1, updated.minorVersion)
+                assertEquals(1L, updated.transformRounds)
+                assertEquals(KeePassKdfAlgorithm.AES_KDF, updated.kdfAlgorithm)
+                val backup = fixture.model.listRecoveryCopies(db.id).first { it.verified && it.file.readBytes().contentEquals(original) }
+                fixture.model.restoreRecoveryCopy(db.id, backup).getOrThrow()
+                assertArrayEquals(original, file.readBytes())
+                assertEquals(KeePassFormatVersion.KDBX3, fixture.model.loadKeePassDatabaseSettings(db.id).getOrThrow().formatVersion)
+            }
+        }
+    }
+
+    @Test fun upgradeRejectsReadOnlyAndStaleSource() {
+        Fixture().use { fixture ->
+            val db = fixture.createDatabase(format = KeePassFormatVersion.KDBX3)
+            val file = File(context.filesDir, db.filePath)
+            runBlocking {
+                val snapshot = fixture.model.openNativeBrowser(db.id).getOrThrow()
+                val before = file.readBytes()
+                fixture.model.setKeePassDatabaseReadOnly(db.id, true)
+                try {
+                    assertTrue(fixture.model.upgradeNativeDatabase(db.id, snapshot.sourceRevision).isFailure)
+                    assertArrayEquals(before, file.readBytes())
+                } finally {
+                    fixture.model.setKeePassDatabaseReadOnly(db.id, false)
+                }
+                fixture.model.createNativeGroup(db.id, snapshot.rootGroup.identity.groupUuid,
+                    "Later", snapshot.sourceRevision.sha256).getOrThrow()
+                val latest = file.readBytes()
+                assertFalse(latest.contentEquals(before))
+                assertTrue(fixture.model.upgradeNativeDatabase(db.id, snapshot.sourceRevision).isFailure)
+                assertArrayEquals(latest, file.readBytes())
+                val current = fixture.model.openNativeBrowser(db.id).getOrThrow()
+                fixture.model.lockKeePassDatabase(db.id)
+                assertTrue(fixture.model.upgradeNativeDatabase(db.id, current.sourceRevision).isFailure)
+                assertArrayEquals(latest, file.readBytes())
+            }
+        }
     }
 
     @Test fun realSettingsSaveAndIntegrityInspectionRemainConnected() {
@@ -397,7 +460,10 @@ class KeePassManagementUiTest {
         fontScale.floatValue = 1.3f
         dark.value = true
         Fixture().use { fixture ->
-            val database = fixture.createDatabase()
+            // A metadata-only change must not round the original KDF memory to whole MiB.
+            val originalMemory = 32L * 1024 * 1024 + 4096
+            val database = fixture.createDatabase(options = KeePassDatabaseCreationOptions(
+                kdfAlgorithm = KeePassKdfAlgorithm.ARGON2D, memoryBytes = originalMemory, transformRounds = 2))
             var saved = 0
             show(shell = false) {
                 if (toolsPage.value) KeePassNativeDatabaseToolsScreen(database, fixture.model, { toolsPage.value = false }, {})
@@ -410,6 +476,11 @@ class KeePassManagementUiTest {
             compose.onNode(hasSetTextAction() and hasText(label(R.string.database_name))).performScrollTo().performTextReplacement("Updated UI example")
             submit.performClick()
             compose.waitUntil(15_000) { saved == 1 }
+            val settings = runBlocking { fixture.model.loadKeePassDatabaseSettings(database.id).getOrThrow() }
+            assertEquals("Updated UI example", settings.name)
+            assertEquals(KeePassKdfAlgorithm.ARGON2D, settings.kdfAlgorithm)
+            assertEquals(originalMemory, settings.memoryBytes)
+            assertEquals(2L, settings.transformRounds)
             compose.runOnIdle { toolsPage.value = true }
             compose.onNodeWithText(label(R.string.keepass_integrity_check)).assertIsDisplayed()
             capture("tools-dark", system = true)
@@ -556,6 +627,14 @@ class KeePassManagementUiTest {
                     .performTextReplacement("Cancelled folder")
                 compose.onNode(hasText(label(R.string.cancel)) and hasAnyAncestor(isDialog() and
                     hasAnyDescendant(hasSetTextAction() and hasText(label(R.string.folder_name_label))))).performClick()
+                compose.onNodeWithText(label(R.string.keepass_webdav_create_action)).performClick()
+                compose.onNodeWithText("KDBX 4.1", substring = true).performScrollTo().assertExists()
+                compose.onNodeWithText(label(R.string.local_keepass_advanced_crypto_options)).performScrollTo().performClick()
+                compose.onNodeWithText(label(R.string.local_keepass_kdf_argon2id)).performScrollTo().assertExists()
+                compose.onNodeWithText(label(R.string.kdbx_test_open)).performScrollTo().performClick()
+                val elapsed = label(R.string.kdbx_open_elapsed).substringBefore('%')
+                compose.waitUntil(15_000) { compose.onAllNodesWithText(elapsed, substring = true).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNode(hasText(label(R.string.cancel)) and hasAnyAncestor(isDialog())).performClick()
                 assertTrue("Directory navigation reached the synthetic remote", requests.any { it.first == "PROPFIND" && it.second.orEmpty().contains("Projects") })
                 assertTrue("Browsing and cancelling never write", requests.all { it.first in listOf("HEAD", "PROPFIND") })
                 assertTrue(runBlocking { fixture.dao.getAllDatabases().first().isEmpty() })
@@ -745,10 +824,15 @@ class KeePassManagementUiTest {
         val dao = room.localKeePassDatabaseDao()
         val model = LocalKeePassViewModel(context.applicationContext as Application, dao, SecurityManager(context))
         private val ownedFiles = mutableListOf<File>()
-        fun createDatabase(seedBrowser: Boolean = false): LocalKeePassDatabase {
+        fun createDatabase(
+            seedBrowser: Boolean = false,
+            format: KeePassFormatVersion = KeePassFormatVersion.KDBX4,
+            options: KeePassDatabaseCreationOptions = KeePassDatabaseCreationOptions(
+                format, kdfAlgorithm = KeePassKdfAlgorithm.AES_KDF, transformRounds = 1)
+        ): LocalKeePassDatabase {
             val name = "ui_m3e_${System.nanoTime()}"
             model.createDatabase(name, "Synthetic123!", KeePassStorageLocation.INTERNAL,
-                creationOptions = KeePassDatabaseCreationOptions(kdfAlgorithm = KeePassKdfAlgorithm.AES_KDF, transformRounds = 1))
+                creationOptions = options)
             val result = runBlocking { withTimeout(20_000) { model.operationState.first {
                 it is LocalKeePassViewModel.OperationState.Success || it is LocalKeePassViewModel.OperationState.Error
             } } }

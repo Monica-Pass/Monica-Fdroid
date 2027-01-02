@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Tương thích phiên bản cũ)</string>
+    <string name="kdbx_test_open">Đo thời gian mở</string>
+    <string name="kdbx_open_elapsed">Cơ sở dữ liệu trống: %1$d ms</string>
+    <string name="kdbx_test_limit">Giới hạn đo: 64 MiB và 32 lần lặp hoặc 5 triệu vòng AES.</string>
+    <string name="kdbx_upgrade">Nâng cấp lên KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica sẽ tạo và xác minh bản khôi phục, sau đó thay thế và mở lại cơ sở dữ liệu. Mật khẩu và thông số dẫn xuất khóa được giữ nguyên. Ứng dụng cũ có thể không mở được.</string>
+    <string name="kdbx_upgrade_failed">Chưa xác nhận được việc nâng cấp. Hãy kiểm tra cơ sở dữ liệu và các bản khôi phục trước khi thử lại.</string>
+</resources>

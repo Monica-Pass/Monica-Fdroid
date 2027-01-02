@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Compatibilità precedente)</string>
+    <string name="kdbx_test_open">Misura tempo di apertura</string>
+    <string name="kdbx_open_elapsed">Database vuoto: %1$d ms</string>
+    <string name="kdbx_test_limit">Limite del test: 64 MiB e 32 iterazioni o 5 milioni di cicli AES.</string>
+    <string name="kdbx_upgrade">Aggiorna a KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica crea e verifica una copia di ripristino, poi sostituisce e riapre il database. Password e derivazione della chiave non cambiano. Le app meno recenti potrebbero non aprirlo.</string>
+    <string name="kdbx_upgrade_failed">Aggiornamento non confermato. Controlla il database e le copie di ripristino prima di riprovare.</string>
+</resources>

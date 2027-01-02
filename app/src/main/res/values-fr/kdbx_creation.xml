@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Compatibilité ancienne)</string>
+    <string name="kdbx_test_open">Mesurer le temps d’ouverture</string>
+    <string name="kdbx_open_elapsed">Base vide : %1$d ms</string>
+    <string name="kdbx_test_limit">Limite du test : 64 Mio et 32 itérations ou 5 millions de tours AES.</string>
+    <string name="kdbx_upgrade">Passer à KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica crée et vérifie une copie de secours, puis remplace et rouvre la base. Le mot de passe et la dérivation de clé restent identiques. Les anciennes applications pourraient ne plus pouvoir l’ouvrir.</string>
+    <string name="kdbx_upgrade_failed">Mise à niveau non confirmée. Vérifiez la base et les copies de secours avant de réessayer.</string>
+</resources>

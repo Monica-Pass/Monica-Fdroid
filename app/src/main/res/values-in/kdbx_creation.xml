@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Kompatibilitas versi lama)</string>
+    <string name="kdbx_test_open">Uji waktu membuka</string>
+    <string name="kdbx_open_elapsed">Basis data kosong: %1$d md</string>
+    <string name="kdbx_test_limit">Batas uji: 64 MiB dan 32 iterasi atau 5 juta putaran AES.</string>
+    <string name="kdbx_upgrade">Tingkatkan ke KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">Monica membuat dan memeriksa salinan pemulihan, lalu mengganti dan membuka kembali basis data. Kata sandi dan derivasi kunci tetap sama. Aplikasi lama mungkin tidak dapat membukanya.</string>
+    <string name="kdbx_upgrade_failed">Peningkatan belum terkonfirmasi. Periksa basis data dan salinan pemulihan sebelum mencoba lagi.</string>
+</resources>

@@ -175,6 +175,7 @@ import takagi.ru.monica.keepass.KeePassNativeSessionCache
 import takagi.ru.monica.keepass.KeePassEncodeBufferPolicy
 import takagi.ru.monica.keepass.KeePassDatabaseCredentialEditor
 import takagi.ru.monica.keepass.KeePassDatabaseAccessPolicy
+import takagi.ru.monica.keepass.KeePassFormatUpgrade
 import takagi.ru.monica.keepass.KeePassDatabaseSettingsEditor
 import takagi.ru.monica.keepass.KeePassDatabaseSettingsSnapshot
 import takagi.ru.monica.keepass.KeePassDatabaseSettingsUpdate
@@ -2064,11 +2065,70 @@ class KeePassKdbxService(
                 databaseId = databaseId,
                 database = loaded.keePassDatabase,
                 readOnly = accessPolicy.isReadOnly(databaseId)
-            )
+            ).copy(sourceRevision = loaded.sourceRevision)
         }.fold(
             onSuccess = { Result.success(it) },
             onFailure = { Result.failure(normalizeError(it)) }
         )
+    }
+
+    internal suspend fun upgradeNativeDatabase(
+        databaseId: Long,
+        expected: KeePassSourceRevision
+    ): Result<KeePassDatabaseSettingsSnapshot> = withContext(Dispatchers.IO) {
+        val session = nativeRecordCountCache.capture(databaseId)
+        val job = currentCoroutineContext()
+        val authorize = {
+            job.ensureActive()
+            checkSyncSession(session)
+            accessPolicy.requireWritable(databaseId)
+        }
+        try {
+            withDatabaseMutationLocks(listOf(databaseId)) {
+                authorize()
+                check(nativeRecordCountCache.current(databaseId)?.revision == expected)
+                val loaded = getCachedLoadedDatabase(databaseId) ?: loadDatabase(databaseId)
+                val registration = loaded.database
+                checkSyncRegistration(session, registration)
+                assertNativeRevision(expected.sha256, loaded.sourceRevision.sha256)
+                requireRemoteTargetSynchronized(registration)
+                requirePreflightAllowed(KeePassWritePreflight.evaluateRuntime(
+                    currentDatabaseBytes = expected.sizeBytes, incomingPayloadBytes = expected.sizeBytes))
+                val backup = openDatabaseStreamSource(registration).use { source ->
+                    assertNativeRevision(expected.sha256, source.revision.sha256)
+                    source.openStream().use { input ->
+                        recoveryStore.create(databaseId, input) { copied -> check(copied == expected) }
+                    }
+                }
+                authorize()
+                val original = decodeDatabase(backup.file.inputStream(), loaded.credentials, readFileHeader(backup.file))
+                val upgraded = KeePassFormatUpgrade.prepare(original, expected.sizeBytes)
+                authorize()
+                val persisted = writeDatabase(
+                    database = registration, credentials = loaded.credentials, keePassDatabase = upgraded,
+                    sourceEtag = loaded.sourceEtag, sourceLastModified = loaded.sourceLastModified,
+                    expectedSourceRevision = expected, checkWriteAuthorization = authorize,
+                    verifySourceBeforeWrite = true, verifyUpgrade = upgraded
+                )
+                authorize()
+                requireRemoteTargetSynchronized(registration)
+                val current = requireNotNull(dao.getDatabaseById(databaseId))
+                openDatabaseStreamSource(current).use { source ->
+                    check(source.revision == persisted.sourceRevision)
+                    val actual = decodeDatabase(source.openStream(), loaded.credentials, source.header)
+                    KeePassFormatUpgrade.verify(upgraded, actual)
+                    authorize()
+                    checkSyncRegistration(session, registration)
+                    dao.updateDatabase(current.copy(kdbxMajorVersion = actual.header.version.major.toInt()))
+                    Result.success(KeePassDatabaseSettingsEditor.snapshot(databaseId, actual, false)
+                        .copy(sourceRevision = source.revision))
+                }
+            }
+        } catch (error: Exception) {
+            invalidateLoadedDatabaseCache(databaseId)
+            if (error is CancellationException) throw error
+            Result.failure(normalizeError(error))
+        }
     }
 
     internal suspend fun updateNativeDatabaseSettings(
@@ -7486,18 +7546,20 @@ class KeePassKdbxService(
         checkWriteAuthorization: (() -> Unit)? = null,
         verifySourceBeforeWrite: Boolean = false,
         previousBrowser: KeePassNativeBrowserSnapshot? = null,
+        verifyUpgrade: KeePassDatabase.Ver4x? = null,
     ): LoadedDatabase {
         val recordCountScope = nativeRecordCountCache.capture(database.id)
         checkWriteAuthorization?.invoke()
         accessPolicy.requireWritable(database.id)
         return encodeDatabaseArtifact(keePassDatabase).use { artifact ->
             val encodedRevision = artifact.revision
-            if (ENABLE_POST_WRITE_DECODE_VERIFICATION) {
-                decodeDatabase(
+            if (verifyUpgrade != null || ENABLE_POST_WRITE_DECODE_VERIFICATION) {
+                val decoded = decodeDatabase(
                     input = artifact.file.inputStream(),
                     credentials = credentials,
                     header = readFileHeader(artifact.file),
                 )
+                if (verifyUpgrade != null) KeePassFormatUpgrade.verify(verifyUpgrade, decoded)
             }
             checkWriteAuthorization?.invoke()
             accessPolicy.requireWritable(database.id)

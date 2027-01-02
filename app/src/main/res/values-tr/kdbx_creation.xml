@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (Eski sürümlerle uyumluluk)</string>
+    <string name="kdbx_test_open">Açılış süresini ölç</string>
+    <string name="kdbx_open_elapsed">Boş veritabanı: %1$d ms</string>
+    <string name="kdbx_test_limit">Test sınırı: 64 MiB ve 32 yineleme veya 5 milyon AES turu.</string>
+    <string name="kdbx_upgrade">KDBX 4.1 sürümüne yükselt</string>
+    <string name="kdbx_upgrade_notice">Monica bir kurtarma kopyası oluşturup doğrular, ardından veritabanını değiştirip yeniden açar. Parola ve anahtar türetme ayarları değişmez. Eski uygulamalar veritabanını açamayabilir.</string>
+    <string name="kdbx_upgrade_failed">Yükseltme doğrulanamadı. Tekrar denemeden önce veritabanını ve kurtarma kopyalarını kontrol edin.</string>
+</resources>

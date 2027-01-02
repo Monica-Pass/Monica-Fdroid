@@ -37,6 +37,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import takagi.ru.monica.data.KeePassCreationForm
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import takagi.ru.monica.R
@@ -75,14 +77,8 @@ internal fun CreateKeePassDatabaseScreen(
     var showPassword by remember { mutableStateOf(false) }
     var externalUri by remember { mutableStateOf<Uri?>(null) }
 
-    var formatVersion by remember { mutableStateOf(KeePassFormatVersion.KDBX4) }
-    var cipherAlgorithm by remember { mutableStateOf(KeePassCipherAlgorithm.AES) }
-    var kdfAlgorithm by remember { mutableStateOf(KeePassKdfAlgorithm.ARGON2D) }
-    var transformRounds by remember { mutableStateOf("8") }
-    var memoryMb by remember {
-        mutableStateOf((KeePassDatabaseCreationOptions.DEFAULT_ARGON_MEMORY_BYTES / 1024L / 1024L).toString())
-    }
-    var parallelism by remember { mutableStateOf("2") }
+    var crypto by remember { mutableStateOf(KeePassCreationForm()) }
+    val creationOptions = crypto.options()
 
     // 密钥文件相关状态
     var useKeyFile by remember { mutableStateOf(false) }
@@ -122,66 +118,15 @@ internal fun CreateKeePassDatabaseScreen(
         }
     }
 
-    val availableCipherOptions = remember(formatVersion) {
-        if (formatVersion == KeePassFormatVersion.KDBX3) {
-            listOf(KeePassCipherAlgorithm.AES, KeePassCipherAlgorithm.TWOFISH)
-        } else {
-            listOf(
-                KeePassCipherAlgorithm.AES,
-                KeePassCipherAlgorithm.CHACHA20,
-                KeePassCipherAlgorithm.TWOFISH
-            )
-        }
-    }
-    val availableKdfOptions = remember(formatVersion) {
-        if (formatVersion == KeePassFormatVersion.KDBX3) {
-            listOf(KeePassKdfAlgorithm.AES_KDF)
-        } else {
-            listOf(
-                KeePassKdfAlgorithm.ARGON2D,
-                KeePassKdfAlgorithm.ARGON2ID,
-                KeePassKdfAlgorithm.AES_KDF
-            )
-        }
-    }
-
-    LaunchedEffect(formatVersion) {
-        if (cipherAlgorithm !in availableCipherOptions) {
-            cipherAlgorithm = availableCipherOptions.first()
-        }
-        if (kdfAlgorithm !in availableKdfOptions) {
-            kdfAlgorithm = availableKdfOptions.first()
-        }
-    }
-
-    val roundsValue = transformRounds.toLongOrNull()
-    val memoryMbValue = memoryMb.toLongOrNull()
-    val parallelismValue = parallelism.toIntOrNull()
-    val advancedOptionsValid = roundsValue != null && roundsValue > 0L &&
-        (
-            kdfAlgorithm == KeePassKdfAlgorithm.AES_KDF ||
-                ((memoryMbValue != null && memoryMbValue > 0L) &&
-                    (parallelismValue != null && parallelismValue > 0))
-            )
-
     val isValid = name.isNotBlank() &&
         (storageLocation == KeePassStorageLocation.INTERNAL || externalUri != null) &&
         (
             (password.isNotBlank() && password == confirmPassword) ||
                 (useKeyFile && keyFileUri != null)
             ) &&
-        advancedOptionsValid && !busy && !generatingKey
+        creationOptions != null && !busy && !generatingKey
 
     val colors = MaterialTheme.colorScheme
-    val cryptoSummary = listOf(
-        when (formatVersion) {
-            KeePassFormatVersion.KDBX3 -> stringResource(R.string.local_keepass_kdbx3)
-            KeePassFormatVersion.KDBX4 -> stringResource(R.string.local_keepass_kdbx4)
-        },
-        cipherAlgorithm.toReadableLabel(),
-        kdfAlgorithm.toReadableLabel(),
-    ).joinToString(" · ")
-
     KeePassFormPage(
         title = stringResource(R.string.create_keepass_database),
         onDismiss = onDismiss,
@@ -191,14 +136,7 @@ internal fun CreateKeePassDatabaseScreen(
         actions = {
             Button(
                 onClick = {
-                    val options = KeePassDatabaseCreationOptions(
-                        formatVersion = formatVersion,
-                        cipherAlgorithm = cipherAlgorithm,
-                        kdfAlgorithm = kdfAlgorithm,
-                        transformRounds = roundsValue ?: 8L,
-                        memoryBytes = ((memoryMbValue ?: 32L) * 1024L * 1024L),
-                        parallelism = parallelismValue ?: 2
-                    ).normalized()
+                    val options = creationOptions ?: return@Button
                     onCreate(
                         name,
                         password,
@@ -386,79 +324,13 @@ internal fun CreateKeePassDatabaseScreen(
         // Section 3: Advanced Crypto Options (unified Bitwarden-style smooth expansion)
         DatabaseManagementExpandableSection(
             title = stringResource(R.string.local_keepass_advanced_crypto_options),
-            subtitle = cryptoSummary,
+            subtitle = crypto.summary(),
             icon = Icons.Default.Tune,
             modifier = with(createMotion) { Modifier.keePassCreateSectionEntrance(stage = 3) },
             toggleModifier = Modifier.testTag("keepass_create_advanced_toggle"),
             bodyModifier = Modifier.testTag("keepass_create_advanced_body"),
         ) {
-            KeepassOptionDropdown(
-                label = stringResource(R.string.local_keepass_kdbx_version),
-                selectedText = when (formatVersion) {
-                    KeePassFormatVersion.KDBX3 -> stringResource(R.string.local_keepass_kdbx3)
-                    KeePassFormatVersion.KDBX4 -> stringResource(R.string.local_keepass_kdbx4)
-                },
-                options = KeePassFormatVersion.entries,
-                optionLabel = { option ->
-                    when (option) {
-                        KeePassFormatVersion.KDBX3 -> stringResource(R.string.local_keepass_kdbx3)
-                        KeePassFormatVersion.KDBX4 -> stringResource(R.string.local_keepass_kdbx4)
-                    }
-                },
-                onSelected = { formatVersion = it }
-            )
-
-            KeepassOptionDropdown(
-                label = stringResource(R.string.local_keepass_cipher_algorithm),
-                selectedText = cipherAlgorithm.toReadableLabel(),
-                options = availableCipherOptions,
-                optionLabel = { it.toReadableLabel() },
-                onSelected = { cipherAlgorithm = it }
-            )
-
-            KeepassOptionDropdown(
-                label = stringResource(R.string.local_keepass_kdf_algorithm),
-                selectedText = kdfAlgorithm.toReadableLabel(),
-                options = availableKdfOptions,
-                optionLabel = { it.toReadableLabel() },
-                onSelected = { kdfAlgorithm = it }
-            )
-
-            OutlinedTextField(
-                saveTextState = false,
-                value = transformRounds,
-                onValueChange = { transformRounds = it.filter(Char::isDigit) },
-                label = { Text(stringResource(R.string.local_keepass_transform_rounds)) },
-                singleLine = true,
-                shape = DatabaseManagementFieldShape,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            DatabaseManagementAnimatedReveal(visible = kdfAlgorithm != KeePassKdfAlgorithm.AES_KDF) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        saveTextState = false,
-                        value = memoryMb,
-                        onValueChange = { memoryMb = it.filter(Char::isDigit) },
-                        label = { Text(stringResource(R.string.local_keepass_kdf_memory_mb)) },
-                        singleLine = true,
-                        shape = DatabaseManagementFieldShape,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        saveTextState = false,
-                        value = parallelism,
-                        onValueChange = { parallelism = it.filter(Char::isDigit) },
-                        label = { Text(stringResource(R.string.local_keepass_kdf_parallelism)) },
-                        singleLine = true,
-                        shape = DatabaseManagementFieldShape,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
+            KeePassCryptoFields(crypto) { crypto = it }
         }
 
         // Section 4: Storage Location
@@ -537,6 +409,130 @@ internal fun CreateKeePassDatabaseScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun KeePassFormatVersion.creationLabel(): String = when (this) {
+    KeePassFormatVersion.KDBX3 -> stringResource(R.string.kdbx_legacy_31)
+    KeePassFormatVersion.KDBX4 -> stringResource(R.string.kdbx_version_label, 4, 1)
+}
+
+@Composable
+private fun KeePassCreationForm.summary() = listOf(
+    format.creationLabel(), selectedCipher.toReadableLabel(), kdf.toReadableLabel()
+).joinToString(" · ")
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun KeePassRemoteCryptoSection(crypto: KeePassCreationForm, change: (KeePassCreationForm) -> Unit) {
+    DatabaseManagementExpandableSection(
+        title = stringResource(R.string.local_keepass_advanced_crypto_options),
+        subtitle = crypto.summary(),
+        icon = Icons.Default.Tune
+    ) { KeePassCryptoFields(crypto, change) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun KeePassCryptoFields(crypto: KeePassCreationForm, change: (KeePassCreationForm) -> Unit) {
+    KeepassOptionDropdown(
+        label = stringResource(R.string.local_keepass_kdbx_version),
+        selectedText = crypto.format.creationLabel(),
+        options = KeePassFormatVersion.entries,
+        optionLabel = { it.creationLabel() },
+        onSelected = { change(crypto.copy(format = it)) }
+    )
+
+    KeepassOptionDropdown(
+        label = stringResource(R.string.local_keepass_cipher_algorithm),
+        selectedText = crypto.selectedCipher.toReadableLabel(),
+        options = crypto.ciphers,
+        optionLabel = { it.toReadableLabel() },
+        onSelected = { change(crypto.copy(cipher = it)) }
+    )
+
+    KeepassOptionDropdown(
+        label = stringResource(R.string.local_keepass_kdf_algorithm),
+        selectedText = crypto.kdf.toReadableLabel(),
+        options = if (crypto.legacy) listOf(KeePassKdfAlgorithm.AES_KDF) else KeePassKdfAlgorithm.entries,
+        optionLabel = { it.toReadableLabel() },
+        onSelected = { if (!crypto.legacy) change(crypto.copy(modernKdf = it)) }
+    )
+
+    OutlinedTextField(
+        saveTextState = false,
+        value = crypto.rounds,
+        onValueChange = { change(crypto.withRounds(it.filter(Char::isDigit))) },
+        label = { Text(stringResource(R.string.local_keepass_transform_rounds)) },
+        singleLine = true,
+        shape = DatabaseManagementFieldShape,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    DatabaseManagementAnimatedReveal(visible = !crypto.aes) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(
+                saveTextState = false,
+                value = crypto.memoryMb,
+                onValueChange = { change(crypto.copy(memoryMb = it.filter(Char::isDigit))) },
+                label = { Text(stringResource(R.string.local_keepass_kdf_memory_mb)) },
+                singleLine = true,
+                shape = DatabaseManagementFieldShape,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                saveTextState = false,
+                value = crypto.parallelism,
+                onValueChange = { change(crypto.copy(parallelism = it.filter(Char::isDigit))) },
+                label = { Text(stringResource(R.string.local_keepass_kdf_parallelism)) },
+                singleLine = true,
+                shape = DatabaseManagementFieldShape,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+    KeePassCostProbe(crypto.options())
+}
+
+@Composable
+private fun KeePassCostProbe(options: KeePassDatabaseCreationOptions?) {
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var result by remember(options) { mutableStateOf<Long?>(null) }
+    // Bound this optional probe independently of the file format limits.
+    val allowed = options != null && if (options.kdfAlgorithm == KeePassKdfAlgorithm.AES_KDF) {
+        options.transformRounds <= 5_000_000L
+    } else {
+        options.memoryBytes <= 64L * 1024 * 1024 && options.transformRounds <= 32
+    }
+    OutlinedButton(enabled = allowed && !busy, onClick = {
+        val selected = options ?: return@OutlinedButton
+        busy = true
+        result = null
+        scope.launch {
+            try {
+                result = takagi.ru.monica.keepass.measureKeePassOpenMillis(selected)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                result = -1
+            } finally {
+                busy = false
+            }
+        }
+    }) {
+        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        else Text(stringResource(R.string.kdbx_test_open))
+    }
+    val elapsed = result
+    when {
+        options == null || elapsed == -1L -> Text(stringResource(R.string.keepass_database_settings_invalid))
+        !allowed -> Text(stringResource(R.string.kdbx_test_limit))
+        elapsed != null -> Text(stringResource(R.string.kdbx_open_elapsed, elapsed))
     }
 }
 

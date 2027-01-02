@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kdbx_version_label">KDBX %1$s.%2$s</string>
+    <string name="kdbx_legacy_31">KDBX 3.1 (توافق مع الإصدارات القديمة)</string>
+    <string name="kdbx_test_open">قياس وقت الفتح</string>
+    <string name="kdbx_open_elapsed">قاعدة فارغة: %1$d مللي ثانية</string>
+    <string name="kdbx_test_limit">حد الاختبار 64 MiB و32 تكرارًا أو 5 ملايين دورة AES.</string>
+    <string name="kdbx_upgrade">الترقية إلى KDBX 4.1</string>
+    <string name="kdbx_upgrade_notice">سينشئ Monica نسخة استرداد ويتحقق منها ثم يستبدل قاعدة البيانات ويعيد فتحها. لن تتغير كلمة المرور أو إعدادات اشتقاق المفتاح. قد تعجز التطبيقات القديمة عن فتحها.</string>
+    <string name="kdbx_upgrade_failed">تعذر تأكيد الترقية. تحقق من قاعدة البيانات ونسخ الاسترداد قبل المحاولة مجددًا.</string>
+</resources>
