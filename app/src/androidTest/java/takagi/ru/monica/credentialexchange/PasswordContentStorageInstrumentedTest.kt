@@ -22,7 +22,7 @@ import takagi.ru.monica.data.PasswordEntry
 import takagi.ru.monica.data.model.StorageTarget
 import takagi.ru.monica.repository.CustomFieldRepository
 import takagi.ru.monica.repository.Mdbx2NativeReadSessions
-import takagi.ru.monica.repository.Mdbx2Repository
+import takagi.ru.monica.repository.MdbxNativeSecureEditor
 import takagi.ru.monica.utils.AppLocaleStringResolver
 import takagi.ru.monica.utils.KeePassKdbxService
 import takagi.ru.monica.viewmodel.PasswordViewModel
@@ -93,7 +93,14 @@ class PasswordContentStorageInstrumentedTest {
                         assertEquals("BOOLEAN", restored.getJSONObject(1).getString("type"))
                         assertEquals("true", restored.getJSONObject(1).getString("value"))
                     }
-                    if (pass == 0) mdbx.upsertSecureItems(projected.map { it.copy(title = it.title + " renamed") })
+                    if (pass == 0) {
+                        // List projections cannot authorize overwrites. Reload each current native revision.
+                        val editor = MdbxNativeSecureEditor(context, db, security)
+                        projected.forEach { row ->
+                            val loaded = editor.load(row)
+                            editor.save(listOf(loaded.copy(title = loaded.title + " renamed")))
+                        }
+                    }
                 } finally { manager.viewModelScope.cancel() }
             }
         }

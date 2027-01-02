@@ -7,13 +7,11 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 import takagi.ru.monica.autofill_ng.MdbxAutofillFixture
 import takagi.ru.monica.data.*
-import takagi.ru.monica.security.SessionManager
 import takagi.ru.monica.utils.AppLocaleStringResolver
 import takagi.ru.monica.utils.WebDavMdbxRemoteTransport
 import takagi.ru.monica.workers.MdbxAutoSyncPreferences
@@ -22,11 +20,10 @@ import takagi.ru.monica.workers.MdbxAutoSyncPreferences
 class MdbxAutomaticRemoteSyncTest : MdbxAutofillFixture() {
     override val useAppDatabaseForNativeWriters = true
 
-    @Test fun consecutiveNativeCreatesArriveInIndependentReplica() = runBlocking {
+    @Test fun consecutiveNativeCreatesArriveInIndependentReplica() = runMdbxForegroundTest {
         val url = requireNotNull(InstrumentationRegistry.getArguments().getString("mdbxWebDavUrl"))
         require(java.net.URI(url).host == "127.0.0.1")
         val restore = Mdbx2RealWebDavInstrumentedTest().configureLoopbackHttpFixture(context, url, UUID.randomUUID().toString())
-        SessionManager.markUnlocked(); Mdbx2NativeReadSessions.updateForeground(true)
         val local = fixture()
         val peer = fixture()
         val dao = database.localMdbxDatabaseDao()
@@ -78,7 +75,7 @@ class MdbxAutomaticRemoteSyncTest : MdbxAutofillFixture() {
                 // must replay after it, rather than being merged away as a poll.
                 val entered = CompletableDeferred<Unit>()
                 val release = CompletableDeferred<Unit>()
-                val manual = if (index == 1) launch(kotlinx.coroutines.Dispatchers.Default) {
+                val manual = if (index == 1) kotlinx.coroutines.CoroutineScope(kotlin.coroutines.coroutineContext).launch(kotlinx.coroutines.Dispatchers.Default) {
                     takagi.ru.monica.sync.SyncTaskRunner.requestAndAwait(takagi.ru.monica.sync.SyncRequest(
                         requestId = "manual-fixture-${UUID.randomUUID()}",
                         target = takagi.ru.monica.sync.SyncTarget.MdbxVault(local.databaseId),
@@ -129,7 +126,6 @@ class MdbxAutomaticRemoteSyncTest : MdbxAutofillFixture() {
             for (f in listOf(local, peer)) state.delete(f.databaseId)
             remoteDao.deleteSourceById(source)
             root.deleteRecursively()
-            Mdbx2NativeReadSessions.updateForeground(false)
             restore()
         }
     }

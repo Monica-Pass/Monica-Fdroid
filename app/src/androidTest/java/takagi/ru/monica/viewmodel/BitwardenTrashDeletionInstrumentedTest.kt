@@ -41,6 +41,8 @@ import takagi.ru.monica.security.SessionManager
 /** Real recycle-bin ViewModel -> repository -> HTTP -> local Room deletion, using synthetic data. */
 @RunWith(AndroidJUnit4::class)
 class BitwardenTrashDeletionInstrumentedTest {
+    @get:org.junit.Rule val loopback = takagi.ru.monica.repository.LoopbackTransportRule()
+
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val database get() = PasswordDatabase.getDatabase(context)
 

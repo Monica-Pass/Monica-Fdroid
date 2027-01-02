@@ -26,6 +26,8 @@ import uniffi.mdbx_ffi.openVault
 /** Each origin is authored in its own storage format. Check each physical destination,
  * including the fake server's authenticated wire fields, separately from the transfer reader. */
 class CrossVaultPortabilityTest {
+    @get:org.junit.Rule val loopback = takagi.ru.monica.repository.LoopbackTransportRule()
+
     private fun asset(name: String) = InstrumentationRegistry.getInstrumentation().context.assets
         .open("cross-vault/$name.json").bufferedReader().use { it.readText() }
     private val data = JSONObject(asset("portability"))
@@ -265,7 +267,14 @@ class CrossVaultPortabilityTest {
     private fun assertPayload(type: ItemType, expected: JSONObject, raw: String) {
         val actual = Json.parseToJsonElement(raw).jsonObject
         Json.parseToJsonElement(expected.toString()).jsonObject.forEach { (name, value) ->
-            assertEquals("$type.$name", value, actual[name])
+            if (name == "cardFace" && value is kotlinx.serialization.json.JsonObject) {
+                // Older files omit default display options. Compare the complete decoded configuration.
+                val codec = takagi.ru.monica.data.model.CardFaceConfig.serializer()
+                assertEquals("$type.$name", Json.decodeFromJsonElement(codec, value),
+                    Json.decodeFromJsonElement(codec, actual.getValue(name)))
+            } else {
+                assertEquals("$type.$name", value, actual[name])
+            }
         }
     }
 

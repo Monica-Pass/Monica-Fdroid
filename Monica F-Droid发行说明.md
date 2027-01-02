@@ -4,6 +4,7 @@
 
 ## 中文
 
+- 补充发布前回归验证：覆盖 MDBX 新建后自动同步、跨库编辑与附件中断恢复，记录模拟器实测范围和未验证项。
 - 通行密钥新增 Ed25519（EdDSA）与 ES512（P-521），按网站顺序和目标库能力协商。改进 KeePass 原生通行密钥识别及写回保护，提示无法使用的凭据；遇到不支持的 Bitwarden 账号密钥格式时中止验证。
 - 新增 SSH 服务器和签名密钥库条目。可保存主机、端口、用户名、密码及指纹，或保存并导出签名文件（最大 32 KiB），分别记录别名、密钥库密码和密钥密码。Bitwarden 通过加密登录字段同步，无需附件权限。
 - 在本地、WebDAV 和 Google Drive 新建的 KeePass 库默认使用 KDBX 4.1、AES-256 和 Argon2id（32 MiB、8 次迭代、并行度 2）。高级选项支持用空库实测打开耗时，切换算法时分别保留 AES 和 Argon2 的轮数。
@@ -108,6 +109,7 @@
 
 ## English
 
+- Expanded pre-release checks for automatic MDBX sync after creation, edits across vaults and interrupted attachment recovery. Documented emulator coverage and remaining gaps.
 - Added Ed25519 (EdDSA) and ES512 (P-521) passkeys, honoring site order and vault capabilities. Improved recognition and preservation of native KeePass passkeys, reported unusable credentials, and stopped account verification on unsupported Bitwarden key formats.
 - Added SSH server and signing keystore entries. Store a host, port, username, password and fingerprint, or keep and export a signing file (up to 32 KiB) with its alias, store password and key password. Bitwarden sync uses encrypted login fields and requires no attachments.
 - Local, WebDAV and Google Drive KeePass databases now share the same creation defaults: KDBX 4.1, AES-256 and Argon2id (32 MiB, 8 iterations, parallelism 2). Advanced options can time an empty database on your device and keep AES and Argon2 rounds separate when switching algorithms.

@@ -134,11 +134,15 @@ internal class TransferFixture {
             syncEnabled = false, displayName = "$prefix-Bitwarden"))
         master.fill(0)
         vaultIds += id
-        if (unlocked) {
-            val result = BitwardenRepository.getInstance(context).unlock(id, unlockPassword)
-            assertTrue("Synthetic vault must unlock without contacting the network", BitwardenRepository.getInstance(context).isVaultUnlocked(id))
-        }
+        if (unlocked) unlockBitwarden(id)
         return ImportDestination(ImportDestinationKind.BITWARDEN, id)
+    }
+
+    suspend fun unlockBitwarden(id: Long) {
+        check(id in vaultIds)
+        val repository = BitwardenRepository.getInstance(context)
+        repository.unlock(id, unlockPassword)
+        assertTrue("Synthetic vault must unlock without contacting the network", repository.isVaultUnlocked(id))
     }
 
     fun keepassEntries(id: Long): List<Entry> = keepassFiles.getValue(id).inputStream().use {

@@ -2,6 +2,7 @@ package takagi.ru.monica.credentialexchange
 
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.Dispatcher
@@ -28,6 +29,17 @@ import takagi.ru.monica.security.SessionManager
 /** Synthetic server and files only. Queue recreation is not a claim of process-kill UI testing. */
 @RunWith(AndroidJUnit4::class)
 class PasswordAttachmentEditsInstrumentedTest {
+    @get:org.junit.Rule val loopback = takagi.ru.monica.repository.LoopbackTransportRule()
+
+    @org.junit.Before fun unlockHistoryStore() {
+        // Publishing a parent also persists encrypted password history, even for its first revision.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val security = takagi.ru.monica.security.SecurityManager(context)
+        val master = requireNotNull(InstrumentationRegistry.getArguments().getString("syntheticMasterPassword"))
+        if (!security.isMasterPasswordSet()) check(security.setMasterPassword(master))
+        check(security.unlockVaultWithPassword(master))
+    }
+
     private val bytes = ByteArray(4097) { (it * 17).toByte() }
 
     private suspend fun TransferFixture.parent(vaultId: Long): Long = db.passwordEntryDao().insertPasswordEntry(
@@ -103,7 +115,7 @@ class PasswordAttachmentEditsInstrumentedTest {
         } } finally { f.close() }
     }
 
-    @Test fun failedUploadKeepsBytesAndPersistentIntentUntilRetry() = runBlocking {
+    @Test fun uncertainAllocationRetainsSourceAndRetryDoesNotAllocateAgain() = runBlocking {
         val f = TransferFixture()
         try { with(f) {
             val vaultId = bitwarden().databaseId
@@ -118,10 +130,16 @@ class PasswordAttachmentEditsInstrumentedTest {
             assertEquals(AttachmentSource.LOCAL, attachment.sourceEnum)
             assertEquals(setOf(attachment.id.toString()), pending(vaultId))
             assertArrayEquals(bytes, facade.readAttachmentBytes(attachment.id, 8192))
+            // A 503 may be from a proxy after allocation. Without an exact server match,
+            // reconciliation must not POST another allocation or acknowledge the local intent.
             remote.rejectAttachments = false
+            val reads = remote.cipherReads.get()
             syncAttachments(vaultId)
-            assertEquals(AttachmentSource.BITWARDEN, facade.getById(attachment.id)!!.sourceEnum)
-            assertTrue(pending(vaultId).isEmpty())
+            assertTrue(remote.cipherReads.get() > reads)
+            assertTrue(remote.attachmentCreates.isEmpty())
+            assertEquals(AttachmentSource.LOCAL, facade.getById(attachment.id)!!.sourceEnum)
+            assertEquals(setOf(attachment.id.toString()), pending(vaultId))
+            assertArrayEquals(bytes, facade.readAttachmentBytes(attachment.id, 8192))
         } } finally { f.close() }
     }
 
@@ -176,12 +194,14 @@ class PasswordAttachmentEditsInstrumentedTest {
             PasswordAttachmentEdits(context).persist(id, Uri.fromFile(file()), true, false)
             syncParents(vaultId)
             val deleted = mutableListOf<String>()
+            val downloads = java.util.concurrent.atomic.AtomicInteger()
             server.dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     if (request.method == "DELETE" && request.path.orEmpty().contains("/attachment/")) {
                         deleted += request.path!!
                         return MockResponse().setResponseCode(200)
                     }
+                    if (request.method == "GET" && request.path.orEmpty().startsWith("/blobs/")) downloads.incrementAndGet()
                     return remote.dispatch(request).also {
                         if (request.method == "PUT" && request.path.orEmpty().startsWith("/blobs/")) SessionManager.markLocked()
                     }
@@ -192,9 +212,38 @@ class PasswordAttachmentEditsInstrumentedTest {
             val attachment = facade.list(AttachmentOwner.password(id)).single()
             assertEquals(AttachmentSource.LOCAL, attachment.sourceEnum)
             assertEquals(setOf(attachment.id.toString()), pending(vaultId))
-            assertEquals(1, deleted.size)
+            assertTrue(deleted.isEmpty())
+            assertFalse(SessionManager.isUnlocked.value)
+            unlockHistoryStore()
             SessionManager.markUnlocked()
+            assertFalse(BitwardenRepository.getInstance(context).isVaultUnlocked(vaultId))
+            unlockBitwarden(vaultId)
             assertArrayEquals(bytes, facade.readAttachmentBytes(attachment.id, 8192))
+
+            // The PUT completed while locked. Expose its metadata on the next cipher read,
+            // then require the queue to verify the uploaded bytes before adopting it.
+            val metadata = remote.attachmentCreates.single()
+            val remoteId = metadata.getString("id")
+            val uploaded = remote.attachmentUploads.getValue(remoteId)
+            val info = org.json.JSONObject(metadata.toString())
+                .put("size", uploaded.size.toString()).put("url", server.url("/blobs/$remoteId").toString())
+            synchronized(remote.created) {
+                remote.created.single().put("attachments", org.json.JSONArray().put(info))
+            }
+            remote.attachmentUploads[remoteId] = uploaded.copyOf().also { it[0] = (it[0].toInt() xor 1).toByte() }
+            syncAttachments(vaultId)
+            assertEquals(AttachmentSource.LOCAL, facade.getById(attachment.id)!!.sourceEnum)
+            assertEquals(setOf(attachment.id.toString()), pending(vaultId))
+            assertEquals(1, downloads.get())
+            remote.attachmentUploads[remoteId] = uploaded
+            syncAttachments(vaultId)
+            assertEquals(2, downloads.get())
+            val recovered = requireNotNull(facade.getById(attachment.id))
+            assertEquals(AttachmentSource.BITWARDEN, recovered.sourceEnum)
+            assertEquals(remoteId, recovered.bitwardenAttachmentId)
+            assertTrue(pending(vaultId).isEmpty())
+            assertEquals(1, remote.attachmentCreates.size)
+            assertTrue(deleted.isEmpty())
         } } finally { f.close() }
     }
 
